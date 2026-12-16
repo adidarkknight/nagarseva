@@ -29,7 +29,9 @@
     "stage_citizen_verification": "शिकायत {ticket_id} नागरिक पुष्टि की प्रतीक्षा में है।",
     "stage_resolved": "शिकायत {ticket_id} हल के रूप में चिह्नित की गई।",
     "stage_reopened": "शिकायत {ticket_id} पुनः खोली गई।",
-    "stage_escalated": "शिकायत {ticket_id} वरिष्ठ अधिकारी को एस्कलेट की गई।"
+    "stage_escalated": "शिकायत {ticket_id} वरिष्ठ अधिकारी को एस्कलेट की गई।",
+    "worker_assigned": "शिकायत {ticket_id} कर्मी {worker_name} को सौंपी गई।",
+    "reassigned": "शिकायत {ticket_id} को पुनः कर्मी {worker_name} को सौंपा गया।"
   },
   "tanker": {
     "created": "जल टैंकर ऑर्डर {order_id} सफलतापूर्वक दर्ज किया गया।",

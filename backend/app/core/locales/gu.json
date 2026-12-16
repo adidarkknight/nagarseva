@@ -29,7 +29,9 @@
     "stage_citizen_verification": "ફરિયાદ {ticket_id} નાગરિક પુષ્ટિની રાહ જુએ છે.",
     "stage_resolved": "ફરિયાદ {ticket_id} ઉકેલાયેલ તરીકે ચિહ્નિત થઈ.",
     "stage_reopened": "ફરિયાદ {ticket_id} ફરીથી ખોલવામાં આવી.",
-    "stage_escalated": "ફરિયાદ {ticket_id} વરિષ્ઠ અધિકારીને મોકલાઈ."
+    "stage_escalated": "ફરિયાદ {ticket_id} વરિષ્ઠ અધિકારીને મોકલાઈ.",
+    "worker_assigned": "ફરિયાદ {ticket_id} કર્મચારી {worker_name}ને સોંપવામાં આવી.",
+    "reassigned": "ફરિયાદ {ticket_id} ફરીથી {worker_name}ને સોંપવામાં આવી."
   },
   "tanker": {
     "created": "પાણીના ટેન્કર ઓર્ડર {order_id} સફળતાપૂર્વક નોંધાયો.",

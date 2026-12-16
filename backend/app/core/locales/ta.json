@@ -29,7 +29,9 @@
     "stage_citizen_verification": "புகார் {ticket_id} குடிமக்கள் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.",
     "stage_resolved": "புகார் {ticket_id} தீர்க்கப்பட்டதாகக் குறிக்கப்பட்டது.",
     "stage_reopened": "புகார் {ticket_id} மீண்டும் திறக்கப்பட்டது.",
-    "stage_escalated": "புகார் {ticket_id} மூத்த அதிகாரிக்கு உயர்த்தப்பட்டது."
+    "stage_escalated": "புகார் {ticket_id} மூத்த அதிகாரிக்கு உயர்த்தப்பட்டது.",
+    "worker_assigned": "புகார் {ticket_id} பணியாளர் {worker_name} அவர்களிடம் ஒப்படைக்கப்பட்டது.",
+    "reassigned": "புகார் {ticket_id} மீண்டும் பணியாளர் {worker_name} அவர்களிடம் மாற்றப்பட்டது."
   },
   "tanker": {
     "created": "தண்ணீர் டேங்கர் ஆர்டர் {order_id} வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",

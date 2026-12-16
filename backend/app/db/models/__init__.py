@@ -10,11 +10,13 @@ from app.db.models.complaint import (
     ComplaintSupport,
 )
 from app.db.models.kyc import KycRecord
+from app.db.models.operations import Assignment, Team, TeamMember, WorkerProfile
 from app.db.models.taxonomy import AppConfig, Category, Subcategory
 from app.db.models.user import OtpCode, Role, Session, User, UserProfile
 
 __all__ = [
     "AppConfig",
+    "Assignment",
     "AuditLog",
     "Category",
     "City",
@@ -30,8 +32,11 @@ __all__ = [
     "Role",
     "Session",
     "Subcategory",
+    "Team",
+    "TeamMember",
     "User",
     "UserProfile",
     "Ward",
+    "WorkerProfile",
     "Zone",
 ]

@@ -29,7 +29,9 @@
     "stage_citizen_verification": "Complaint {ticket_id} awaits citizen confirmation.",
     "stage_resolved": "Complaint {ticket_id} marked as resolved.",
     "stage_reopened": "Complaint {ticket_id} was reopened for review.",
-    "stage_escalated": "Complaint {ticket_id} escalated to senior officer."
+    "stage_escalated": "Complaint {ticket_id} escalated to senior officer.",
+    "worker_assigned": "Complaint {ticket_id} was assigned to {worker_name}.",
+    "reassigned": "Complaint {ticket_id} was reassigned to {worker_name}."
   },
   "tanker": {
     "created": "Water tanker order {order_id} placed successfully.",

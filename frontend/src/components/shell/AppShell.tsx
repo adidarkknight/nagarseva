@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import {
+  ClipboardCheck,
   Droplets,
   FileText,
   Home,
@@ -13,6 +14,7 @@ import {
   Sun,
   User,
   WifiOff,
+  Wrench,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -106,6 +108,40 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          {(authUser?.role === "dept_officer" ||
+            authUser?.role === "admin" ||
+            authUser?.role === "super_admin") && (
+            <Link
+              href="/operations"
+              data-testid="sidebar-operations-link"
+              className={cn(
+                "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                isActive("/operations")
+                  ? "bg-accent text-accent-foreground font-semibold"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Wrench className="h-4 w-4 shrink-0" />
+              <span className="truncate">{tNav("operations")}</span>
+            </Link>
+          )}
+          {(authUser?.role === "worker" ||
+            authUser?.role === "admin" ||
+            authUser?.role === "super_admin") && (
+            <Link
+              href="/worker"
+              data-testid="sidebar-worker-link"
+              className={cn(
+                "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                isActive("/worker")
+                  ? "bg-accent text-accent-foreground font-semibold"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <ClipboardCheck className="h-4 w-4 shrink-0" />
+              <span className="truncate">{tNav("worker")}</span>
+            </Link>
+          )}
           {(authUser?.role === "admin" || authUser?.role === "super_admin") && (
             <Link
               href="/admin"

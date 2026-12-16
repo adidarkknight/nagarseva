@@ -29,7 +29,9 @@
     "stage_citizen_verification": "ਸ਼ਿਕਾਇਤ {ticket_id} ਨਾਗਰਿਕ ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।",
     "stage_resolved": "ਸ਼ਿਕਾਇਤ {ticket_id} ਹੱਲ ਹੋਈ ਵਜੋਂ ਦਰਜ ਕੀਤੀ ਗਈ।",
     "stage_reopened": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੁਬਾਰਾ ਖੋਲ੍ਹੀ ਗਈ।",
-    "stage_escalated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਉੱਚ ਅਧਿਕਾਰੀ ਨੂੰ ਭੇਜੀ ਗਈ।"
+    "stage_escalated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਉੱਚ ਅਧਿਕਾਰੀ ਨੂੰ ਭੇਜੀ ਗਈ।",
+    "worker_assigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਕਰਮਚਾਰੀ {worker_name} ਨੂੰ ਸੌਂਪੀ ਗਈ।",
+    "reassigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਮੁੜ {worker_name} ਨੂੰ ਸੌਂਪੀ ਗਈ।"
   },
   "tanker": {
     "created": "ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਆਰਡਰ {order_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋਇਆ।",

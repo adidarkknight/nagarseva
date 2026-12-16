@@ -29,7 +29,9 @@
     "stage_citizen_verification": "অভিযোগ {ticket_id} নাগরিক নিশ্চিতকরণের অপেক্ষায় রয়েছে।",
     "stage_resolved": "অভিযোগ {ticket_id} সমাধান হয়েছে হিসেবে চিহ্নিত।",
     "stage_reopened": "অভিযোগ {ticket_id} পুনরায় খোলা হয়েছে।",
-    "stage_escalated": "অভিযোগ {ticket_id} ঊর্ধ্বতন কর্মকর্তার কাছে পাঠানো হয়েছে।"
+    "stage_escalated": "অভিযোগ {ticket_id} ঊর্ধ্বতন কর্মকর্তার কাছে পাঠানো হয়েছে।",
+    "worker_assigned": "অভিযোগ {ticket_id} কর্মী {worker_name}-কে বরাদ্দ করা হয়েছে।",
+    "reassigned": "অভিযোগ {ticket_id} পুনরায় {worker_name}-কে বরাদ্দ করা হয়েছে।"
   },
   "tanker": {
     "created": "জলের ট্যাঙ্কার অর্ডার {order_id} সফলভাবে গৃহীত হয়েছে।",

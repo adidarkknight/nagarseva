@@ -29,7 +29,9 @@
     "stage_citizen_verification": "तक्रार {ticket_id} नागरिक पुष्टीची प्रतीक्षा करत आहे.",
     "stage_resolved": "तक्रार {ticket_id} सोडवली म्हणून चिन्हांकित केली.",
     "stage_reopened": "तक्रार {ticket_id} पुन्हा उघडली.",
-    "stage_escalated": "तक्रार {ticket_id} वरिष्ठ अधिकाऱ्याकडे पाठवली."
+    "stage_escalated": "तक्रार {ticket_id} वरिष्ठ अधिकाऱ्याकडे पाठवली.",
+    "worker_assigned": "तक्रार {ticket_id} कामगार {worker_name} यांच्याकडे सोपवली.",
+    "reassigned": "तक्रार {ticket_id} पुन्हा कामगार {worker_name} यांच्याकडे सोपवली."
   },
   "tanker": {
     "created": "पाण्याचा टँकर ऑर्डर {order_id} यशस्वीरित्या नोंदवली गेली.",

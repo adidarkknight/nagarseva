@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ClipboardCheck,
   ExternalLink,
   LogOut,
   MonitorSmartphone,
@@ -11,6 +12,7 @@ import {
   ShieldCheck,
   Trash2,
   UserCheck,
+  Wrench,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
@@ -116,6 +118,26 @@ export default function ProfilePage() {
                   ? tAuth("statusApproved")
                   : tAuth("statusPending")}
               </Badge>
+              {(user.role === "dept_officer" ||
+                user.role === "admin" ||
+                user.role === "super_admin") && (
+                <Link href="/operations">
+                  <Button size="sm" variant="default" data-testid="profile-operations-link">
+                    <Wrench className="h-3.5 w-3.5" />
+                    {tNav("operations")}
+                  </Button>
+                </Link>
+              )}
+              {(user.role === "worker" ||
+                user.role === "admin" ||
+                user.role === "super_admin") && (
+                <Link href="/worker">
+                  <Button size="sm" variant="default" data-testid="profile-worker-link">
+                    <ClipboardCheck className="h-3.5 w-3.5" />
+                    {tNav("worker")}
+                  </Button>
+                </Link>
+              )}
               {(user.role === "admin" || user.role === "super_admin") && (
                 <Link href="/admin">
                   <Button size="sm" variant="default" data-testid="profile-admin-link">

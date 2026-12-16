@@ -29,7 +29,9 @@
     "stage_citizen_verification": "ఫిర్యాదు {ticket_id} పౌర నిర్ధారణ కోసం వేచి ఉంది.",
     "stage_resolved": "ఫిర్యాదు {ticket_id} పరిష్కరించబడినదిగా గుర్తించబడింది.",
     "stage_reopened": "ఫిర్యాదు {ticket_id} మళ్ళీ తెరవబడింది.",
-    "stage_escalated": "ఫిర్యాదు {ticket_id} ఉన్నతాధికారికి పంపబడింది."
+    "stage_escalated": "ఫిర్యాదు {ticket_id} ఉన్నతాధికారికి పంపబడింది.",
+    "worker_assigned": "ఫిర్యాదు {ticket_id} కార్మికుడు {worker_name}కు కేటాయించబడింది.",
+    "reassigned": "ఫిర్యాదు {ticket_id} తిరిగి {worker_name}కు కేటాయించబడింది."
   },
   "tanker": {
     "created": "వాటర్ ట్యాంకర్ ఆర్డర్ {order_id} విజయవంతంగా నమోదైంది.",

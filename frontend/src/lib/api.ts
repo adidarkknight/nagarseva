@@ -1231,6 +1231,285 @@ export function getTicketWebSocketUrl(ticketOrId: string): string {
   return `${wsProto}/ws/ticket/${encodeURIComponent(ticketOrId)}`;
 }
 
+// ---------------------------------------------------------------------------
+// T-017: Assignment, Routing, Officer Queue, Teams & Worker Tasks
+// ---------------------------------------------------------------------------
+
+export interface WorkerRosterItem {
+  user_id: string;
+  username: string;
+  full_name: string;
+  masked_phone?: string | null;
+  department_code?: string | null;
+  department_name?: string | null;
+  ward_number?: number | null;
+  ward_name?: string | null;
+  zone_code?: string | null;
+  skills: string[];
+  is_available: boolean;
+  max_active_tasks: number;
+  active_task_count: number;
+  solved_count: number;
+  avg_rating: number;
+  team_codes: string[];
+}
+
+export interface AssignmentCandidateItem {
+  worker: WorkerRosterItem;
+  suitability_score: number;
+  department_match: boolean;
+  ward_match: boolean;
+  zone_match: boolean;
+  skill_match: boolean;
+  distance_km?: number | null;
+  team_id?: string | null;
+  team_name?: string | null;
+}
+
+export interface AssignmentRecordSummary {
+  id: string;
+  complaint_id: string;
+  ticket_id: string;
+  worker_user_id?: string | null;
+  worker_username?: string | null;
+  worker_full_name?: string | null;
+  team_id?: string | null;
+  team_name?: string | null;
+  assignment_mode: string;
+  is_active: boolean;
+  note?: string | null;
+  assigned_at: string;
+}
+
+export interface ManualAssignPayload {
+  complaint_id: string;
+  worker_user_id: string;
+  team_id?: string | null;
+  note?: string | null;
+}
+
+export interface AssignComplaintResponse {
+  assignment: AssignmentRecordSummary;
+  complaint_status: ComplaintStage;
+  priority_score: number;
+  priority_band: string;
+  message: string;
+}
+
+export interface OfficerQueueItem {
+  complaint_id: string;
+  ticket_id: string;
+  title: string;
+  category_code: string;
+  category_name: string;
+  department_code?: string | null;
+  department_name?: string | null;
+  ward_number?: number | null;
+  ward_name?: string | null;
+  status: ComplaintStage;
+  priority_score: number;
+  priority_band: string;
+  supporter_count: number;
+  sla_hours?: number | null;
+  sla_due_at?: string | null;
+  assigned_worker_id?: string | null;
+  assigned_worker_username?: string | null;
+  assigned_worker_name?: string | null;
+  team_name?: string | null;
+  created_at: string;
+}
+
+export interface OfficerQueueResponse {
+  city_code: string;
+  total: number;
+  unassigned_count: number;
+  items: OfficerQueueItem[];
+}
+
+export interface TeamMemberSummary {
+  id: string;
+  worker_user_id: string;
+  username: string;
+  full_name: string;
+  role_in_team: string;
+  is_available: boolean;
+  active_task_count: number;
+}
+
+export interface TeamSummary {
+  id: string;
+  city_code: string;
+  code: string;
+  name: string;
+  department_code?: string | null;
+  department_name?: string | null;
+  zone_code?: string | null;
+  zone_name?: string | null;
+  is_active: boolean;
+  members: TeamMemberSummary[];
+}
+
+export interface CreateTeamPayload {
+  code: string;
+  name: string;
+  department_code?: string | null;
+  zone_code?: string | null;
+  lead_worker_id?: string | null;
+  member_worker_ids?: string[];
+}
+
+export interface AddTeamMemberPayload {
+  worker_user_id: string;
+  role_in_team?: "lead" | "member";
+}
+
+export interface WorkerTaskItem {
+  complaint_id: string;
+  ticket_id: string;
+  title: string;
+  category_name: string;
+  ward_number?: number | null;
+  ward_name?: string | null;
+  address_text?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  status: ComplaintStage;
+  priority_score: number;
+  priority_band: string;
+  sla_hours: number;
+  sla_due_at?: string | null;
+  sla_seconds_remaining?: number | null;
+  delay_reason?: string | null;
+  team_name?: string | null;
+  assigned_at?: string | null;
+}
+
+export interface WorkerTasksResponse {
+  worker_user_id: string;
+  username: string;
+  full_name: string;
+  is_available: boolean;
+  active_count: number;
+  resolved_count: number;
+  tasks: WorkerTaskItem[];
+}
+
+export interface WorkerAvailabilityPayload {
+  is_available: boolean;
+}
+
+export async function fetchOfficerQueue(
+  params: { unassigned_only?: boolean; status_filter?: string; department_code?: string } = {},
+  cityCode?: string,
+  lang?: string
+): Promise<OfficerQueueResponse> {
+  const sp = new URLSearchParams();
+  if (params.unassigned_only) sp.set("unassigned_only", "true");
+  if (params.status_filter) sp.set("status_filter", params.status_filter);
+  if (params.department_code) sp.set("department_code", params.department_code);
+  const qs = sp.toString();
+  return apiFetch<OfficerQueueResponse>(`/officers/queue${qs ? `?${qs}` : ""}`, {
+    cityCode,
+    lang,
+  });
+}
+
+export async function fetchCityTeams(cityCode?: string, lang?: string): Promise<TeamSummary[]> {
+  return apiFetch<TeamSummary[]>("/officers/teams", { cityCode, lang });
+}
+
+export async function createCityTeam(
+  payload: CreateTeamPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<TeamSummary> {
+  return apiFetch<TeamSummary>("/officers/teams", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function addTeamMember(
+  teamId: string,
+  payload: AddTeamMemberPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<TeamSummary> {
+  return apiFetch<TeamSummary>(`/officers/teams/${teamId}/members`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function fetchCityWorkers(
+  cityCode?: string,
+  lang?: string
+): Promise<WorkerRosterItem[]> {
+  return apiFetch<WorkerRosterItem[]>("/workers", { cityCode, lang });
+}
+
+export async function fetchAssignmentCandidates(
+  complaintId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<AssignmentCandidateItem[]> {
+  return apiFetch<AssignmentCandidateItem[]>(`/assignments/candidates/${complaintId}`, {
+    cityCode,
+    lang,
+  });
+}
+
+export async function autoAssignComplaint(
+  complaintId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<AssignComplaintResponse> {
+  return apiFetch<AssignComplaintResponse>(`/assignments/auto/${complaintId}`, {
+    method: "POST",
+    cityCode,
+    lang,
+  });
+}
+
+export async function manualAssignComplaint(
+  payload: ManualAssignPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<AssignComplaintResponse> {
+  return apiFetch<AssignComplaintResponse>("/assignments", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function fetchWorkerTasks(
+  includeClosed = false,
+  cityCode?: string,
+  lang?: string
+): Promise<WorkerTasksResponse> {
+  const qs = includeClosed ? "?include_closed=true" : "";
+  return apiFetch<WorkerTasksResponse>(`/workers/tasks${qs}`, { cityCode, lang });
+}
+
+export async function updateWorkerAvailability(
+  payload: WorkerAvailabilityPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<{ user_id: string; is_available: boolean }> {
+  return apiFetch<{ user_id: string; is_available: boolean }>("/workers/me/availability", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
 export async function searchNominatimPlaces(
   query: string,
   cityName?: string

@@ -20,9 +20,12 @@ from app.db.models import (
     Department,
     Role,
     Subcategory,
+    Team,
+    TeamMember,
     User,
     UserProfile,
     Ward,
+    WorkerProfile,
     Zone,
 )
 from app.db.session import dispose_engine, get_session_factory
@@ -429,7 +432,7 @@ async def _seed_city(
     for role_name, uname, full_name, phone, dept_code, ward_num, emp_id in accounts_spec:
         dept = dept_map.get(dept_code) if dept_code else None
         ward = ward_map.get(ward_num) if ward_num else None
-        await _upsert_user(
+        seeded_user = await _upsert_user(
             session,
             username=uname,
             full_name=full_name,
@@ -444,6 +447,51 @@ async def _seed_city(
             bio=f"Demo {role_name.replace('_', ' ')} account for {city.name} ({city.code}).",
             password_hash=password_hash,
         )
+        if role_name == "worker":
+            skills_map = {
+                "WATER": ["water_drainage", "pipe_leak", "blocked_drain", "waterlogging"],
+                "SANITATION": ["sanitation_garbage", "uncollected_waste", "overflowing_dustbin"],
+                "ROADS": ["roads_streetlights", "potholes", "streetlight_out", "damaged_road"],
+            }
+            wprof = await session.scalar(
+                select(WorkerProfile).where(WorkerProfile.user_id == seeded_user.id)
+            )
+            wlat = ward.center_lat if ward else city.center_lat
+            wlng = ward.center_lng if ward else city.center_lng
+            wgeom = func.ST_SetSRID(func.ST_MakePoint(wlng, wlat), 4326)
+            wskills = (
+                ["tanker_delivery"]
+                if "driver" in uname
+                else skills_map.get(dept_code or "", ["other"])
+            )
+            if wprof is None:
+                session.add(
+                    WorkerProfile(
+                        user_id=seeded_user.id,
+                        city_id=city.id,
+                        department_id=dept.id if dept else None,
+                        zone_id=ward.zone_id if ward else None,
+                        ward_id=ward.id if ward else None,
+                        skills=wskills,
+                        is_available=True,
+                        max_active_tasks=5,
+                        current_lat=wlat,
+                        current_lng=wlng,
+                        location=wgeom,
+                        title_key="titles.worker_problem_solver",
+                    )
+                )
+            else:
+                wprof.city_id = city.id
+                wprof.department_id = dept.id if dept else None
+                wprof.zone_id = ward.zone_id if ward else None
+                wprof.ward_id = ward.id if ward else None
+                if not wprof.skills:
+                    wprof.skills = wskills
+                wprof.current_lat = wlat
+                wprof.current_lng = wlng
+                wprof.location = wgeom
+
         rows.append(
             DemoAccountRow(
                 city_code=city.code,
@@ -454,6 +502,73 @@ async def _seed_city(
                 department=dept_code or "-",
             )
         )
+
+    await session.flush()
+
+    # Seed 2 operational teams per city (Water Wing + Civic Field Squad).
+    first_zone = next(iter(zone_map.values()), None)
+    second_zone = list(zone_map.values())[1] if len(zone_map) > 1 else first_zone
+    worker_users = {
+        u.username: u
+        for u in (
+            await session.scalars(
+                select(User).where(
+                    User.username.in_(
+                        [f"{c_low}_worker_1", f"{c_low}_worker_2", f"{c_low}_worker_3"]
+                    )
+                )
+            )
+        ).all()
+    }
+    team_specs = [
+        (
+            f"{city.code}-WATER-SQUAD",
+            f"{city.name} Rapid Water Squad",
+            dept_map.get("WATER"),
+            first_zone,
+            [worker_users.get(f"{c_low}_worker_1")],
+        ),
+        (
+            f"{city.code}-CIVIC-SQUAD",
+            f"{city.name} Civic Maintenance Squad",
+            dept_map.get("SANITATION") or dept_map.get("ROADS"),
+            second_zone,
+            [worker_users.get(f"{c_low}_worker_2"), worker_users.get(f"{c_low}_worker_3")],
+        ),
+    ]
+    for tcode, tname, tdept, tzone, tmembers in team_specs:
+        valid_members = [m for m in tmembers if m is not None]
+        lead = valid_members[0] if valid_members else None
+        team = await session.scalar(
+            select(Team).where(Team.city_id == city.id, Team.code == tcode)
+        )
+        if team is None:
+            team = Team(
+                city_id=city.id,
+                department_id=tdept.id if tdept else None,
+                zone_id=tzone.id if tzone else None,
+                lead_worker_id=lead.id if lead else None,
+                code=tcode,
+                name=tname,
+                is_active=True,
+            )
+            session.add(team)
+            await session.flush()
+        for idx_m, member_user in enumerate(valid_members):
+            existing_tm = await session.scalar(
+                select(TeamMember).where(
+                    TeamMember.team_id == team.id,
+                    TeamMember.worker_user_id == member_user.id,
+                )
+            )
+            if existing_tm is None:
+                session.add(
+                    TeamMember(
+                        team_id=team.id,
+                        worker_user_id=member_user.id,
+                        role_in_team="lead" if idx_m == 0 else "member",
+                    )
+                )
 
     return rows
 

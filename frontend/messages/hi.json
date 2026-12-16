@@ -13,7 +13,9 @@
     "water": "पानी",
     "profile": "प्रोफ़ाइल",
     "primaryAria": "मुख्य नेविगेशन",
-    "mobileAria": "मोबाइल नेविगेशन"
+    "mobileAria": "मोबाइल नेविगेशन",
+    "operations": "डिस्पैच कंसोल",
+    "worker": "मेरे कार्य"
   },
   "actions": {
     "sos": "SOS",
@@ -545,5 +547,104 @@
     "stageReopened": "पुनः खोला गया",
     "stageEscalated": "एस्कलेट",
     "stageMerged": "मर्ज"
+  },
+  "ops": {
+    "title": "अधिकारी डिस्पैच कंसोल",
+    "subtitle": "स्मार्ट कार्य आवंटन, SLA कतार और फील्ड टीमें।",
+    "signInTitle": "अधिकारी प्रवेश आवश्यक",
+    "signInDesc": "शिकायतें आवंटित करने और टीमों का प्रबंधन करने के लिए अधिकारी या एडमिन के रूप में साइन इन करें।",
+    "signInBtn": "साइन इन पर जाएं",
+    "refreshBtn": "रीफ्रेश करें",
+    "tabs": {
+      "queue": "डिस्पैच कतार",
+      "teams": "टीमें और रोस्टर"
+    },
+    "filter": {
+      "unassignedOnly": "केवल अनअसाइंड",
+      "allOpen": "सभी खुली"
+    },
+    "stats": {
+      "openCount": "{count} खुली शिकायतें",
+      "unassignedCount": "{count} अनअसाइंड",
+      "workersCount": "{count} कर्मी",
+      "teamsCount": "{count} सक्रिय टीमें"
+    },
+    "queue": {
+      "empty": "इस फ़िल्टर से कोई शिकायत नहीं मिली।",
+      "unassignedChip": "अनअसाइंड",
+      "assignedTo": "आवंटित: {name} (@{username})",
+      "teamBadge": "टीम: {team}",
+      "slaDue": "SLA {value}",
+      "supporters": "{count} समर्थक",
+      "autoAssignBtn": "स्मार्ट रूट",
+      "autoAssigning": "आवंटन जारी...",
+      "manualAssignBtn": "आवंटित करें",
+      "reassignBtn": "पुनः आवंटित करें",
+      "openTicketBtn": "खोलें",
+      "autoSuccess": "{name} ({team}) को आवंटित किया गया",
+      "noTeam": "सीधा कर्मी",
+      "manualSuccess": "{name} को शिकायत आवंटित की गई"
+    },
+    "modal": {
+      "title": "फील्ड कर्मी चुनें",
+      "subtitle": "उपलब्धता, विभाग, वार्ड/ज़ोन, कौशल, कार्यभार और दूरी के आधार पर रैंक।",
+      "noteLabel": "डिस्पैच नोट (वैकल्पिक)",
+      "notePlaceholder": "शिफ्ट निर्देश या उपकरण नोट जोड़ें...",
+      "scoreLabel": "स्कोर {score}",
+      "available": "उपलब्ध",
+      "busy": "व्यस्त",
+      "deptMatch": "विभाग मेल",
+      "wardMatch": "वार्ड मेल",
+      "zoneMatch": "ज़ोन मेल",
+      "skillMatch": "कौशल मेल",
+      "distanceKm": "{km} किमी दूर",
+      "loadCount": "{active}/{max} कार्य",
+      "selectBtn": "आवंटित करें",
+      "assigningBtn": "आवंटित हो रहा है...",
+      "noCandidates": "इस शहर में कोई स्वीकृत कर्मी नहीं मिला।"
+    },
+    "teams": {
+      "teamsHeading": "शहर की फील्ड टीमें",
+      "rosterHeading": "फील्ड कर्मी रोस्टर",
+      "createToggleBtn": "नई टीम",
+      "codeLabel": "टीम कोड",
+      "codePlaceholder": "जैसे IND-WATER-NIGHT",
+      "nameLabel": "टीम का नाम",
+      "namePlaceholder": "जैसे रात्रि जल टीम",
+      "deptLabel": "विभाग कोड",
+      "deptPlaceholder": "WATER / SANITATION / ROADS",
+      "createSubmitBtn": "टीम बनाएं",
+      "creatingBtn": "बना रहे हैं...",
+      "createSuccess": "टीम {name} बनाई गई",
+      "membersCount": "{count} सदस्य",
+      "addMemberLabel": "टीम में कर्मी जोड़ें",
+      "addMemberBtn": "जोड़ें",
+      "addedMemberSuccess": "{team} में सदस्य जोड़ा गया",
+      "noMembers": "अभी कोई सदस्य नहीं जोड़ा गया।",
+      "solvedCount": "{count} हल किए"
+    }
+  },
+  "worker": {
+    "title": "फील्ड कर्मी कार्य",
+    "subtitle": "SLA समयसीमा और प्राथमिकता के क्रम में आवंटित शिकायतें।",
+    "signInTitle": "फील्ड कर्मी प्रवेश",
+    "signInDesc": "अपनी उपलब्धता और आवंटित कार्य देखने के लिए फील्ड कर्मी खाते से साइन इन करें।",
+    "signInBtn": "साइन इन पर जाएं",
+    "availabilityLabel": "शिफ्ट उपलब्धता",
+    "available": "ड्यूटी पर उपलब्ध",
+    "busy": "व्यस्त / ऑफ-ड्यूटी",
+    "toggleBtnAvailable": "ड्यूटी पर (उपलब्ध)",
+    "toggleBtnBusy": "विराम (व्यस्त)",
+    "showClosed": "बंद किए गए दिखाएं",
+    "openCount": "{count} सक्रिय",
+    "resolvedCount": "{count} पूर्ण",
+    "empty": "अभी आपके पास कोई सक्रिय कार्य नहीं है।",
+    "slaLabel": "SLA {value}",
+    "startWorkBtn": "कार्य शुरू करें",
+    "startingBtn": "अपडेट हो रहा है...",
+    "openTicketBtn": "खोलें व प्रमाण जोड़ें",
+    "startedSuccess": "टिकट {ticketId} पर कार्य शुरू दर्ज किया गया।",
+    "availabilitySaved": "शिफ्ट स्थिति अपडेट हो गई।",
+    "addressMissing": "टिकट पर स्थान निर्देशांक सहेजे गए"
   }
 }
