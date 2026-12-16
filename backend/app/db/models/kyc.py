@@ -83,7 +83,7 @@ class KycRecord(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     purge_after: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     purged_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
-    @validates("doc_last4", "provider_ref", "rejection_reason", "document_storage_key")
+    @validates("doc_last4", "provider_ref", "rejection_reason")
     def _guard_against_full_aadhaar(self, key: str, value: str | None) -> str | None:
         if value is not None and contains_full_aadhaar(value):
             raise ValueError(f"Full 12-digit Aadhaar pattern forbidden in column {key}.")

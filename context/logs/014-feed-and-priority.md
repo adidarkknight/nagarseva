@@ -26,6 +26,7 @@ can we continue rest task 014
 - `backend/app/services/complaints.py`: Integrated `priority.py` engine on creation, added `date_from`/`date_to` and PostGIS `ST_DWithin` near-me filtering, `oldest_pending` open-first ordering, and `thumbnail_url`/`distance_meters` hydration.
 - `backend/app/api/v1/complaints.py`: Added query parameters (`date_from`, `date_to`, `lat`, `lng`, `radius_meters`) and staff-only `POST /api/v1/complaints/recompute-priorities`.
 - `backend/tests/test_complaints.py`: Added `test_priority_score_engine_factors_and_sla_breach` and `test_feed_filters_sorting_near_me_and_priority_recompute`.
+- `backend/app/db/models/kyc.py` & `backend/tests/test_kyc.py`: Removed `document_storage_key` from `_guard_against_full_aadhaar` (after CI run `49885581539` exposed a ~0.5% UUID4 false-positive where middle UUID segments `xxxx-4xxx-xxxx` matched `\d{4}-\d{4}-\d{4}`) and added a regression assertion.
 - `frontend/src/lib/api.ts`: Added `ComplaintSort`, `ComplaintListResponse`, `fetchComplaints`, `recomputeCityPriorities`, `distance_meters`, and `thumbnail_url`.
 - `frontend/src/app/[locale]/complaints/page.tsx`: Mounted `ComplaintFeed` with compact header and `+ File` CTA inside `100dvh` shell.
 - `frontend/messages/{en,hi,mr,ta,te,bn,gu,pa}.json`: Added 50 `feed.*` keys across all 8 locales (`440` keys per locale; `_reviewed: false` preserved on non-English files).
@@ -65,7 +66,7 @@ can we continue rest task 014
 - Split the mobile (`< sm`) toolbar into dedicated Search and Sort+Filters rows and changed the `md+` filter grid from 6 columns to 3 columns so long Indic labels (Tamil/Hindi) never clip or occlude adjacent controls.
 
 ## 7. Problems, risks, TODOs
-- Verify GitHub Actions CI (`i18n-parity`, `backend`, `frontend`) passes on `main`, including the new `test_feed_filters_sorting_near_me_and_priority_recompute` Postgres/PostGIS integration test.
+- Initial CI run `49885581539` (`55dd049`) passed all 48 other pytest cases (including all new T-014 tests) and exposed a latent random UUID4 false-positive in `KycRecord._guard_against_full_aadhaar` on `document_storage_key`; fixed in follow-up commit before confirming green CI.
 - Clicking a complaint card to view its live timeline and `+1 Support` / duplicate-detection actions arrive in `T-015` and `T-016`.
 
 ## 8. Next task

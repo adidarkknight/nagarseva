@@ -97,6 +97,15 @@ async def test_aadhaar_strict_masking_unit_and_orm() -> None:
     assert mask_doc_number("aadhaar", "9012") == "9012"
     assert mask_doc_number("pan", "ABCDE1234F") == "234F"
 
+    # Server-generated UUID paths whose middle segments are all digits must not false-positive
+    rec = KycRecord(
+        user_id=uuid.uuid4(),
+        doc_type="aadhaar",
+        doc_last4="9012",
+        document_storage_key="kyc/aaaaaaaa-1234-4567-8901-bbbbbbbbbbbb/cccccccc-1111-4222-8333-dddddddddddd.png.enc",
+    )
+    assert rec.document_storage_key is not None
+
 
 async def test_kyc_providers_lang_and_fallback() -> None:
     mock = MockKycProvider()
