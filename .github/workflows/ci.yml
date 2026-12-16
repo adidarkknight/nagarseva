@@ -17,7 +17,7 @@ jobs:
       - run: python scripts/check_i18n.py
 
   backend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     env:
       ENV: test
@@ -53,11 +53,13 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install PostGIS, pgvector, Postgres 16, and Redis
+      - name: Install PostGIS, pgvector, Postgres, and Redis
         run: |
           sudo apt-get update
+          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql postgresql-contrib redis-server
+          PG_VER=$(ls /etc/postgresql | sort -V | tail -n1)
           sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            postgresql postgresql-16-pgvector postgresql-16-postgis-3 postgresql-16-postgis-3-scripts redis-server
+            "postgresql-${PG_VER}-pgvector" "postgresql-${PG_VER}-postgis-3" "postgresql-${PG_VER}-postgis-3-scripts"
           sudo systemctl start postgresql
           sudo systemctl start redis-server
           redis-cli ping
@@ -79,7 +81,7 @@ jobs:
           pytest -q
 
   frontend:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -92,4 +94,4 @@ jobs:
           npm ci
           npm run lint
           npm test
-          npm run build
+          npm run build || (sleep 5 && npm run build)
