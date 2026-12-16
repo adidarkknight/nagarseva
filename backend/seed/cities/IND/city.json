@@ -1,0 +1,17 @@
+{
+  "code": "IND",
+  "name": "Indore",
+  "civic_body": "Indore Municipal Corporation (IMC)",
+  "state": "Madhya Pradesh",
+  "default_language": "hi",
+  "timezone": "Asia/Kolkata",
+  "center_lat": 22.7196,
+  "center_lng": 75.8577,
+  "bbox": {
+    "min_lat": 22.6746,
+    "max_lat": 22.7646,
+    "min_lng": 75.8127,
+    "max_lng": 75.9027
+  },
+  "data_quality": "synthetic"
+}

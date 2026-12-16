@@ -1,0 +1,17 @@
+{
+  "summary": "Supplied via seven surface reservoirs outside city limits; monsoon variability, high-rise/informal settlement pressure gaps, and main-line leaks drive localized water stress.",
+  "primary_sources": [
+    "Bhatsa Dam",
+    "Upper & Middle Vaitarna",
+    "Tansa & Modak Sagar",
+    "Tulsi & Vihar Lakes"
+  ],
+  "stress_themes": [
+    "Pre-monsoon reservoir cuts when lake stocks dip",
+    "Low pressure in hillside and informal settlements",
+    "Monsoon waterlogging vs contamination alerts"
+  ],
+  "source": "Curated sample municipal summary (Mumbai)",
+  "last_verified_at": "2026-12-01",
+  "data_quality": "sample"
+}

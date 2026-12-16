@@ -1,0 +1,42 @@
+[
+  {
+    "vehicle_number": "MUM-WT-101",
+    "capacity_liters": 5000,
+    "depot_name": "Mumbai Central Depot",
+    "depot_lat": 19.076,
+    "depot_lng": 72.8777,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "vehicle_number": "MUM-WT-102",
+    "capacity_liters": 10000,
+    "depot_name": "Mumbai North Depot",
+    "depot_lat": 19.096,
+    "depot_lng": 72.8577,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      6
+    ]
+  },
+  {
+    "vehicle_number": "MUM-WT-103",
+    "capacity_liters": 5000,
+    "depot_name": "Mumbai South Depot",
+    "depot_lat": 19.056,
+    "depot_lng": 72.8977,
+    "ward_numbers": [
+      5,
+      7,
+      8,
+      9
+    ]
+  }
+]

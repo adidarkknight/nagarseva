@@ -1,0 +1,365 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 1,
+        "name": "Demo Ward 1 (Arera Colony)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 23.2899,
+        "center_lng": 77.3826,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3676,
+              23.2749
+            ],
+            [
+              77.3976,
+              23.2749
+            ],
+            [
+              77.3976,
+              23.3049
+            ],
+            [
+              77.3676,
+              23.3049
+            ],
+            [
+              77.3676,
+              23.2749
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 2,
+        "name": "Demo Ward 2 (MP Nagar)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 23.2899,
+        "center_lng": 77.4126,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3976,
+              23.2749
+            ],
+            [
+              77.4276,
+              23.2749
+            ],
+            [
+              77.4276,
+              23.3049
+            ],
+            [
+              77.3976,
+              23.3049
+            ],
+            [
+              77.3976,
+              23.2749
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 3,
+        "name": "Demo Ward 3 (Old Bhopal Chowk)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 23.2899,
+        "center_lng": 77.4426,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.4276,
+              23.2749
+            ],
+            [
+              77.4576,
+              23.2749
+            ],
+            [
+              77.4576,
+              23.3049
+            ],
+            [
+              77.4276,
+              23.3049
+            ],
+            [
+              77.4276,
+              23.2749
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 4,
+        "name": "Demo Ward 4 (Kolar Road)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 23.2599,
+        "center_lng": 77.3826,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3676,
+              23.2449
+            ],
+            [
+              77.3976,
+              23.2449
+            ],
+            [
+              77.3976,
+              23.2749
+            ],
+            [
+              77.3676,
+              23.2749
+            ],
+            [
+              77.3676,
+              23.2449
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 5,
+        "name": "Demo Ward 5 (Bairagarh)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 23.2599,
+        "center_lng": 77.4126,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3976,
+              23.2449
+            ],
+            [
+              77.4276,
+              23.2449
+            ],
+            [
+              77.4276,
+              23.2749
+            ],
+            [
+              77.3976,
+              23.2749
+            ],
+            [
+              77.3976,
+              23.2449
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 6,
+        "name": "Demo Ward 6 (Shahpura)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 23.2599,
+        "center_lng": 77.4426,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.4276,
+              23.2449
+            ],
+            [
+              77.4576,
+              23.2449
+            ],
+            [
+              77.4576,
+              23.2749
+            ],
+            [
+              77.4276,
+              23.2749
+            ],
+            [
+              77.4276,
+              23.2449
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 7,
+        "name": "Demo Ward 7 (TT Nagar)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 23.2299,
+        "center_lng": 77.3826,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3676,
+              23.2149
+            ],
+            [
+              77.3976,
+              23.2149
+            ],
+            [
+              77.3976,
+              23.2449
+            ],
+            [
+              77.3676,
+              23.2449
+            ],
+            [
+              77.3676,
+              23.2149
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 8,
+        "name": "Demo Ward 8 (Govindpura)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 23.2299,
+        "center_lng": 77.4126,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.3976,
+              23.2149
+            ],
+            [
+              77.4276,
+              23.2149
+            ],
+            [
+              77.4276,
+              23.2449
+            ],
+            [
+              77.3976,
+              23.2449
+            ],
+            [
+              77.3976,
+              23.2149
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 9,
+        "name": "Demo Ward 9 (Habibganj)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 23.2299,
+        "center_lng": 77.4426,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Bhopal centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.4276,
+              23.2149
+            ],
+            [
+              77.4576,
+              23.2149
+            ],
+            [
+              77.4576,
+              23.2449
+            ],
+            [
+              77.4276,
+              23.2449
+            ],
+            [
+              77.4276,
+              23.2149
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

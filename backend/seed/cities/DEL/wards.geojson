@@ -1,0 +1,365 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 1,
+        "name": "Demo Ward 1 (Connaught / NDMC)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 28.6439,
+        "center_lng": 77.179,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.164,
+              28.6289
+            ],
+            [
+              77.194,
+              28.6289
+            ],
+            [
+              77.194,
+              28.6589
+            ],
+            [
+              77.164,
+              28.6589
+            ],
+            [
+              77.164,
+              28.6289
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 2,
+        "name": "Demo Ward 2 (Karol Bagh)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 28.6439,
+        "center_lng": 77.209,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.194,
+              28.6289
+            ],
+            [
+              77.224,
+              28.6289
+            ],
+            [
+              77.224,
+              28.6589
+            ],
+            [
+              77.194,
+              28.6589
+            ],
+            [
+              77.194,
+              28.6289
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 3,
+        "name": "Demo Ward 3 (Chandni Chowk)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 28.6439,
+        "center_lng": 77.239,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.224,
+              28.6289
+            ],
+            [
+              77.254,
+              28.6289
+            ],
+            [
+              77.254,
+              28.6589
+            ],
+            [
+              77.224,
+              28.6589
+            ],
+            [
+              77.224,
+              28.6289
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 4,
+        "name": "Demo Ward 4 (Rohini)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 28.6139,
+        "center_lng": 77.179,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.164,
+              28.5989
+            ],
+            [
+              77.194,
+              28.5989
+            ],
+            [
+              77.194,
+              28.6289
+            ],
+            [
+              77.164,
+              28.6289
+            ],
+            [
+              77.164,
+              28.5989
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 5,
+        "name": "Demo Ward 5 (Dwarka)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 28.6139,
+        "center_lng": 77.209,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.194,
+              28.5989
+            ],
+            [
+              77.224,
+              28.5989
+            ],
+            [
+              77.224,
+              28.6289
+            ],
+            [
+              77.194,
+              28.6289
+            ],
+            [
+              77.194,
+              28.5989
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 6,
+        "name": "Demo Ward 6 (Lajpat Nagar)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 28.6139,
+        "center_lng": 77.239,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.224,
+              28.5989
+            ],
+            [
+              77.254,
+              28.5989
+            ],
+            [
+              77.254,
+              28.6289
+            ],
+            [
+              77.224,
+              28.6289
+            ],
+            [
+              77.224,
+              28.5989
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 7,
+        "name": "Demo Ward 7 (Saket)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 28.5839,
+        "center_lng": 77.179,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.164,
+              28.5689
+            ],
+            [
+              77.194,
+              28.5689
+            ],
+            [
+              77.194,
+              28.5989
+            ],
+            [
+              77.164,
+              28.5989
+            ],
+            [
+              77.164,
+              28.5689
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 8,
+        "name": "Demo Ward 8 (Mayur Vihar)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 28.5839,
+        "center_lng": 77.209,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.194,
+              28.5689
+            ],
+            [
+              77.224,
+              28.5689
+            ],
+            [
+              77.224,
+              28.5989
+            ],
+            [
+              77.194,
+              28.5989
+            ],
+            [
+              77.194,
+              28.5689
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 9,
+        "name": "Demo Ward 9 (Najafgarh)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 28.5839,
+        "center_lng": 77.239,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Delhi centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              77.224,
+              28.5689
+            ],
+            [
+              77.254,
+              28.5689
+            ],
+            [
+              77.254,
+              28.5989
+            ],
+            [
+              77.224,
+              28.5989
+            ],
+            [
+              77.224,
+              28.5689
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

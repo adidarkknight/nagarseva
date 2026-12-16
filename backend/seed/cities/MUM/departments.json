@@ -1,0 +1,68 @@
+[
+  {
+    "code": "WATER",
+    "name": "BMC Hydraulic Engineer Department",
+    "description": "Manages 7 reservoir lake systems (Bhatsa, Upper Vaitarna, Tulsi, Vihar, Tansa, Modak Sagar, Middle Vaitarna) and ward water supply.",
+    "is_water_wing": true
+  },
+  {
+    "code": "SANITATION",
+    "name": "MUM Solid Waste & Sanitation Department",
+    "description": "Door-to-door collection, public toilets, fogging, and street sweeping.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ROADS",
+    "name": "MUM Roads, Bridges & Streetlights Engineering",
+    "description": "Road repairs, potholes, footpaths, signage, and LED streetlight maintenance.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ENCROACHMENT",
+    "name": "MUM Enforcement & Town Planning Wing",
+    "description": "Encroachment clearance, illegal construction, and hoarding control.",
+    "is_water_wing": false
+  },
+  {
+    "code": "SAFETY_PARKS",
+    "name": "MUM Parks, Gardens & Civic Safety",
+    "description": "Parks upkeep, stray animal control, tree trimming, and night shelters.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ELECTRICITY",
+    "name": "MUM DISCOM Coordination Cell",
+    "description": "Power outage coordination, damaged poles, and exposed wire hazards.",
+    "is_water_wing": false
+  },
+  {
+    "code": "HEALTH",
+    "name": "MUM Public Health & Vector Control",
+    "description": "Vector-borne disease control, stagnant water drives, and health camps.",
+    "is_water_wing": false
+  },
+  {
+    "code": "REVENUE",
+    "name": "MUM Property Tax & Civic Licensing",
+    "description": "Property tax assessments, trade licences, and birth/death certificates.",
+    "is_water_wing": false
+  },
+  {
+    "code": "TRAFFIC",
+    "name": "MUM Traffic Engineering & Parking Cell",
+    "description": "Municipal parking enforcement and junction signal coordination.",
+    "is_water_wing": false
+  },
+  {
+    "code": "POLLUTION",
+    "name": "MUM Environment & Pollution Control Cell",
+    "description": "Dust mitigation, open burning checks, and noise grievance coordination.",
+    "is_water_wing": false
+  },
+  {
+    "code": "GENERAL",
+    "name": "MUM Central Civic Grievance Cell",
+    "description": "Cross-departmental and miscellaneous citizen grievances.",
+    "is_water_wing": false
+  }
+]

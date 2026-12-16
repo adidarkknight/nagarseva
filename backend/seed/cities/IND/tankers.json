@@ -1,0 +1,42 @@
+[
+  {
+    "vehicle_number": "IND-WT-101",
+    "capacity_liters": 5000,
+    "depot_name": "Indore Central Depot",
+    "depot_lat": 22.7196,
+    "depot_lng": 75.8577,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "vehicle_number": "IND-WT-102",
+    "capacity_liters": 10000,
+    "depot_name": "Indore North Depot",
+    "depot_lat": 22.7396,
+    "depot_lng": 75.8377,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      6
+    ]
+  },
+  {
+    "vehicle_number": "IND-WT-103",
+    "capacity_liters": 5000,
+    "depot_name": "Indore South Depot",
+    "depot_lat": 22.6996,
+    "depot_lng": 75.8777,
+    "ward_numbers": [
+      5,
+      7,
+      8,
+      9
+    ]
+  }
+]

@@ -1,0 +1,68 @@
+[
+  {
+    "code": "WATER",
+    "name": "BMC Water Supply & Kolar Wing",
+    "description": "Operates Upper Lake (Bhojtal), Kolar Dam, and Narmada distribution network + tankers.",
+    "is_water_wing": true
+  },
+  {
+    "code": "SANITATION",
+    "name": "BPL Solid Waste & Sanitation Department",
+    "description": "Door-to-door collection, public toilets, fogging, and street sweeping.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ROADS",
+    "name": "BPL Roads, Bridges & Streetlights Engineering",
+    "description": "Road repairs, potholes, footpaths, signage, and LED streetlight maintenance.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ENCROACHMENT",
+    "name": "BPL Enforcement & Town Planning Wing",
+    "description": "Encroachment clearance, illegal construction, and hoarding control.",
+    "is_water_wing": false
+  },
+  {
+    "code": "SAFETY_PARKS",
+    "name": "BPL Parks, Gardens & Civic Safety",
+    "description": "Parks upkeep, stray animal control, tree trimming, and night shelters.",
+    "is_water_wing": false
+  },
+  {
+    "code": "ELECTRICITY",
+    "name": "BPL DISCOM Coordination Cell",
+    "description": "Power outage coordination, damaged poles, and exposed wire hazards.",
+    "is_water_wing": false
+  },
+  {
+    "code": "HEALTH",
+    "name": "BPL Public Health & Vector Control",
+    "description": "Vector-borne disease control, stagnant water drives, and health camps.",
+    "is_water_wing": false
+  },
+  {
+    "code": "REVENUE",
+    "name": "BPL Property Tax & Civic Licensing",
+    "description": "Property tax assessments, trade licences, and birth/death certificates.",
+    "is_water_wing": false
+  },
+  {
+    "code": "TRAFFIC",
+    "name": "BPL Traffic Engineering & Parking Cell",
+    "description": "Municipal parking enforcement and junction signal coordination.",
+    "is_water_wing": false
+  },
+  {
+    "code": "POLLUTION",
+    "name": "BPL Environment & Pollution Control Cell",
+    "description": "Dust mitigation, open burning checks, and noise grievance coordination.",
+    "is_water_wing": false
+  },
+  {
+    "code": "GENERAL",
+    "name": "BPL Central Civic Grievance Cell",
+    "description": "Cross-departmental and miscellaneous citizen grievances.",
+    "is_water_wing": false
+  }
+]

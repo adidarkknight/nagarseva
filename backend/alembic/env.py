@@ -11,11 +11,10 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+# Import models so Base.metadata includes every table before autogenerate runs.
+import app.db.models  # noqa: F401
 from app.core.config import settings
 from app.db.base import Base
-
-# Import models here as they are added (T-005+) so autogenerate discovers them.
-import app.db.models  # noqa: F401
 
 config = context.config
 
@@ -23,6 +22,29 @@ if config.config_file_name is not None:
     fileConfig(config.config_file_name)
 
 target_metadata = Base.metadata
+
+# PostGIS / Supabase system tables that Alembic must never manage or drop.
+EXCLUDED_TABLES = {
+    "spatial_ref_sys",
+    "geometry_columns",
+    "geography_columns",
+    "raster_columns",
+    "raster_overviews",
+    "topology",
+    "layer",
+}
+
+
+def include_object(
+    obj: Any,
+    name: str | None,
+    type_: str,
+    reflected: bool,
+    compare_to: Any,
+) -> bool:
+    if type_ == "table" and name in EXCLUDED_TABLES:
+        return False
+    return True
 
 
 def run_migrations_offline() -> None:
@@ -33,6 +55,7 @@ def run_migrations_offline() -> None:
         literal_binds=True,
         dialect_opts={"paramstyle": "named"},
         compare_type=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():
@@ -44,6 +67,7 @@ def do_run_migrations(connection: Connection) -> None:
         connection=connection,
         target_metadata=target_metadata,
         compare_type=True,
+        include_object=include_object,
     )
 
     with context.begin_transaction():

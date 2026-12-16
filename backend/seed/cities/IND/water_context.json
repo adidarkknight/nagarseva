@@ -1,0 +1,17 @@
+{
+  "summary": "Relies primarily on Narmada river lift supply (Jalud) and Yeshwant Sagar reservoir; summer peripheral wards experience pressure drops and tanker demand spikes.",
+  "primary_sources": [
+    "Narmada Water Supply Project (Phases I-IV)",
+    "Yeshwant Sagar Reservoir",
+    "Bilaoli Tank",
+    "Municipal Tube Wells"
+  ],
+  "stress_themes": [
+    "Tail-end distribution pressure drops in summer",
+    "High tanker demand in outer east/south wards",
+    "Localized pipeline leakage losses"
+  ],
+  "source": "Curated sample municipal summary (Indore)",
+  "last_verified_at": "2026-12-01",
+  "data_quality": "sample"
+}

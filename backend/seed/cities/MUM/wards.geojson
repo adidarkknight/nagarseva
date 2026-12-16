@@ -1,0 +1,365 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 1,
+        "name": "Demo Ward 1 (Colaba / Fort)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 19.106,
+        "center_lng": 72.8477,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8327,
+              19.091
+            ],
+            [
+              72.8627,
+              19.091
+            ],
+            [
+              72.8627,
+              19.121
+            ],
+            [
+              72.8327,
+              19.121
+            ],
+            [
+              72.8327,
+              19.091
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 2,
+        "name": "Demo Ward 2 (Dadar Central)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 19.106,
+        "center_lng": 72.8777,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8627,
+              19.091
+            ],
+            [
+              72.8927,
+              19.091
+            ],
+            [
+              72.8927,
+              19.121
+            ],
+            [
+              72.8627,
+              19.121
+            ],
+            [
+              72.8627,
+              19.091
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 3,
+        "name": "Demo Ward 3 (Bandra West)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 19.106,
+        "center_lng": 72.9077,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8927,
+              19.091
+            ],
+            [
+              72.9227,
+              19.091
+            ],
+            [
+              72.9227,
+              19.121
+            ],
+            [
+              72.8927,
+              19.121
+            ],
+            [
+              72.8927,
+              19.091
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 4,
+        "name": "Demo Ward 4 (Andheri East)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 19.076,
+        "center_lng": 72.8477,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8327,
+              19.061
+            ],
+            [
+              72.8627,
+              19.061
+            ],
+            [
+              72.8627,
+              19.091
+            ],
+            [
+              72.8327,
+              19.091
+            ],
+            [
+              72.8327,
+              19.061
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 5,
+        "name": "Demo Ward 5 (Kurla)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 19.076,
+        "center_lng": 72.8777,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8627,
+              19.061
+            ],
+            [
+              72.8927,
+              19.061
+            ],
+            [
+              72.8927,
+              19.091
+            ],
+            [
+              72.8627,
+              19.091
+            ],
+            [
+              72.8627,
+              19.061
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 6,
+        "name": "Demo Ward 6 (Chembur)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 19.076,
+        "center_lng": 72.9077,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8927,
+              19.061
+            ],
+            [
+              72.9227,
+              19.061
+            ],
+            [
+              72.9227,
+              19.091
+            ],
+            [
+              72.8927,
+              19.091
+            ],
+            [
+              72.8927,
+              19.061
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 7,
+        "name": "Demo Ward 7 (Borivali)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 19.046,
+        "center_lng": 72.8477,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8327,
+              19.031
+            ],
+            [
+              72.8627,
+              19.031
+            ],
+            [
+              72.8627,
+              19.061
+            ],
+            [
+              72.8327,
+              19.061
+            ],
+            [
+              72.8327,
+              19.031
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 8,
+        "name": "Demo Ward 8 (Malad)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 19.046,
+        "center_lng": 72.8777,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8627,
+              19.031
+            ],
+            [
+              72.8927,
+              19.031
+            ],
+            [
+              72.8927,
+              19.061
+            ],
+            [
+              72.8627,
+              19.061
+            ],
+            [
+              72.8627,
+              19.031
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 9,
+        "name": "Demo Ward 9 (Ghatkopar)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 19.046,
+        "center_lng": 72.9077,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Mumbai centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              72.8927,
+              19.031
+            ],
+            [
+              72.9227,
+              19.031
+            ],
+            [
+              72.9227,
+              19.061
+            ],
+            [
+              72.8927,
+              19.061
+            ],
+            [
+              72.8927,
+              19.031
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

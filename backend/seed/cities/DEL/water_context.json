@@ -1,0 +1,17 @@
+{
+  "summary": "Dependent on Yamuna, Upper Ganga Canal, and Bhakra storage; ammonia spikes in raw river water and peak summer demand drive acute tanker dependency in outer colonies.",
+  "primary_sources": [
+    "Yamuna River (Wazirabad)",
+    "Upper Ganga Canal (Sonia Vihar)",
+    "Bhakra Canal",
+    "Ranney Wells & Tube Wells"
+  ],
+  "stress_themes": [
+    "Summer peak deficit & ammonia-linked WTP curtailment",
+    "High groundwater extraction in south/west pockets",
+    "Scheduled & emergency DJB tanker clustering"
+  ],
+  "source": "Curated sample municipal summary (Delhi)",
+  "last_verified_at": "2026-12-01",
+  "data_quality": "sample"
+}

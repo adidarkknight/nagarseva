@@ -1,0 +1,17 @@
+{
+  "summary": "Supplied by Upper Lake (Bhojtal), Kolar Dam, and Narmada pipeline; hilly/outer zones see seasonal low pressure and groundwater depletion.",
+  "primary_sources": [
+    "Upper Lake (Bhojtal)",
+    "Kolar Reservoir",
+    "Narmada Pipeline",
+    "Kerwa Dam"
+  ],
+  "stress_themes": [
+    "Seasonal pre-monsoon depletion in peripheral colonies",
+    "Old-city distribution pipe aging",
+    "Tanker demand in Kolar & Bairagarh fringes"
+  ],
+  "source": "Curated sample municipal summary (Bhopal)",
+  "last_verified_at": "2026-12-01",
+  "data_quality": "sample"
+}

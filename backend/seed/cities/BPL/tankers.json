@@ -1,0 +1,42 @@
+[
+  {
+    "vehicle_number": "BPL-WT-101",
+    "capacity_liters": 5000,
+    "depot_name": "Bhopal Central Depot",
+    "depot_lat": 23.2599,
+    "depot_lng": 77.4126,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "vehicle_number": "BPL-WT-102",
+    "capacity_liters": 10000,
+    "depot_name": "Bhopal North Depot",
+    "depot_lat": 23.2799,
+    "depot_lng": 77.3926,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      6
+    ]
+  },
+  {
+    "vehicle_number": "BPL-WT-103",
+    "capacity_liters": 5000,
+    "depot_name": "Bhopal South Depot",
+    "depot_lat": 23.2399,
+    "depot_lng": 77.4326,
+    "ward_numbers": [
+      5,
+      7,
+      8,
+      9
+    ]
+  }
+]

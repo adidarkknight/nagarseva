@@ -1,0 +1,264 @@
+[
+  {
+    "code": "sanitation_garbage",
+    "name": "Sanitation and Garbage",
+    "name_i18n": {
+      "en": "Sanitation and Garbage",
+      "hi": "स्वच्छता और कचरा",
+      "mr": "स्वच्छता आणि कचरा",
+      "ta": "சுகாதாரம் மற்றும் குப்பை",
+      "te": "పారిశుధ్యం మరియు చెత్త",
+      "bn": "পরিচ্ছন্নতা ও আবর্জনা",
+      "gu": "સ્વચ્છતા અને કચરો",
+      "pa": "ਸਫ਼ਾਈ ਅਤੇ ਕੂੜਾ"
+    },
+    "default_department_code": "SANITATION",
+    "priority_weight": 12.0,
+    "sla_hours": 24,
+    "base_points": 20,
+    "subcategories": [
+      { "code": "uncollected_waste", "name": "Uncollected door-to-door waste", "severity_flag": false },
+      { "code": "overflowing_dustbin", "name": "Overflowing dustbins", "severity_flag": false },
+      { "code": "open_garbage_dump", "name": "Open garbage dump", "severity_flag": false },
+      { "code": "dirty_public_toilet", "name": "Dirty public toilet", "severity_flag": false },
+      { "code": "dead_animal", "name": "Dead animal removal", "sla_hours_override": 12, "severity_flag": true },
+      { "code": "burning_waste", "name": "Burning waste", "severity_flag": true },
+      { "code": "mosquito_fogging", "name": "Mosquito & fogging request", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "water_drainage",
+    "name": "Water and Drainage",
+    "name_i18n": {
+      "en": "Water and Drainage",
+      "hi": "जल आपूर्ति और नाली",
+      "mr": "पाणीपुरवठा आणि निचरा",
+      "ta": "குடிநீர் மற்றும் வடிகால்",
+      "te": "నీటి సరఫరా మరియు డ్రైనేజీ",
+      "bn": "জল সরবরাহ ও নিকাশি",
+      "gu": "પાણી પુરવઠો અને ગટર",
+      "pa": "ਪਾਣੀ ਸਪਲਾਈ ਅਤੇ ਨਿਕਾਸੀ"
+    },
+    "default_department_code": "WATER",
+    "priority_weight": 18.0,
+    "sla_hours": 12,
+    "base_points": 30,
+    "subcategories": [
+      { "code": "low_supply", "name": "Irregular or low water supply", "severity_flag": false },
+      { "code": "water_contamination", "name": "Water contamination", "sla_hours_override": 6, "severity_flag": true },
+      { "code": "pipe_leak", "name": "Pipeline leak / burst", "severity_flag": false },
+      { "code": "blocked_drain", "name": "Blocked or overflowing drain", "severity_flag": false },
+      { "code": "sewer_backup", "name": "Sewer backup", "severity_flag": true },
+      { "code": "open_manhole", "name": "Open manhole", "sla_hours_override": 6, "severity_flag": true },
+      { "code": "waterlogging", "name": "Waterlogging", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "roads_streetlights",
+    "name": "Roads and Streetlights",
+    "name_i18n": {
+      "en": "Roads and Streetlights",
+      "hi": "सड़कें और स्ट्रीटलाइट",
+      "mr": "रस्ते आणि पथदिवे",
+      "ta": "சாலைகள் மற்றும் தெருவிளக்குகள்",
+      "te": "రోడ్లు మరియు వీధి దీపాలు",
+      "bn": "রাস্তা ও স্ট্রিটলাইট",
+      "gu": "રસ્તા અને સ્ટ્રીટલાઇટ",
+      "pa": "ਸੜਕਾਂ ਅਤੇ ਸਟ੍ਰੀਟ ਲਾਈਟਾਂ"
+    },
+    "default_department_code": "ROADS",
+    "priority_weight": 11.0,
+    "sla_hours": 48,
+    "base_points": 20,
+    "subcategories": [
+      { "code": "potholes", "name": "Potholes", "severity_flag": false },
+      { "code": "damaged_road", "name": "Damaged road surface", "severity_flag": false },
+      { "code": "broken_footpath", "name": "Broken footpath", "severity_flag": false },
+      { "code": "streetlight_out", "name": "Non-working streetlight", "sla_hours_override": 24, "severity_flag": false },
+      { "code": "missing_signage", "name": "Missing signage / damaged divider", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "encroachments_land",
+    "name": "Encroachments and Land Use",
+    "name_i18n": {
+      "en": "Encroachments and Land Use",
+      "hi": "अतिक्रमण और भूमि उपयोग",
+      "mr": "अतिक्रमण आणि जमीन वापर",
+      "ta": "ஆக்கிரமிப்பு மற்றும் நில பயன்பாடு",
+      "te": "ఆక్రమణలు మరియు భూ వినియోగం",
+      "bn": "জবরদখল ও ভূমি ব্যবহার",
+      "gu": "દબાણ અને જમીન ઉપયોગ",
+      "pa": "ਕਬਜ਼ੇ ਅਤੇ ਜ਼ਮੀਨ ਵਰਤੋਂ"
+    },
+    "default_department_code": "ENCROACHMENT",
+    "priority_weight": 9.0,
+    "sla_hours": 72,
+    "base_points": 25,
+    "subcategories": [
+      { "code": "footpath_encroachment", "name": "Road or footpath encroachment", "severity_flag": false },
+      { "code": "illegal_construction", "name": "Illegal construction", "severity_flag": false },
+      { "code": "illegal_hoarding", "name": "Illegal hoarding / banner", "severity_flag": false },
+      { "code": "town_planning_query", "name": "Building permission / town planning query", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "public_spaces_safety",
+    "name": "Public Spaces and Safety",
+    "name_i18n": {
+      "en": "Public Spaces and Safety",
+      "hi": "सार्वजनिक स्थान और सुरक्षा",
+      "mr": "सार्वजनिक ठिकाणे आणि सुरक्षा",
+      "ta": "பொது இடங்கள் மற்றும் பாதுகாப்பு",
+      "te": "ప్రజా ప్రదేశాలు మరియు భద్రత",
+      "bn": "পাবলিক স্থান ও নিরাপত্তা",
+      "gu": "જાહેર સ્થળો અને સુરક્ષા",
+      "pa": "ਜਨਤਕ ਥਾਵਾਂ ਅਤੇ ਸੁਰੱਖਿਆ"
+    },
+    "default_department_code": "SAFETY_PARKS",
+    "priority_weight": 16.0,
+    "sla_hours": 24,
+    "base_points": 30,
+    "subcategories": [
+      { "code": "parks_upkeep", "name": "Parks & gardens upkeep", "severity_flag": false },
+      { "code": "night_shelter", "name": "Night shelter issue", "severity_flag": false },
+      { "code": "stray_animals", "name": "Stray animal hazard", "severity_flag": true },
+      { "code": "tree_fall", "name": "Tree fall or urgent trimming", "sla_hours_override": 6, "severity_flag": true },
+      { "code": "fire_crematorium", "name": "Fire safety / crematorium maintenance", "severity_flag": true }
+    ]
+  },
+  {
+    "code": "electricity",
+    "name": "Electricity",
+    "name_i18n": {
+      "en": "Electricity",
+      "hi": "बिजली",
+      "mr": "वीज पुरवठा",
+      "ta": "மின்சாரம்",
+      "te": "విద్యుత్",
+      "bn": "বিদ্যুৎ",
+      "gu": "વીજળી",
+      "pa": "ਬਿਜਲੀ"
+    },
+    "default_department_code": "ELECTRICITY",
+    "priority_weight": 15.0,
+    "sla_hours": 12,
+    "base_points": 25,
+    "subcategories": [
+      { "code": "power_cut", "name": "Unscheduled power cut", "severity_flag": false },
+      { "code": "damaged_pole", "name": "Damaged electric pole", "sla_hours_override": 6, "severity_flag": true },
+      { "code": "hanging_wires", "name": "Loose / hanging live wires", "sla_hours_override": 4, "severity_flag": true }
+    ]
+  },
+  {
+    "code": "health_vector",
+    "name": "Health and Sanitation Drives",
+    "name_i18n": {
+      "en": "Health and Sanitation Drives",
+      "hi": "स्वास्थ्य और स्वच्छता अभियान",
+      "mr": "आरोग्य आणि स्वच्छता मोहीम",
+      "ta": "சுகாதாரம் மற்றும் நோய் தடுப்பு",
+      "te": "ఆరోగ్యం మరియు పారిశుధ్య కార్యక్రమాలు",
+      "bn": "স্বাস্থ্য ও স্যানিটেশন অভিযান",
+      "gu": "આરોગ્ય અને સ્વચ્છતા અભિયાન",
+      "pa": "ਸਿਹਤ ਅਤੇ ਸਫ਼ਾਈ ਮੁਹਿੰਮ"
+    },
+    "default_department_code": "HEALTH",
+    "priority_weight": 14.0,
+    "sla_hours": 24,
+    "base_points": 25,
+    "subcategories": [
+      { "code": "stagnant_water", "name": "Stagnant water breeding", "severity_flag": true },
+      { "code": "vector_control", "name": "Vector control / dengue drive", "severity_flag": true },
+      { "code": "vaccination_camp", "name": "Vaccination / health camp request", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "property_tax_licences",
+    "name": "Property Tax, Licences and Certificates",
+    "name_i18n": {
+      "en": "Property Tax, Licences and Certificates",
+      "hi": "संपत्ति कर, लाइसेंस और प्रमाणपत्र",
+      "mr": "मालमत्ता कर, परवाने आणि प्रमाणपत्रे",
+      "ta": "சொத்து வரி, உரிமம் மற்றும் சான்றிதழ்கள்",
+      "te": "ఆస్తి పన్ను, లైసెన్సులు మరియు ధృవపత్రాలు",
+      "bn": "সম্পত্তি কর, লাইসেন্স ও শংসাপত্র",
+      "gu": "મિલકત વેરો, લાઇસન્સ અને પ્રમાણપત્રો",
+      "pa": "ਪ੍ਰਾਪਰਟੀ ਟੈਕਸ, ਲਾਇਸੈਂਸ ਅਤੇ ਸਰਟੀਫਿਕੇਟ"
+    },
+    "default_department_code": "REVENUE",
+    "priority_weight": 6.0,
+    "sla_hours": 96,
+    "base_points": 15,
+    "subcategories": [
+      { "code": "property_tax_dispute", "name": "Property tax assessment / billing", "severity_flag": false },
+      { "code": "trade_licence", "name": "Trade licence grievance", "severity_flag": false },
+      { "code": "birth_death_cert", "name": "Birth / death certificate delay", "severity_flag": false }
+    ]
+  },
+  {
+    "code": "traffic_parking",
+    "name": "Traffic and Parking",
+    "name_i18n": {
+      "en": "Traffic and Parking",
+      "hi": "यातायात और पार्किंग",
+      "mr": "वाहतूक आणि पार्किंग",
+      "ta": "போக்குவரத்து மற்றும் பார்க்கிங்",
+      "te": "ట్రాఫిక్ మరియు పార్కింగ్",
+      "bn": "যানজট ও পার্কিং",
+      "gu": "ટ્રાફિક અને પાર્કિંગ",
+      "pa": "ਟ੍ਰੈਫਿਕ ਅਤੇ ਪਾਰਕਿੰਗ"
+    },
+    "default_department_code": "TRAFFIC",
+    "priority_weight": 8.0,
+    "sla_hours": 48,
+    "base_points": 15,
+    "subcategories": [
+      { "code": "illegal_parking", "name": "Illegal parking obstruction", "severity_flag": false },
+      { "code": "signal_fault", "name": "Traffic signal malfunction", "sla_hours_override": 12, "severity_flag": true }
+    ]
+  },
+  {
+    "code": "noise_pollution",
+    "name": "Noise and Pollution",
+    "name_i18n": {
+      "en": "Noise and Pollution",
+      "hi": "शोर और प्रदूषण",
+      "mr": "ध्वनी आणि प्रदूषण",
+      "ta": "ஒலி மற்றும் மாசுபாடு",
+      "te": "శబ్దం మరియు కాలుష్యం",
+      "bn": "শব্দ ও বায়ু দূষণ",
+      "gu": "અવાજ અને પ્રદૂષણ",
+      "pa": "ਸ਼ੋਰ ਅਤੇ ਪ੍ਰਦੂਸ਼ਣ"
+    },
+    "default_department_code": "POLLUTION",
+    "priority_weight": 9.0,
+    "sla_hours": 24,
+    "base_points": 15,
+    "subcategories": [
+      { "code": "loudspeaker_noise", "name": "Excessive noise / loudspeaker", "severity_flag": false },
+      { "code": "industrial_smoke", "name": "Dust or smoke emission", "severity_flag": true }
+    ]
+  },
+  {
+    "code": "other",
+    "name": "Other",
+    "name_i18n": {
+      "en": "Other",
+      "hi": "अन्य",
+      "mr": "इतर",
+      "ta": "மற்றவை",
+      "te": "ఇతర",
+      "bn": "অন্যান্য",
+      "gu": "અન્ય",
+      "pa": "ਹੋਰ"
+    },
+    "default_department_code": "GENERAL",
+    "priority_weight": 5.0,
+    "sla_hours": 72,
+    "base_points": 15,
+    "subcategories": [
+      { "code": "general_grievance", "name": "General civic grievance", "severity_flag": false }
+    ]
+  }
+]

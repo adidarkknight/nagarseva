@@ -1,0 +1,365 @@
+{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 1,
+        "name": "Demo Ward 1 (Rajwada Central)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 22.7496,
+        "center_lng": 75.8277,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8127,
+              22.7346
+            ],
+            [
+              75.8427,
+              22.7346
+            ],
+            [
+              75.8427,
+              22.7646
+            ],
+            [
+              75.8127,
+              22.7646
+            ],
+            [
+              75.8127,
+              22.7346
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 2,
+        "name": "Demo Ward 2 (Vijay Nagar)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 22.7496,
+        "center_lng": 75.8577,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8427,
+              22.7346
+            ],
+            [
+              75.8727,
+              22.7346
+            ],
+            [
+              75.8727,
+              22.7646
+            ],
+            [
+              75.8427,
+              22.7646
+            ],
+            [
+              75.8427,
+              22.7346
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 3,
+        "name": "Demo Ward 3 (Palasia)",
+        "zone_code": "Z1",
+        "zone_name": "North Zone",
+        "center_lat": 22.7496,
+        "center_lng": 75.8877,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8727,
+              22.7346
+            ],
+            [
+              75.9027,
+              22.7346
+            ],
+            [
+              75.9027,
+              22.7646
+            ],
+            [
+              75.8727,
+              22.7646
+            ],
+            [
+              75.8727,
+              22.7346
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 4,
+        "name": "Demo Ward 4 (Bhawarkuan)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 22.7196,
+        "center_lng": 75.8277,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8127,
+              22.7046
+            ],
+            [
+              75.8427,
+              22.7046
+            ],
+            [
+              75.8427,
+              22.7346
+            ],
+            [
+              75.8127,
+              22.7346
+            ],
+            [
+              75.8127,
+              22.7046
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 5,
+        "name": "Demo Ward 5 (Sudama Nagar)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 22.7196,
+        "center_lng": 75.8577,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8427,
+              22.7046
+            ],
+            [
+              75.8727,
+              22.7046
+            ],
+            [
+              75.8727,
+              22.7346
+            ],
+            [
+              75.8427,
+              22.7346
+            ],
+            [
+              75.8427,
+              22.7046
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 6,
+        "name": "Demo Ward 6 (Rau Road)",
+        "zone_code": "Z2",
+        "zone_name": "Central Zone",
+        "center_lat": 22.7196,
+        "center_lng": 75.8877,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8727,
+              22.7046
+            ],
+            [
+              75.9027,
+              22.7046
+            ],
+            [
+              75.9027,
+              22.7346
+            ],
+            [
+              75.8727,
+              22.7346
+            ],
+            [
+              75.8727,
+              22.7046
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 7,
+        "name": "Demo Ward 7 (Khajrana)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 22.6896,
+        "center_lng": 75.8277,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8127,
+              22.6746
+            ],
+            [
+              75.8427,
+              22.6746
+            ],
+            [
+              75.8427,
+              22.7046
+            ],
+            [
+              75.8127,
+              22.7046
+            ],
+            [
+              75.8127,
+              22.6746
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 8,
+        "name": "Demo Ward 8 (Banganga)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 22.6896,
+        "center_lng": 75.8577,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8427,
+              22.6746
+            ],
+            [
+              75.8727,
+              22.6746
+            ],
+            [
+              75.8727,
+              22.7046
+            ],
+            [
+              75.8427,
+              22.7046
+            ],
+            [
+              75.8427,
+              22.6746
+            ]
+          ]
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ward_number": 9,
+        "name": "Demo Ward 9 (Aerodrome)",
+        "zone_code": "Z3",
+        "zone_name": "South Zone",
+        "center_lat": 22.6896,
+        "center_lng": 75.8877,
+        "data_quality": "synthetic",
+        "source_attribution": "Synthetic 3x3 demo grid around Indore centre"
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [
+            [
+              75.8727,
+              22.6746
+            ],
+            [
+              75.9027,
+              22.6746
+            ],
+            [
+              75.9027,
+              22.7046
+            ],
+            [
+              75.8727,
+              22.7046
+            ],
+            [
+              75.8727,
+              22.6746
+            ]
+          ]
+        ]
+      }
+    }
+  ]
+}

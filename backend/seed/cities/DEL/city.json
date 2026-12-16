@@ -1,0 +1,17 @@
+{
+  "code": "DEL",
+  "name": "Delhi",
+  "civic_body": "Municipal Corporation of Delhi (MCD); NDMC and Delhi Jal Board where relevant",
+  "state": "Delhi (NCT)",
+  "default_language": "hi",
+  "timezone": "Asia/Kolkata",
+  "center_lat": 28.6139,
+  "center_lng": 77.209,
+  "bbox": {
+    "min_lat": 28.5689,
+    "max_lat": 28.6589,
+    "min_lng": 77.164,
+    "max_lng": 77.254
+  },
+  "data_quality": "synthetic"
+}

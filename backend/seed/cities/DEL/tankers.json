@@ -1,0 +1,42 @@
+[
+  {
+    "vehicle_number": "DEL-WT-101",
+    "capacity_liters": 5000,
+    "depot_name": "Delhi Central Depot",
+    "depot_lat": 28.6139,
+    "depot_lng": 77.209,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ]
+  },
+  {
+    "vehicle_number": "DEL-WT-102",
+    "capacity_liters": 10000,
+    "depot_name": "Delhi North Depot",
+    "depot_lat": 28.6339,
+    "depot_lng": 77.189,
+    "ward_numbers": [
+      1,
+      2,
+      3,
+      6
+    ]
+  },
+  {
+    "vehicle_number": "DEL-WT-103",
+    "capacity_liters": 5000,
+    "depot_name": "Delhi South Depot",
+    "depot_lat": 28.5939,
+    "depot_lng": 77.229,
+    "ward_numbers": [
+      5,
+      7,
+      8,
+      9
+    ]
+  }
+]

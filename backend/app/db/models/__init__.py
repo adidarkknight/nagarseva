@@ -1,0 +1,20 @@
+"""Export all ORM models for Alembic metadata discovery."""
+
+from app.db.models.city import City, Department, Ward, Zone
+from app.db.models.taxonomy import AppConfig, Category, Subcategory
+from app.db.models.user import OtpCode, Role, Session, User, UserProfile
+
+__all__ = [
+    "AppConfig",
+    "Category",
+    "City",
+    "Department",
+    "OtpCode",
+    "Role",
+    "Session",
+    "Subcategory",
+    "User",
+    "UserProfile",
+    "Ward",
+    "Zone",
+]

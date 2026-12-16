@@ -1,0 +1,23 @@
+[
+  {
+    "category": "municipal_control",
+    "label": "Indore Municipal Control Room (Demo Placeholder)",
+    "number": "000-000-0001",
+    "verified": false,
+    "source": "placeholder"
+  },
+  {
+    "category": "water_board",
+    "label": "IMC Water Supply & Narmada Project Wing Helpline (Demo Placeholder)",
+    "number": "000-000-0002",
+    "verified": false,
+    "source": "placeholder"
+  },
+  {
+    "category": "electricity",
+    "label": "Indore DISCOM Fault Helpline (Demo Placeholder)",
+    "number": "000-000-0003",
+    "verified": false,
+    "source": "placeholder"
+  }
+]

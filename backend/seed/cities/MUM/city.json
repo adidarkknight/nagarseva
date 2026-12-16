@@ -1,0 +1,17 @@
+{
+  "code": "MUM",
+  "name": "Mumbai",
+  "civic_body": "Brihanmumbai Municipal Corporation (BMC / MCGM)",
+  "state": "Maharashtra",
+  "default_language": "mr",
+  "timezone": "Asia/Kolkata",
+  "center_lat": 19.076,
+  "center_lng": 72.8777,
+  "bbox": {
+    "min_lat": 19.031,
+    "max_lat": 19.121,
+    "min_lng": 72.8327,
+    "max_lng": 72.9227
+  },
+  "data_quality": "synthetic"
+}

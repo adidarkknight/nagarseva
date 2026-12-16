@@ -1,0 +1,17 @@
+{
+  "code": "BPL",
+  "name": "Bhopal",
+  "civic_body": "Bhopal Municipal Corporation (BMC)",
+  "state": "Madhya Pradesh",
+  "default_language": "hi",
+  "timezone": "Asia/Kolkata",
+  "center_lat": 23.2599,
+  "center_lng": 77.4126,
+  "bbox": {
+    "min_lat": 23.2149,
+    "max_lat": 23.3049,
+    "min_lng": 77.3676,
+    "max_lng": 77.4576
+  },
+  "data_quality": "synthetic"
+}
