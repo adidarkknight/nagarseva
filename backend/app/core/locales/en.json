@@ -27,5 +27,13 @@
     "worker_problem_solver": "The Problem Solver",
     "worker_clean": "The Clean",
     "worker_fixer": "The Fixer"
+  },
+  "kyc": {
+    "started": "Identity verification session started via {provider}.",
+    "verified_citizen": "Identity verified! Your account is now approved.",
+    "verified_worker_pending": "Identity verified! Your worker account awaits municipal officer employment approval.",
+    "manual_submitted": "Encrypted document uploaded. Pending municipal officer verification.",
+    "rejected": "Verification declined. Please retry or upload a clearer document.",
+    "data_deleted": "Your personal data and KYC documents have been deleted per DPDP Act 2023."
   }
 }

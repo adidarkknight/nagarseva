@@ -2,9 +2,18 @@
 
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, MonitorSmartphone, Trash2, UserCheck } from "lucide-react";
+import {
+  LogOut,
+  MonitorSmartphone,
+  Shield,
+  ShieldCheck,
+  Trash2,
+  UserCheck,
+} from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { DpdpPrivacyCard } from "@/components/kyc/DpdpPrivacyCard";
+import { KycVerificationCard } from "@/components/kyc/KycVerificationCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,12 +24,14 @@ import { useAuthStore } from "@/lib/auth-store";
 export default function ProfilePage() {
   const tNav = useTranslations("nav");
   const tAuth = useTranslations("auth");
+  const tKyc = useTranslations("kyc");
   const tPages = useTranslations("pages");
   const queryClient = useQueryClient();
 
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
   const clearAuth = useAuthStore((s) => s.clearAuth);
+  const [activeTab, setActiveTab] = React.useState<"sessions" | "kyc" | "privacy">("sessions");
 
   const { data: sessions = [], refetch: refetchSessions } = useQuery({
     queryKey: ["auth-sessions", user?.id],
@@ -106,54 +117,102 @@ export default function ProfilePage() {
             </div>
           </div>
         </CardHeader>
-        {user.account_state !== "approved" && (
-          <CardContent className="pt-0">
-            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
-              {tAuth("pendingNotice")}
-            </p>
-          </CardContent>
-        )}
-      </Card>
-
-      <Card className="flex flex-1 min-h-0 flex-col overflow-hidden">
-        <CardHeader className="shrink-0 pb-2">
-          <CardTitle className="flex items-center gap-2 text-sm">
-            <MonitorSmartphone className="h-4 w-4 text-primary" />
-            {tNav("profile")} — {tAuth("sessionsTitle")}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="flex-1 min-h-0 space-y-2 overflow-y-auto">
-          {sessions.map((s) => (
-            <div
-              key={s.id}
-              data-testid="session-row"
-              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2"
-            >
-              <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
-                  <p className="truncate text-xs font-semibold">{s.device_info}</p>
-                  {s.is_current && <Badge variant="default">{tAuth("currentSession")}</Badge>}
-                  {s.revoked_at && <Badge variant="danger">{tAuth("revokedSession")}</Badge>}
-                </div>
-                <p className="truncate text-[11px] text-muted-foreground">
-                  {new Date(s.created_at).toLocaleString()}
-                </p>
-              </div>
-              {!s.revoked_at && (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => handleRevoke(s.id, s.is_current)}
-                  data-testid={`revoke-session-${s.id}`}
-                >
-                  <Trash2 className="h-3.5 w-3.5" />
-                  {tAuth("revokeBtn")}
+        <CardContent className="space-y-2 pt-0">
+          {user.account_state !== "approved" && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+              <span>{tAuth("pendingNotice")}</span>
+              <Link href="/kyc">
+                <Button size="sm" variant="default" data-testid="profile-verify-kyc-cta">
+                  <ShieldCheck className="h-3.5 w-3.5" />
+                  {tKyc("verifyIdentityCta")}
                 </Button>
-              )}
+              </Link>
             </div>
-          ))}
+          )}
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              variant={activeTab === "sessions" ? "default" : "outline"}
+              onClick={() => setActiveTab("sessions")}
+              data-testid="profile-tab-sessions"
+            >
+              <MonitorSmartphone className="h-3.5 w-3.5" />
+              {tKyc("profileTabSessions")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={activeTab === "kyc" ? "default" : "outline"}
+              onClick={() => setActiveTab("kyc")}
+              data-testid="profile-tab-kyc"
+            >
+              <ShieldCheck className="h-3.5 w-3.5" />
+              {tKyc("profileTabKyc")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={activeTab === "privacy" ? "default" : "outline"}
+              onClick={() => setActiveTab("privacy")}
+              data-testid="profile-tab-privacy"
+            >
+              <Shield className="h-3.5 w-3.5" />
+              {tKyc("profileTabPrivacy")}
+            </Button>
+          </div>
         </CardContent>
       </Card>
+
+      {activeTab === "sessions" ? (
+        <Card className="flex flex-1 min-h-0 flex-col overflow-hidden">
+          <CardHeader className="shrink-0 pb-2">
+            <CardTitle className="flex items-center gap-2 text-sm">
+              <MonitorSmartphone className="h-4 w-4 text-primary" />
+              {tNav("profile")} — {tAuth("sessionsTitle")}
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="flex-1 min-h-0 space-y-2 overflow-y-auto">
+            {sessions.map((s) => (
+              <div
+                key={s.id}
+                data-testid="session-row"
+                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2"
+              >
+                <div className="min-w-0">
+                  <div className="flex items-center gap-1.5">
+                    <p className="truncate text-xs font-semibold">{s.device_info}</p>
+                    {s.is_current && <Badge variant="default">{tAuth("currentSession")}</Badge>}
+                    {s.revoked_at && <Badge variant="danger">{tAuth("revokedSession")}</Badge>}
+                  </div>
+                  <p className="truncate text-[11px] text-muted-foreground">
+                    {new Date(s.created_at).toLocaleString()}
+                  </p>
+                </div>
+                {!s.revoked_at && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => handleRevoke(s.id, s.is_current)}
+                    data-testid={`revoke-session-${s.id}`}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {tAuth("revokeBtn")}
+                  </Button>
+                )}
+              </div>
+            ))}
+          </CardContent>
+        </Card>
+      ) : activeTab === "kyc" ? (
+        <div className="min-h-0 flex-1 overflow-hidden">
+          <KycVerificationCard />
+        </div>
+      ) : (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <DpdpPrivacyCard />
+        </div>
+      )}
     </div>
   );
 }

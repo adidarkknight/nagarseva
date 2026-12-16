@@ -65,6 +65,7 @@ class Settings(BaseSettings):
     KYC_ENCRYPTION_KEY: str = ""
     REQUIRE_VERIFICATION_TO_FILE: bool = True
     KYC_DOC_RETENTION_DAYS: int = 30
+    KYC_VAULT_DIR: str = ".kyc_vault"
 
     # --- Database & SSL ---
     DATABASE_URL: str = "postgresql+asyncpg://nagarseva:nagarseva_dev@localhost:5432/nagarseva"
@@ -117,6 +118,9 @@ class Settings(BaseSettings):
     BHASHINI_API_KEY: str = ""
     BHASHINI_INFERENCE_KEY: str = ""
     SENTRY_DSN: str = ""
+    DIGILOCKER_CLIENT_ID: str = ""
+    DIGILOCKER_CLIENT_SECRET: str = ""
+    DIGILOCKER_REDIRECT_URI: str = "http://localhost:8000/api/v1/kyc/digilocker/callback"
 
     # --- Domain Thresholds (Section 6) ---
     PROOF_MAX_DISTANCE_METERS: int = 75

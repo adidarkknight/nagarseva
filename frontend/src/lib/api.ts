@@ -86,6 +86,73 @@ export interface UsernameAvailableResponse {
   reason: string | null;
 }
 
+export type KycDocType =
+  | "aadhaar"
+  | "pan"
+  | "driving_licence"
+  | "voter_id"
+  | "ration_card"
+  | "employee_id";
+
+export interface KycRecordSummary {
+  id: string;
+  provider: string;
+  doc_type: string;
+  doc_last4: string | null;
+  provider_ref: string | null;
+  status: string;
+  rejection_reason: string | null;
+  document_mime: string | null;
+  consent_dpdp_at: string | null;
+  reviewed_at: string | null;
+  purge_after: string | null;
+  purged_at: string | null;
+  created_at: string;
+}
+
+export interface KycStatusResponse {
+  account_state: string;
+  is_verified: boolean;
+  role: string;
+  latest_status: string | null;
+  retention_days: number;
+  records: KycRecordSummary[];
+}
+
+export interface KycStartResponse {
+  kyc_id: string;
+  provider: string;
+  provider_ref: string;
+  status: string;
+  authorization_url: string | null;
+  message: string;
+}
+
+export interface KycCallbackResponse {
+  kyc_id: string;
+  status: string;
+  approved: boolean;
+  account_state: string;
+  is_verified: boolean;
+  message: string;
+}
+
+export interface DpdpExportResponse {
+  exported_at: string;
+  retention_policy_days: number;
+  user: Record<string, unknown>;
+  sessions: Array<Record<string, unknown>>;
+  kyc_records: KycRecordSummary[];
+}
+
+export interface DpdpDeleteResponse {
+  deleted: boolean;
+  anonymized_username: string;
+  purged_kyc_documents: number;
+  revoked_sessions: number;
+  message: string;
+}
+
 export class ApiError extends Error {
   status: number;
   detail: string;
@@ -208,7 +275,7 @@ export async function apiFetch<T>(
   const { cityCode, lang, skipAuth, _retried, headers, ...rest } = options;
   const mergedHeaders = new Headers(headers);
   mergedHeaders.set("Accept", "application/json");
-  if (rest.body && !mergedHeaders.has("Content-Type")) {
+  if (rest.body && !(rest.body instanceof FormData) && !mergedHeaders.has("Content-Type")) {
     mergedHeaders.set("Content-Type", "application/json");
   }
   if (cityCode) mergedHeaders.set("X-City", cityCode);
@@ -360,4 +427,49 @@ export async function logoutSession(): Promise<void> {
   } catch {
     // always clear local auth state even if network call fails
   }
+}
+
+export async function fetchKycStatus(): Promise<KycStatusResponse> {
+  return apiFetch<KycStatusResponse>("/kyc/status");
+}
+
+export async function startKycVerification(payload: {
+  doc_type: KycDocType;
+  doc_last4: string;
+  provider: "mock" | "digilocker" | "manual";
+  dpdp_consent: boolean;
+}): Promise<KycStartResponse> {
+  return apiFetch<KycStartResponse>("/kyc/start", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function completeDigiLockerCallback(payload: {
+  state: string;
+  code?: string;
+  doc_type: KycDocType;
+  doc_last4?: string;
+}): Promise<KycCallbackResponse> {
+  return apiFetch<KycCallbackResponse>("/kyc/digilocker/callback", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function uploadKycDocument(formData: FormData): Promise<KycRecordSummary> {
+  return apiFetch<KycRecordSummary>("/kyc/upload", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+export async function exportMyData(): Promise<DpdpExportResponse> {
+  return apiFetch<DpdpExportResponse>("/users/me/export");
+}
+
+export async function deleteMyData(): Promise<DpdpDeleteResponse> {
+  return apiFetch<DpdpDeleteResponse>("/users/me/data", {
+    method: "DELETE",
+  });
 }
