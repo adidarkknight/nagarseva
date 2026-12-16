@@ -35,5 +35,22 @@
     "manual_submitted": "ਇਨਕ੍ਰਿਪਟਡ ਦਸਤਾਵੇਜ਼ ਅੱਪਲੋਡ ਹੋ ਗਿਆ। ਨਗਰ ਨਿਗਮ ਅਧਿਕਾਰੀ ਦੀ ਜਾਂਚ ਬਾਕੀ ਹੈ।",
     "rejected": "ਤਸਦੀਕ ਰੱਦ ਕੀਤੀ ਗਈ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ ਜਾਂ ਸਾਫ਼ ਦਸਤਾਵੇਜ਼ ਅੱਪਲੋਡ ਕਰੋ।",
     "data_deleted": "DPDP ਐਕਟ 2023 ਅਨੁਸਾਰ ਤੁਹਾਡਾ ਨਿੱਜੀ ਡੇਟਾ ਅਤੇ KYC ਦਸਤਾਵੇਜ਼ ਹਟਾ ਦਿੱਤੇ ਗਏ ਹਨ।"
+  },
+  "admin": {
+    "account_approved_title": "ਖਾਤਾ ਮਨਜ਼ੂਰ",
+    "account_approved_body": "ਜੀ ਆਇਆਂ ਨੂੰ {full_name}! ਤੁਹਾਡਾ NagarSeva {role} ਖਾਤਾ ਤਸਦੀਕ ਅਤੇ ਮਨਜ਼ੂਰ ਹੋ ਗਿਆ ਹੈ।",
+    "account_rejected_title": "ਤਸਦੀਕ ਰੱਦ ਕੀਤੀ ਗਈ",
+    "account_rejected_body": "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ {full_name}, ਤੁਹਾਡੀ ਤਸਦੀਕ ਬੇਨਤੀ ਰੱਦ ਕਰ ਦਿੱਤੀ ਗਈ ਹੈ। ਕਾਰਨ: {reason}",
+    "account_suspended_title": "ਖਾਤਾ ਮੁਅੱਤਲ",
+    "account_suspended_body": "ਤੁਹਾਡਾ NagarSeva ਖਾਤਾ ਮੁਅੱਤਲ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਕਾਰਨ: {reason}",
+    "account_restored_title": "ਖਾਤਾ ਬਹਾਲ",
+    "account_restored_body": "ਤੁਹਾਡਾ NagarSeva ਖਾਤਾ ਮੁੜ ਸਰਗਰਮ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ।",
+    "account_deactivated_title": "ਖਾਤਾ ਬੰਦ ਕੀਤਾ ਗਿਆ",
+    "account_deactivated_body": "ਤੁਹਾਡਾ NagarSeva ਖਾਤਾ ਬੰਦ ਕਰ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਕਾਰਨ: {reason}",
+    "reason_id_blurry": "ਅੱਪਲੋਡ ਕੀਤਾ ਦਸਤਾਵੇਜ਼ ਧੁੰਦਲਾ ਜਾਂ ਪੜ੍ਹਨਯੋਗ ਨਹੀਂ ਹੈ",
+    "reason_name_mismatch": "ਦਸਤਾਵੇਜ਼ ਉੱਤੇ ਨਾਮ ਪ੍ਰੋਫਾਈਲ ਵੇਰਵਿਆਂ ਨਾਲ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ",
+    "reason_doc_expired": "ਜਮ੍ਹਾਂ ਕੀਤਾ ਦਸਤਾਵੇਜ਼ ਮਿਆਦ ਪੁੱਗ ਚੁੱਕਾ ਜਾਂ ਅਵੈਧ ਹੈ",
+    "reason_employee_id_invalid": "ਨਗਰ ਨਿਗਮ ਕਰਮਚਾਰੀ ID ਤਸਦੀਕ ਨਹੀਂ ਹੋ ਸਕੀ",
+    "reason_incomplete_info": "ਅਧੂਰਾ ਪ੍ਰੋਫਾਈਲ ਜਾਂ ਤਸਦੀਕ ਵੇਰਵੇ"
   }
 }

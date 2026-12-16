@@ -20,6 +20,7 @@ from fastapi import (
 )
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.adapters.kyc import (
     ALLOWED_DOC_TYPES,
@@ -237,7 +238,9 @@ async def digilocker_callback_get(
     rec = await db.scalar(select(KycRecord).where(KycRecord.provider_ref == state))
     if rec is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="KYC session not found")
-    user = await db.scalar(select(User).where(User.id == rec.user_id))
+    user = await db.scalar(
+        select(User).options(selectinload(User.role)).where(User.id == rec.user_id)
+    )
     if user is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
     lang = _resolve_req_lang(request, user)

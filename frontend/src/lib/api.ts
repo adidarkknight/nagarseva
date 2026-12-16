@@ -153,6 +153,76 @@ export interface DpdpDeleteResponse {
   message: string;
 }
 
+export type RejectionReasonCode =
+  | "id_blurry"
+  | "name_mismatch"
+  | "doc_expired"
+  | "employee_id_invalid"
+  | "incomplete_info"
+  | "custom";
+
+export interface AdminKycItem {
+  id: string;
+  provider: string;
+  doc_type: string;
+  doc_last4: string | null;
+  status: string;
+  has_document: boolean;
+  document_mime: string | null;
+  rejection_reason: string | null;
+  created_at: string;
+}
+
+export interface AdminUserSummary {
+  id: string;
+  username: string;
+  full_name: string;
+  phone_masked: string | null;
+  email: string | null;
+  role: string;
+  account_state: string;
+  is_verified: boolean;
+  preferred_language: string;
+  city_code: string | null;
+  ward_number: number | null;
+  ward_name: string | null;
+  department_name: string | null;
+  employee_id: string | null;
+  created_at: string;
+  latest_kyc: AdminKycItem | null;
+}
+
+export interface AdminActionResponse {
+  user_id: string;
+  account_state: string;
+  is_verified: boolean;
+  audit_log_id: string;
+  notification_id: string;
+  notification_lang: string;
+  message: string;
+}
+
+export interface AppConfigItem {
+  key: string;
+  city_code: string | null;
+  value: Record<string, unknown>;
+  description: string;
+  updated_at: string;
+}
+
+export interface AuditLogItem {
+  id: string;
+  actor_id: string | null;
+  actor_username: string | null;
+  city_code: string | null;
+  action: string;
+  target_type: string;
+  target_id: string | null;
+  details: Record<string, unknown>;
+  ip_address: string | null;
+  created_at: string;
+}
+
 export class ApiError extends Error {
   status: number;
   detail: string;
@@ -472,4 +542,114 @@ export async function deleteMyData(): Promise<DpdpDeleteResponse> {
   return apiFetch<DpdpDeleteResponse>("/users/me/data", {
     method: "DELETE",
   });
+}
+
+export async function fetchAdminQueue(params: {
+  cityCode?: string;
+  role?: string;
+  q?: string;
+}): Promise<{ total: number; items: AdminUserSummary[] }> {
+  const qs = new URLSearchParams();
+  if (params.cityCode) qs.set("city_code", params.cityCode);
+  if (params.role && params.role !== "all") qs.set("role", params.role);
+  if (params.q) qs.set("q", params.q);
+  const qStr = qs.toString();
+  return apiFetch<{ total: number; items: AdminUserSummary[] }>(
+    `/admin/verification-queue${qStr ? `?${qStr}` : ""}`
+  );
+}
+
+export async function fetchAdminUsers(params: {
+  cityCode?: string;
+  role?: string;
+  accountState?: string;
+  q?: string;
+  page?: number;
+}): Promise<{ total: number; page: number; page_size: number; items: AdminUserSummary[] }> {
+  const qs = new URLSearchParams();
+  if (params.cityCode) qs.set("city_code", params.cityCode);
+  if (params.role && params.role !== "all") qs.set("role", params.role);
+  if (params.accountState && params.accountState !== "all") {
+    qs.set("account_state", params.accountState);
+  }
+  if (params.q) qs.set("q", params.q);
+  if (params.page) qs.set("page", String(params.page));
+  const qStr = qs.toString();
+  return apiFetch(`/admin/users${qStr ? `?${qStr}` : ""}`);
+}
+
+export async function approveAdminUser(
+  userId: string,
+  note?: string
+): Promise<AdminActionResponse> {
+  return apiFetch<AdminActionResponse>(`/admin/users/${encodeURIComponent(userId)}/approve`, {
+    method: "POST",
+    body: JSON.stringify({ note: note || null }),
+  });
+}
+
+export async function rejectAdminUser(
+  userId: string,
+  reasonCode: RejectionReasonCode,
+  reasonText?: string
+): Promise<AdminActionResponse> {
+  return apiFetch<AdminActionResponse>(`/admin/users/${encodeURIComponent(userId)}/reject`, {
+    method: "POST",
+    body: JSON.stringify({
+      reason_code: reasonCode,
+      reason_text: reasonText || null,
+    }),
+  });
+}
+
+export async function moderateAdminUser(
+  userId: string,
+  action: "suspend" | "restore" | "deactivate",
+  reason?: string
+): Promise<AdminActionResponse> {
+  return apiFetch<AdminActionResponse>(`/admin/users/${encodeURIComponent(userId)}/status`, {
+    method: "POST",
+    body: JSON.stringify({ action, reason: reason || null }),
+  });
+}
+
+export async function fetchKycDocumentBlob(kycId: string): Promise<{
+  blobUrl: string;
+  mimeType: string;
+}> {
+  const token = useAuthStore.getState().accessToken;
+  const res = await fetch(`${API_BASE_URL}/admin/kyc/${encodeURIComponent(kycId)}/document`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  });
+  if (!res.ok) {
+    throw new ApiError(res.status, "Unable to load KYC document");
+  }
+  const blob = await res.blob();
+  return {
+    blobUrl: URL.createObjectURL(blob),
+    mimeType: blob.type || "application/octet-stream",
+  };
+}
+
+export async function fetchAdminConfig(cityCode?: string): Promise<AppConfigItem[]> {
+  const qs = cityCode ? `?city_code=${encodeURIComponent(cityCode)}` : "";
+  return apiFetch<AppConfigItem[]>(`/admin/config${qs}`);
+}
+
+export async function updateAdminConfig(
+  key: string,
+  payload: { value: Record<string, unknown>; description?: string; city_code?: string }
+): Promise<AppConfigItem> {
+  return apiFetch<AppConfigItem>(`/admin/config/${encodeURIComponent(key)}`, {
+    method: "PUT",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function fetchAdminAuditLogs(cityCode?: string): Promise<{
+  total: number;
+  items: AuditLogItem[];
+}> {
+  const qs = cityCode ? `?city_code=${encodeURIComponent(cityCode)}` : "";
+  return apiFetch<{ total: number; items: AuditLogItem[] }>(`/admin/audit-logs${qs}`);
 }

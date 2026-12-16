@@ -35,5 +35,22 @@
     "manual_submitted": "एन्क्रिप्टेड दस्तावेज़ अपलोड हो गया। नगर निगम अधिकारी की समीक्षा लंबित है।",
     "rejected": "सत्यापन अस्वीकृत। कृपया पुनः प्रयास करें या स्पष्ट दस्तावेज़ अपलोड करें।",
     "data_deleted": "DPDP अधिनियम 2023 के अनुसार आपका व्यक्तिगत डेटा और KYC दस्तावेज़ हटा दिए गए हैं।"
+  },
+  "admin": {
+    "account_approved_title": "खाता स्वीकृत",
+    "account_approved_body": "स्वागत है {full_name}! आपका NagarSeva {role} खाता सत्यापित और स्वीकृत हो गया है।",
+    "account_rejected_title": "सत्यापन अस्वीकृत",
+    "account_rejected_body": "नमस्ते {full_name}, आपका सत्यापन अनुरोध अस्वीकृत कर दिया गया है। कारण: {reason}",
+    "account_suspended_title": "खाता निलंबित",
+    "account_suspended_body": "आपका NagarSeva खाता निलंबित कर दिया गया है। कारण: {reason}",
+    "account_restored_title": "खाता बहाल",
+    "account_restored_body": "आपका NagarSeva खाता पुनः सक्रिय कर दिया गया है।",
+    "account_deactivated_title": "खाता निष्क्रिय",
+    "account_deactivated_body": "आपका NagarSeva खाता निष्क्रिय कर दिया गया है। कारण: {reason}",
+    "reason_id_blurry": "अपलोड किया गया दस्तावेज़ धुंधला या अपठनीय है",
+    "reason_name_mismatch": "पहचान पत्र का नाम प्रोफ़ाइल विवरण से मेल नहीं खाता",
+    "reason_doc_expired": "प्रस्तुत दस्तावेज़ समाप्त या अमान्य है",
+    "reason_employee_id_invalid": "नगर निगम कर्मचारी आईडी सत्यापित नहीं हो सका",
+    "reason_incomplete_info": "अधूरा प्रोफ़ाइल या सत्यापन विवरण"
   }
 }

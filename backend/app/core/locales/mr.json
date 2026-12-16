@@ -35,5 +35,22 @@
     "manual_submitted": "एनक्रिप्ट केलेला दस्तऐवज अपलोड झाला. महापालिका अधिकाऱ्याच्या तपासणीसाठी प्रलंबित.",
     "rejected": "पडताळणी नाकारली. कृपया पुन्हा प्रयत्न करा किंवा स्पष्ट दस्तऐवज अपलोड करा.",
     "data_deleted": "DPDP कायदा 2023 नुसार तुमचा वैयक्तिक डेटा आणि KYC दस्तऐवज हटवले आहेत."
+  },
+  "admin": {
+    "account_approved_title": "खाते मंजूर",
+    "account_approved_body": "स्वागत आहे {full_name}! तुमचे NagarSeva {role} खाते पडताळून मंजूर झाले आहे.",
+    "account_rejected_title": "पडताळणी नाकारली",
+    "account_rejected_body": "नमस्कार {full_name}, तुमचा पडताळणी अर्ज नाकारण्यात आला आहे. कारण: {reason}",
+    "account_suspended_title": "खाते निलंबित",
+    "account_suspended_body": "तुमचे NagarSeva खाते निलंबित केले आहे. कारण: {reason}",
+    "account_restored_title": "खाते पूर्ववत केले",
+    "account_restored_body": "तुमचे NagarSeva खाते पुन्हा सक्रिय करण्यात आले आहे.",
+    "account_deactivated_title": "खाते बंद केले",
+    "account_deactivated_body": "तुमचे NagarSeva खाते बंद करण्यात आले आहे. कारण: {reason}",
+    "reason_id_blurry": "अपलोड केलेला दस्तऐवज अस्पष्ट किंवा वाचता न येण्याजोगा आहे",
+    "reason_name_mismatch": "ओळखपत्रावरील नाव प्रोफाइल तपशिलाशी जुळत नाही",
+    "reason_doc_expired": "सादर केलेला दस्तऐवज कालबाह्य किंवा अवैध आहे",
+    "reason_employee_id_invalid": "महापालिका कर्मचारी आयडी पडताळता आला नाही",
+    "reason_incomplete_info": "अपूर्ण प्रोफाइल किंवा पडताळणी तपशील"
   }
 }

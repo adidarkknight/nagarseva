@@ -35,5 +35,22 @@
     "manual_submitted": "Encrypted document uploaded. Pending municipal officer verification.",
     "rejected": "Verification declined. Please retry or upload a clearer document.",
     "data_deleted": "Your personal data and KYC documents have been deleted per DPDP Act 2023."
+  },
+  "admin": {
+    "account_approved_title": "Account Approved",
+    "account_approved_body": "Welcome {full_name}! Your NagarSeva {role} account has been verified and approved.",
+    "account_rejected_title": "Verification Declined",
+    "account_rejected_body": "Hello {full_name}, your verification request was declined. Reason: {reason}",
+    "account_suspended_title": "Account Suspended",
+    "account_suspended_body": "Your NagarSeva account has been suspended. Reason: {reason}",
+    "account_restored_title": "Account Restored",
+    "account_restored_body": "Your NagarSeva account has been restored to active status.",
+    "account_deactivated_title": "Account Deactivated",
+    "account_deactivated_body": "Your NagarSeva account has been deactivated. Reason: {reason}",
+    "reason_id_blurry": "Uploaded document photo is blurry or unreadable",
+    "reason_name_mismatch": "Name on ID does not match profile details",
+    "reason_doc_expired": "Submitted document is expired or invalid",
+    "reason_employee_id_invalid": "Municipal employee ID could not be verified",
+    "reason_incomplete_info": "Incomplete profile or verification details"
   }
 }

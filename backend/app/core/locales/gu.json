@@ -35,5 +35,22 @@
     "manual_submitted": "એન્ક્રિપ્ટેડ દસ્તાવેજ અપલોડ થયો. મ્યુનિસિપલ અધિકારીની તપાસ બાકી છે.",
     "rejected": "ચકાસણી નકારાઈ. કૃપા કરીને ફરી પ્રયાસ કરો અથવા સ્પષ્ટ દસ્તાવેજ અપલોડ કરો.",
     "data_deleted": "DPDP અધિનિયમ 2023 મુજબ તમારો અંગત ડેટા અને KYC દસ્તાવેજો કાઢી નાખવામાં આવ્યા છે."
+  },
+  "admin": {
+    "account_approved_title": "ખાતું મંજૂર",
+    "account_approved_body": "સ્વાગત છે {full_name}! તમારું NagarSeva {role} ખાતું ચકાસાઈને મંજૂર કરવામાં આવ્યું છે.",
+    "account_rejected_title": "ચકાસણી નકારાઈ",
+    "account_rejected_body": "નમસ્તે {full_name}, તમારી ચકાસણી વિનંતી નકારવામાં આવી છે. કારણ: {reason}",
+    "account_suspended_title": "ખાતું સ્થગિત",
+    "account_suspended_body": "તમારું NagarSeva ખાતું સ્થગિત કરવામાં આવ્યું છે. કારણ: {reason}",
+    "account_restored_title": "ખાતું પુનઃસ્થાપિત",
+    "account_restored_body": "તમારું NagarSeva ખાતું ફરી સક્રિય કરવામાં આવ્યું છે.",
+    "account_deactivated_title": "ખાતું નિષ્ક્રિય",
+    "account_deactivated_body": "તમારું NagarSeva ખાતું નિષ્ક્રિય કરવામાં આવ્યું છે. કારણ: {reason}",
+    "reason_id_blurry": "અપલોડ કરેલ દસ્તાવેજ ધૂંધળો અથવા અવાચ્ય છે",
+    "reason_name_mismatch": "દસ્તાવેજ પરનું નામ પ્રોફાઇલ સાથે મેળ ખાતું નથી",
+    "reason_doc_expired": "રજૂ કરેલ દસ્તાવેજની મુદત પૂરી થઈ ગઈ છે અથવા અમાન્ય છે",
+    "reason_employee_id_invalid": "મ્યુનિસિપલ કર્મચારી ID ચકાસી શકાયું નથી",
+    "reason_incomplete_info": "અપૂર્ણ પ્રોફાઇલ અથવા ચકાસણી વિગતો"
   }
 }

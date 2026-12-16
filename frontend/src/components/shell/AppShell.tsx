@@ -7,6 +7,7 @@ import {
   Home,
   Moon,
   Plus,
+  Shield,
   ShieldAlert,
   Sparkles,
   Sun,
@@ -41,6 +42,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tActions = useTranslations("actions");
   const tShell = useTranslations("shell");
   const tAuth = useTranslations("auth");
+  const tAdmin = useTranslations("admin");
   const authUser = useAuthStore((s) => s.user);
 
   const {
@@ -104,6 +106,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               </Link>
             );
           })}
+          {(authUser?.role === "admin" || authUser?.role === "super_admin") && (
+            <Link
+              href="/admin"
+              data-testid="sidebar-admin-link"
+              className={cn(
+                "flex min-h-[44px] items-center gap-3 rounded-xl px-3 text-sm font-medium transition-colors",
+                isActive("/admin")
+                  ? "bg-accent text-accent-foreground font-semibold"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
+              )}
+            >
+              <Shield className="h-4 w-4 shrink-0" />
+              <span className="truncate">{tAdmin("navLabel")}</span>
+            </Link>
+          )}
         </nav>
 
         <div className="space-y-2 border-t border-border p-3">

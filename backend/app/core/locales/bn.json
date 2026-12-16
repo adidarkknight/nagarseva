@@ -35,5 +35,22 @@
     "manual_submitted": "এনক্রিপ্টেড নথি আপলোড হয়েছে। পৌর কর্মকর্তার যাচাইকরণের জন্য অপেক্ষমাণ।",
     "rejected": "যাচাইকরণ প্রত্যাখ্যাত হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন বা স্পষ্ট নথি আপলোড করুন।",
     "data_deleted": "DPDP আইন ২০২৩ অনুযায়ী আপনার ব্যক্তিগত ডেটা ও KYC নথি মুছে ফেলা হয়েছে।"
+  },
+  "admin": {
+    "account_approved_title": "অ্যাকাউন্ট অনুমোদিত",
+    "account_approved_body": "স্বাগতম {full_name}! আপনার NagarSeva {role} অ্যাকাউন্ট যাচাই ও অনুমোদিত হয়েছে।",
+    "account_rejected_title": "যাচাইকরণ প্রত্যাখ্যাত",
+    "account_rejected_body": "নমস্কার {full_name}, আপনার যাচাইকরণ অনুরোধ প্রত্যাখ্যাত হয়েছে। কারণ: {reason}",
+    "account_suspended_title": "অ্যাকাউন্ট স্থগিত",
+    "account_suspended_body": "আপনার NagarSeva অ্যাকাউন্ট স্থগিত করা হয়েছে। কারণ: {reason}",
+    "account_restored_title": "অ্যাকাউন্ট পুনরুদ্ধার হয়েছে",
+    "account_restored_body": "আপনার NagarSeva অ্যাকাউন্ট পুনরায় সক্রিয় করা হয়েছে।",
+    "account_deactivated_title": "অ্যাকাউন্ট নিষ্ক্রিয়",
+    "account_deactivated_body": "আপনার NagarSeva অ্যাকাউন্ট নিষ্ক্রিয় করা হয়েছে। কারণ: {reason}",
+    "reason_id_blurry": "আপলোড করা নথির ছবি অস্পষ্ট বা পাঠযোগ্য নয়",
+    "reason_name_mismatch": "নথির নাম প্রোফাইলের তথ্যের সাথে মিলছে না",
+    "reason_doc_expired": "জমা দেওয়া নথির মেয়াদ শেষ বা অবৈধ",
+    "reason_employee_id_invalid": "পৌর কর্মী আইডি যাচাই করা যায়নি",
+    "reason_incomplete_info": "অসম্পূর্ণ প্রোফাইল বা যাচাইকরণ তথ্য"
   }
 }

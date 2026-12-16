@@ -25,6 +25,7 @@ export default function ProfilePage() {
   const tNav = useTranslations("nav");
   const tAuth = useTranslations("auth");
   const tKyc = useTranslations("kyc");
+  const tAdmin = useTranslations("admin");
   const tPages = useTranslations("pages");
   const queryClient = useQueryClient();
 
@@ -105,6 +106,14 @@ export default function ProfilePage() {
                   ? tAuth("statusApproved")
                   : tAuth("statusPending")}
               </Badge>
+              {(user.role === "admin" || user.role === "super_admin") && (
+                <Link href="/admin">
+                  <Button size="sm" variant="default" data-testid="profile-admin-link">
+                    <Shield className="h-3.5 w-3.5" />
+                    {tAdmin("navLabel")}
+                  </Button>
+                </Link>
+              )}
               <Button
                 variant="outline"
                 size="sm"
