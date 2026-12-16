@@ -1,6 +1,6 @@
 # CI Fix: Backend Service Containers, Migrations, Seed, and Test Isolation
 - Date/time (IST): 2026-12-16 23:05 IST
-- Status: in-progress (verifying GitHub CI run)
+- Status: completed
 - Phase: Phase 2: Infrastructure & CI Hardening
 
 ## 1. Prompt / instruction executed
@@ -48,11 +48,15 @@ The GitHub CI "backend" job fails in the pytest step. Many tests (for example te
 - Local isolation check (`pytest tests/test_admin.py::test_admin_rbac_and_city_isolation -q` with `.env` present): verified pytest ignored `.env`'s Supabase URL and attempted `localhost:5432`.
 
 ## 5. Results
-- Pending GitHub CI run verification after commit and push.
+- GitHub Actions run [`49860951707`](https://github.com/adidarkknight/nagarseva/actions/runs/49860951707) (commit `0796a0e`):
+  - `i18n-parity`: **success** (`5s`)
+  - `backend`: **success** (`1m8s`) — Postgres (`pgvector/pgvector:pg16` with `postgis:3.7.0`, `vector:1.0.0`) + Redis (`redis:7-alpine`), `alembic upgrade head` (`d08cde58aaa9` -> `53eb4eb75096`), `python -m seed.run_seed` (`4` cities, `11` categories, `45` demo accounts), `ruff check app tests seed` (`All checks passed!`), and `pytest -q`: **47 passed, 0 failed in 6.53s**
+  - `frontend`: **success** (`1m8s`)
 
 ## 6. Decisions and assumptions
 - Used `pgvector/pgvector:pg16` + `docker exec ... apt-get install -y --no-install-recommends postgresql-16-postgis-3` in `.github/workflows/ci.yml` because `postgis/postgis:16-3.4` targets archived Debian Bullseye (`bullseye-pgdg` returned 404 in run `49860547302`), whereas `pgvector/pgvector:pg16` targets active Debian Bookworm.
 - Local Windows environment has no Docker and no local Postgres/Redis daemon (`make infra` targets hosted Postgres/Redis in `.env` during dev); therefore the full seeded `pytest` run against clean Postgres+PostGIS+pgvector+Redis service containers executes in GitHub Actions `backend`, while local `pytest` strictly enforces non-hosted URLs and passes all 23 unit/contract tests cleanly.
 
 ## 7. Problems, risks, TODOs
-- Verify all 3 GitHub Actions checks (`i18n-parity`, `backend`, `frontend`) complete with green status on `main`.
+- Initial attempt (`49860547302`) using `postgis/postgis:16-3.4` failed in `apt-get update` because Debian Bullseye's PGDG repository was archived (`404 Not Found`); resolved by switching to `pgvector/pgvector:pg16` (Debian Bookworm) and installing `postgresql-16-postgis-3`.
+- All 3 GitHub Actions checks on `main` are now green. Ready to resume `T-013` when directed.
