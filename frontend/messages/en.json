@@ -546,7 +546,17 @@
     "stageResolved": "Resolved",
     "stageReopened": "Reopened",
     "stageEscalated": "Escalated",
-    "stageMerged": "Merged"
+    "stageMerged": "Merged",
+    "slaPausedHeading": "SLA Clock Paused",
+    "slaPausedBadge": "SLA Paused",
+    "escalationBadge": "Escalated {level}%",
+    "escalationsTitle": "Escalation Ladder Log",
+    "slaControlsTitle": "SLA Pause / Resume",
+    "slaPausePlaceholder": "Reason (min 4 chars), e.g. Awaiting road-cut permit",
+    "slaPauseBtn": "Pause SLA",
+    "slaResumeBtn": "Resume SLA",
+    "slaPausedNotice": "SLA paused cleanly.",
+    "slaResumedNotice": "SLA resumed and deadline adjusted."
   },
   "ops": {
     "title": "Officer Dispatch Console",
@@ -557,7 +567,8 @@
     "refreshBtn": "Refresh",
     "tabs": {
       "queue": "Dispatch Queue",
-      "teams": "Teams & Roster"
+      "teams": "Teams & Roster",
+      "sla": "SLA & Escalations"
     },
     "filter": {
       "unassignedOnly": "Unassigned only",
@@ -622,6 +633,37 @@
       "addedMemberSuccess": "Added member to {team}",
       "noMembers": "No members assigned yet.",
       "solvedCount": "{count} solved"
+    },
+    "sla": {
+      "sweepBtn": "Run SLA Sweep",
+      "sweepingBtn": "Checking...",
+      "sweepResult": "Checked {checked} open · {reminders} reminder(s) · {escalations} escalation(s)",
+      "onTrack": "{count} on track",
+      "atRisk": "{count} at risk",
+      "breached": "{count} breached",
+      "paused": "{count} paused",
+      "riskSectionTitle": "SLA Trajectory & Pause Controls",
+      "escalationsTitle": "Recent Escalations",
+      "noAtRisk": "No open tickets in queue.",
+      "noEscalations": "No SLA escalations triggered yet.",
+      "elapsedPct": "{pct}% SLA elapsed",
+      "escalatedBadge": "Level {level}%",
+      "pauseBtn": "Pause SLA",
+      "resumeBtn": "Resume SLA",
+      "pauseReasonLabel": "Approved Pause Reason",
+      "pauseReasonPlaceholder": "e.g. Awaiting spare valve / citizen unreachable",
+      "pauseConfirmBtn": "Confirm Pause",
+      "pauseSuccess": "Paused SLA clock for {ticketId}",
+      "resumeSuccess": "Resumed SLA clock for {ticketId}",
+      "riskLabels": {
+        "resolved": "Resolved",
+        "paused": "SLA Paused",
+        "on_track": "On Track",
+        "reminder": "50% Reminder",
+        "at_risk": "At Risk",
+        "breached": "Breached",
+        "severe": "Critical Breach"
+      }
     }
   },
   "worker": {

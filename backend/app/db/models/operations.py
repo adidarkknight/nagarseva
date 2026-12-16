@@ -149,3 +149,35 @@ class Assignment(Base, UUIDPrimaryKeyMixin, TimestampMixin):
         DateTime(timezone=True), server_default=func.now(), nullable=False
     )
     unassigned_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+
+class Escalation(Base, UUIDPrimaryKeyMixin):
+    """Append-only SLA escalation ladder record (50%, 100%, 150%, 200%)."""
+
+    __tablename__ = "escalations"
+    __table_args__ = (
+        UniqueConstraint("complaint_id", "level", name="uq_escalations_complaint_level"),
+    )
+
+    complaint_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("complaints.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("cities.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    level: Mapped[int] = mapped_column(Integer, nullable=False, index=True)
+    target_role: Mapped[str] = mapped_column(String(32), nullable=False)
+    escalated_to_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    triggered_by: Mapped[str] = mapped_column(String(32), nullable=False, default="celery_beat")
+    reason: Mapped[str] = mapped_column(Text, nullable=False)
+    acknowledged_at: Mapped[datetime | None] = mapped_column(
+        DateTime(timezone=True), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )

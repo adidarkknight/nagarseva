@@ -8,6 +8,8 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.sla import EscalationItem
+
 ComplaintSort = Literal["priority", "most_supported", "newest", "oldest_pending"]
 ComplaintSource = Literal["web", "voice", "ivr", "sms", "ai"]
 ComplaintStage = Literal[
@@ -132,6 +134,11 @@ class ComplaintSummary(BaseModel):
     supporter_count: int
     sla_hours: int
     sla_due_at: datetime | None = None
+    sla_paused_at: datetime | None = None
+    sla_pause_reason: str | None = None
+    elapsed_pct: float = 0.0
+    breach_risk: str = "on_track"
+    escalation_level: int = 0
     delay_reason: str | None = None
     lat: float | None = None
     lng: float | None = None
@@ -150,6 +157,7 @@ class ComplaintDetailResponse(ComplaintSummary):
     events: list[ComplaintEventItem] = Field(default_factory=list)
     media: list[ComplaintMediaItem] = Field(default_factory=list)
     links: list[ComplaintLinkItem] = Field(default_factory=list)
+    escalations: list[EscalationItem] = Field(default_factory=list)
 
 
 class UpdateComplaintStatusPayload(BaseModel):

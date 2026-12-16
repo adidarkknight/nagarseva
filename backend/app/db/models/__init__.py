@@ -10,7 +10,7 @@ from app.db.models.complaint import (
     ComplaintSupport,
 )
 from app.db.models.kyc import KycRecord
-from app.db.models.operations import Assignment, Team, TeamMember, WorkerProfile
+from app.db.models.operations import Assignment, Escalation, Team, TeamMember, WorkerProfile
 from app.db.models.taxonomy import AppConfig, Category, Subcategory
 from app.db.models.user import OtpCode, Role, Session, User, UserProfile
 
@@ -26,6 +26,7 @@ __all__ = [
     "ComplaintMedia",
     "ComplaintSupport",
     "Department",
+    "Escalation",
     "KycRecord",
     "Notification",
     "OtpCode",

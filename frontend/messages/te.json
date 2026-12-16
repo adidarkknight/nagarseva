@@ -547,7 +547,18 @@
     "stageResolved": "పరిష్కరించబడింది",
     "stageReopened": "మళ్ళీ తెరవబడింది",
     "stageEscalated": "ఎస్కలేట్",
-    "stageMerged": "విలీనం"
+    "stageMerged": "విలీనం",
+    "slaPausedHeading": "SLA Clock Paused",
+    "_reviewed": false,
+    "slaPausedBadge": "SLA Paused",
+    "escalationBadge": "Escalated {level}%",
+    "escalationsTitle": "Escalation Ladder Log",
+    "slaControlsTitle": "SLA Pause / Resume",
+    "slaPausePlaceholder": "Reason (min 4 chars), e.g. Awaiting road-cut permit",
+    "slaPauseBtn": "Pause SLA",
+    "slaResumeBtn": "Resume SLA",
+    "slaPausedNotice": "SLA paused cleanly.",
+    "slaResumedNotice": "SLA resumed and deadline adjusted."
   },
   "ops": {
     "title": "Officer Dispatch Console",
@@ -560,7 +571,8 @@
     "tabs": {
       "queue": "Dispatch Queue",
       "_reviewed": false,
-      "teams": "Teams & Roster"
+      "teams": "Teams & Roster",
+      "sla": "SLA & Escalations"
     },
     "filter": {
       "unassignedOnly": "Unassigned only",
@@ -630,6 +642,39 @@
       "addedMemberSuccess": "Added member to {team}",
       "noMembers": "No members assigned yet.",
       "solvedCount": "{count} solved"
+    },
+    "sla": {
+      "sweepBtn": "Run SLA Sweep",
+      "_reviewed": false,
+      "sweepingBtn": "Checking...",
+      "sweepResult": "Checked {checked} open · {reminders} reminder(s) · {escalations} escalation(s)",
+      "onTrack": "{count} on track",
+      "atRisk": "{count} at risk",
+      "breached": "{count} breached",
+      "paused": "{count} paused",
+      "riskSectionTitle": "SLA Trajectory & Pause Controls",
+      "escalationsTitle": "Recent Escalations",
+      "noAtRisk": "No open tickets in queue.",
+      "noEscalations": "No SLA escalations triggered yet.",
+      "elapsedPct": "{pct}% SLA elapsed",
+      "escalatedBadge": "Level {level}%",
+      "pauseBtn": "Pause SLA",
+      "resumeBtn": "Resume SLA",
+      "pauseReasonLabel": "Approved Pause Reason",
+      "pauseReasonPlaceholder": "e.g. Awaiting spare valve / citizen unreachable",
+      "pauseConfirmBtn": "Confirm Pause",
+      "pauseSuccess": "Paused SLA clock for {ticketId}",
+      "resumeSuccess": "Resumed SLA clock for {ticketId}",
+      "riskLabels": {
+        "resolved": "Resolved",
+        "_reviewed": false,
+        "paused": "SLA Paused",
+        "on_track": "On Track",
+        "reminder": "50% Reminder",
+        "at_risk": "At Risk",
+        "breached": "Breached",
+        "severe": "Critical Breach"
+      }
     }
   },
   "worker": {

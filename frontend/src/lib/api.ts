@@ -910,6 +910,11 @@ export interface ComplaintSummary {
   supporter_count: number;
   sla_hours: number;
   sla_due_at: string | null;
+  sla_paused_at?: string | null;
+  sla_pause_reason?: string | null;
+  elapsed_pct?: number;
+  breach_risk?: BreachRisk;
+  escalation_level?: number;
   delay_reason: string | null;
   lat: number | null;
   lng: number | null;
@@ -938,6 +943,7 @@ export interface ComplaintDetailResponse extends ComplaintSummary {
   events: ComplaintEventItem[];
   media: ComplaintMediaItem[];
   links?: ComplaintLinkItem[];
+  escalations?: EscalationItem[];
 }
 
 export interface UpdateComplaintStatusPayload {
@@ -1505,6 +1511,129 @@ export async function updateWorkerAvailability(
   return apiFetch<{ user_id: string; is_available: boolean }>("/workers/me/availability", {
     method: "PATCH",
     body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// T-018: SLA Engine, Pause/Resume & Escalation Ladder
+// ---------------------------------------------------------------------------
+
+export type BreachRisk =
+  | "resolved"
+  | "paused"
+  | "on_track"
+  | "reminder"
+  | "at_risk"
+  | "breached"
+  | "severe";
+
+export interface EscalationItem {
+  id: string;
+  complaint_id: string;
+  ticket_id: string;
+  level: number;
+  target_role: string;
+  escalated_to_username?: string | null;
+  escalated_to_name?: string | null;
+  triggered_by: string;
+  reason: string;
+  created_at: string;
+}
+
+export interface SlaStatusResponse {
+  complaint_id: string;
+  ticket_id: string;
+  status: string;
+  sla_hours: number;
+  sla_due_at?: string | null;
+  sla_paused_at?: string | null;
+  sla_pause_reason?: string | null;
+  delay_reason?: string | null;
+  elapsed_pct: number;
+  breach_risk: BreachRisk;
+  escalation_level: number;
+}
+
+export interface SlaAtRiskComplaintItem {
+  complaint_id: string;
+  ticket_id: string;
+  title: string;
+  status: string;
+  priority_score: number;
+  priority_band: string;
+  sla_hours: number;
+  sla_due_at?: string | null;
+  sla_paused_at?: string | null;
+  sla_pause_reason?: string | null;
+  delay_reason?: string | null;
+  elapsed_pct: number;
+  breach_risk: BreachRisk;
+  escalation_level: number;
+  assigned_worker_username?: string | null;
+  assigned_worker_name?: string | null;
+}
+
+export interface SlaOverviewResponse {
+  city_code: string;
+  total_open: number;
+  on_track_count: number;
+  at_risk_count: number;
+  breached_count: number;
+  paused_count: number;
+  items: SlaAtRiskComplaintItem[];
+  recent_escalations: EscalationItem[];
+}
+
+export interface SlaSweepResponse {
+  checked_count: number;
+  reminders_sent: number;
+  escalations_triggered: number;
+  triggered_items: EscalationItem[];
+}
+
+export async function fetchSlaOverview(
+  cityCode?: string,
+  lang?: string
+): Promise<SlaOverviewResponse> {
+  return apiFetch<SlaOverviewResponse>("/sla/overview", { cityCode, lang });
+}
+
+export async function pauseComplaintSla(
+  complaintId: string,
+  reason: string,
+  cityCode?: string,
+  lang?: string
+): Promise<SlaStatusResponse> {
+  return apiFetch<SlaStatusResponse>(`/sla/pause/${complaintId}`, {
+    method: "POST",
+    body: JSON.stringify({ reason }),
+    cityCode,
+    lang,
+  });
+}
+
+export async function resumeComplaintSla(
+  complaintId: string,
+  note?: string,
+  cityCode?: string,
+  lang?: string
+): Promise<SlaStatusResponse> {
+  return apiFetch<SlaStatusResponse>(`/sla/resume/${complaintId}`, {
+    method: "POST",
+    body: JSON.stringify({ note: note || null }),
+    cityCode,
+    lang,
+  });
+}
+
+export async function triggerSlaSweep(
+  cityCode?: string,
+  lang?: string
+): Promise<SlaSweepResponse> {
+  return apiFetch<SlaSweepResponse>("/sla/sweep", {
+    method: "POST",
     cityCode,
     lang,
   });

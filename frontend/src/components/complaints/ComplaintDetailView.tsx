@@ -11,7 +11,9 @@ import {
   Lock,
   MapPin,
   MessageSquarePlus,
+  PauseCircle,
   PhoneCall,
+  PlayCircle,
   Radio,
   Send,
   Shield,
@@ -39,6 +41,8 @@ import {
   addComplaintNote,
   fetchComplaintDetail,
   getTicketWebSocketUrl,
+  pauseComplaintSla,
+  resumeComplaintSla,
   supportComplaint,
   trackComplaintByTicket,
   unsupportComplaint,
@@ -118,6 +122,8 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
   const [noteInput, setNoteInput] = React.useState("");
   const [noteInternal, setNoteInternal] = React.useState(true);
   const [savingNote, setSavingNote] = React.useState(false);
+  const [pauseReason, setPauseReason] = React.useState("");
+  const [savingSlaPause, setSavingSlaPause] = React.useState(false);
 
   const isStaff =
     user?.role === "admin" || user?.role === "super_admin" || user?.role === "dept_officer";
@@ -347,6 +353,40 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
     }
   };
 
+  const handlePauseSla = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detail || pauseReason.trim().length < 4) return;
+    setSavingSlaPause(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      await pauseComplaintSla(detail.id, pauseReason.trim(), cityCode, locale);
+      setPauseReason("");
+      setNoticeMsg(t("slaPausedNotice"));
+      await loadDetail();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("updateFailed"));
+    } finally {
+      setSavingSlaPause(false);
+    }
+  };
+
+  const handleResumeSla = async () => {
+    if (!detail) return;
+    setSavingSlaPause(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      await resumeComplaintSla(detail.id, undefined, cityCode, locale);
+      setNoticeMsg(t("slaResumedNotice"));
+      await loadDetail();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("updateFailed"));
+    } finally {
+      setSavingSlaPause(false);
+    }
+  };
+
   const dateFmt = React.useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
@@ -451,6 +491,17 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
               <Badge variant={statusVariant(detail.status)} data-testid="detail-status-badge">
                 {stageLabel(detail.status)}
               </Badge>
+              {detail.sla_paused_at && (
+                <Badge variant="pending" data-testid="detail-sla-paused-badge">
+                  <PauseCircle className="mr-0.5 h-3 w-3" />
+                  {t("slaPausedBadge")}
+                </Badge>
+              )}
+              {(detail.escalation_level ?? 0) > 0 && (
+                <Badge variant="danger" data-testid="detail-escalation-badge">
+                  {t("escalationBadge", { level: detail.escalation_level ?? 0 })}
+                </Badge>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -533,6 +584,31 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                     <Badge variant="danger">{stageLabel(detail.status)}</Badge>
                   )}
                 </div>
+                {detail.escalations && detail.escalations.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/60 pt-2" data-testid="detail-escalations-list">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {t("escalationsTitle")}
+                    </p>
+                    {detail.escalations.map((esc) => (
+                      <div
+                        key={esc.id}
+                        className="rounded-lg border border-border/70 bg-muted/30 p-2 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {esc.level}% · {esc.target_role}
+                          </Badge>
+                          {esc.escalated_to_username && (
+                            <span className="text-muted-foreground">
+                              @{esc.escalated_to_username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{esc.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -612,6 +688,31 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                   </span>
                   <span>{dateFmt.format(new Date(detail.created_at))}</span>
                 </div>
+                {detail.escalations && detail.escalations.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/60 pt-2" data-testid="detail-escalations-list">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {t("escalationsTitle")}
+                    </p>
+                    {detail.escalations.map((esc) => (
+                      <div
+                        key={esc.id}
+                        className="rounded-lg border border-border/70 bg-muted/30 p-2 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {esc.level}% · {esc.target_role}
+                          </Badge>
+                          {esc.escalated_to_username && (
+                            <span className="text-muted-foreground">
+                              @{esc.escalated_to_username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{esc.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
 
@@ -658,6 +759,31 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                     )}
                   </div>
                 ))}
+                {detail.escalations && detail.escalations.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/60 pt-2" data-testid="detail-escalations-list">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {t("escalationsTitle")}
+                    </p>
+                    {detail.escalations.map((esc) => (
+                      <div
+                        key={esc.id}
+                        className="rounded-lg border border-border/70 bg-muted/30 p-2 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {esc.level}% · {esc.target_role}
+                          </Badge>
+                          {esc.escalated_to_username && (
+                            <span className="text-muted-foreground">
+                              @{esc.escalated_to_username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{esc.reason}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </CardContent>
             </Card>
           </div>
@@ -692,6 +818,23 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                   </p>
                 )}
 
+                {detail.sla_paused_at && (
+                  <div
+                    className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs"
+                    data-testid="detail-sla-paused-banner"
+                  >
+                    <p className="flex items-center gap-1 font-semibold text-amber-900 dark:text-amber-200">
+                      <PauseCircle className="h-3.5 w-3.5 shrink-0" />
+                      {t("slaPausedHeading")}
+                    </p>
+                    {detail.sla_pause_reason && (
+                      <p className="mt-1 text-amber-950/90 dark:text-amber-100/90">
+                        {detail.sla_pause_reason}
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 {detail.delay_reason && (
                   <div
                     className="rounded-xl border border-amber-500/40 bg-amber-500/10 p-2.5 text-xs"
@@ -704,6 +847,31 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                     <p className="mt-1 text-amber-950/90 dark:text-amber-100/90">
                       {detail.delay_reason}
                     </p>
+                  </div>
+                )}
+                {detail.escalations && detail.escalations.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/60 pt-2" data-testid="detail-escalations-list">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {t("escalationsTitle")}
+                    </p>
+                    {detail.escalations.map((esc) => (
+                      <div
+                        key={esc.id}
+                        className="rounded-lg border border-border/70 bg-muted/30 p-2 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {esc.level}% · {esc.target_role}
+                          </Badge>
+                          {esc.escalated_to_username && (
+                            <span className="text-muted-foreground">
+                              @{esc.escalated_to_username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{esc.reason}</p>
+                      </div>
+                    ))}
                   </div>
                 )}
               </CardContent>
@@ -749,6 +917,31 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                   <p className="text-[11px] text-muted-foreground">
                     {t("deptLabel", { dept: detail.department_name })}
                   </p>
+                )}
+                {detail.escalations && detail.escalations.length > 0 && (
+                  <div className="space-y-1.5 border-t border-border/60 pt-2" data-testid="detail-escalations-list">
+                    <p className="text-[11px] font-semibold text-foreground">
+                      {t("escalationsTitle")}
+                    </p>
+                    {detail.escalations.map((esc) => (
+                      <div
+                        key={esc.id}
+                        className="rounded-lg border border-border/70 bg-muted/30 p-2 text-[11px]"
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1">
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {esc.level}% · {esc.target_role}
+                          </Badge>
+                          {esc.escalated_to_username && (
+                            <span className="text-muted-foreground">
+                              @{esc.escalated_to_username}
+                            </span>
+                          )}
+                        </div>
+                        <p className="mt-1 text-muted-foreground">{esc.reason}</p>
+                      </div>
+                    ))}
+                  </div>
                 )}
               </CardContent>
             </Card>
@@ -815,6 +1008,47 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                       {savingStatus ? "..." : t("updateStageBtn")}
                     </Button>
                   </form>
+
+                  {isStaff && (
+                    <div className="space-y-2 border-t border-border pt-3" data-testid="detail-sla-controls">
+                      <p className="font-medium">{t("slaControlsTitle")}</p>
+                      {detail.sla_paused_at ? (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant="default"
+                          disabled={savingSlaPause}
+                          onClick={() => void handleResumeSla()}
+                          data-testid="detail-sla-resume-btn"
+                          className="w-full"
+                        >
+                          <PlayCircle className="h-3.5 w-3.5" />
+                          {t("slaResumeBtn")}
+                        </Button>
+                      ) : (
+                        <form onSubmit={(e) => void handlePauseSla(e)} className="space-y-2">
+                          <Input
+                            value={pauseReason}
+                            onChange={(e) => setPauseReason(e.target.value)}
+                            placeholder={t("slaPausePlaceholder")}
+                            data-testid="detail-sla-pause-input"
+                            className="h-9 text-xs"
+                          />
+                          <Button
+                            type="submit"
+                            size="sm"
+                            variant="outline"
+                            disabled={savingSlaPause || pauseReason.trim().length < 4}
+                            data-testid="detail-sla-pause-btn"
+                            className="w-full"
+                          >
+                            <PauseCircle className="h-3.5 w-3.5" />
+                            {t("slaPauseBtn")}
+                          </Button>
+                        </form>
+                      )}
+                    </div>
+                  )}
 
                   {isStaff && (
                     <form

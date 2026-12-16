@@ -27,6 +27,7 @@ from app.db.models import (
     ComplaintMedia,
     ComplaintSupport,
     Department,
+    Escalation,
     Notification,
     Subcategory,
     User,
@@ -48,6 +49,7 @@ from app.schemas.complaints import (
     SubcategoryItem,
     UpdateComplaintStatusPayload,
 )
+from app.schemas.sla import EscalationItem
 from app.services.priority import (
     CLOSED_STATUSES,
     compute_priority_score,
@@ -55,6 +57,7 @@ from app.services.priority import (
     recompute_complaint_priority,
 )
 from app.services.priority import priority_band_for_score as priority_band_for_score
+from app.services.sla import classify_breach_risk, compute_sla_elapsed_pct
 
 _TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _STAFF_ROLES = {"admin", "super_admin", "dept_officer"}
@@ -272,6 +275,16 @@ async def _hydrate_complaints(
     viewer_role = viewer.role.name if viewer and viewer.role else None
     viewer_is_staff = viewer_role in _STAFF_ROLES
 
+    max_esc_rows = (
+        await db.execute(
+            select(Escalation.complaint_id, func.max(Escalation.level))
+            .where(Escalation.complaint_id.in_(comp_ids))
+            .group_by(Escalation.complaint_id)
+        )
+    ).all()
+    max_esc_levels = {row[0]: int(row[1]) for row in max_esc_rows if row[1] is not None}
+    now_utc = datetime.now(UTC)
+
     items: list[ComplaintSummary] = []
     for comp in complaints:
         city = cities[comp.city_id]
@@ -300,6 +313,19 @@ async def _hydrate_complaints(
             ((dept.name_i18n or {}).get(lang) or dept.name)
             if dept
             else None
+        )
+
+        elapsed_pct = compute_sla_elapsed_pct(
+            created_at=comp.created_at,
+            sla_due_at=comp.sla_due_at,
+            sla_hours=comp.sla_hours,
+            now=now_utc,
+            paused_at=comp.sla_paused_at,
+        )
+        breach_risk = classify_breach_risk(
+            elapsed_pct,
+            is_paused=comp.sla_paused_at is not None,
+            is_closed=comp.status in CLOSED_STATUSES,
         )
 
         items.append(
@@ -331,6 +357,11 @@ async def _hydrate_complaints(
                 supporter_count=comp.supporter_count,
                 sla_hours=comp.sla_hours,
                 sla_due_at=comp.sla_due_at,
+                sla_paused_at=comp.sla_paused_at,
+                sla_pause_reason=comp.sla_pause_reason,
+                elapsed_pct=elapsed_pct,
+                breach_risk=breach_risk,
+                escalation_level=max_esc_levels.get(comp.id, 0),
                 delay_reason=comp.delay_reason,
                 lat=comp.lat,
                 lng=comp.lng,
@@ -866,12 +897,55 @@ async def get_complaint_detail(
         for ln in links_rows
     ]
 
+    esc_rows = list(
+        (
+            await db.scalars(
+                select(Escalation)
+                .where(Escalation.complaint_id == complaint.id)
+                .order_by(Escalation.level.asc())
+            )
+        ).all()
+    )
+    esc_uids = {e.escalated_to_user_id for e in esc_rows if e.escalated_to_user_id}
+    esc_users = (
+        {
+            u.id: u
+            for u in (await db.scalars(select(User).where(User.id.in_(esc_uids)))).all()
+        }
+        if esc_uids
+        else {}
+    )
+    escalations = [
+        EscalationItem(
+            id=e.id,
+            complaint_id=e.complaint_id,
+            ticket_id=summary.ticket_id,
+            level=e.level,
+            target_role=e.target_role,
+            escalated_to_username=(
+                esc_users[e.escalated_to_user_id].username
+                if e.escalated_to_user_id and e.escalated_to_user_id in esc_users
+                else None
+            ),
+            escalated_to_name=(
+                esc_users[e.escalated_to_user_id].full_name
+                if e.escalated_to_user_id and e.escalated_to_user_id in esc_users
+                else None
+            ),
+            triggered_by=e.triggered_by,
+            reason=e.reason,
+            created_at=e.created_at,
+        )
+        for e in esc_rows
+    ]
+
     return ComplaintDetailResponse(
         **summary.model_dump(),
         assigned_worker=assigned_worker,
         events=events,
         media=media,
         links=links,
+        escalations=escalations,
     )
 
 

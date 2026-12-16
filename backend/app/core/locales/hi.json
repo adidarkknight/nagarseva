@@ -69,5 +69,9 @@
     "reason_doc_expired": "प्रस्तुत दस्तावेज़ समाप्त या अमान्य है",
     "reason_employee_id_invalid": "नगर निगम कर्मचारी आईडी सत्यापित नहीं हो सका",
     "reason_incomplete_info": "अधूरा प्रोफ़ाइल या सत्यापन विवरण"
-  }
+  },
+  "complaint.sla_paused": "{ticket_id} की SLA समयसीमा रोकी गई: {reason}",
+  "complaint.sla_resumed": "{ticket_id} की SLA समयसीमा पुनः शुरू की गई।",
+  "complaint.sla_reminder_50": "{ticket_id} के लिए 50% SLA अनुस्मारक कर्मी को भेजा गया।",
+  "complaint.sla_escalated": "शिकायत {ticket_id} को {level}% SLA पर उच्चाधिकारी ({target_role}) को भेजा गया।"
 }

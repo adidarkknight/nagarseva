@@ -546,7 +546,17 @@
     "stageResolved": "हल हो गया",
     "stageReopened": "पुनः खोला गया",
     "stageEscalated": "एस्कलेट",
-    "stageMerged": "मर्ज"
+    "stageMerged": "मर्ज",
+    "slaPausedHeading": "SLA घड़ी रोकी गई है",
+    "slaPausedBadge": "SLA रुका हुआ",
+    "escalationBadge": "एस्केलेशन {level}%",
+    "escalationsTitle": "एस्केलेशन लॉग",
+    "slaControlsTitle": "SLA रोकें / पुनः शुरू करें",
+    "slaPausePlaceholder": "स्वीकृत कारण लिखें (कम से कम 4 अक्षर)",
+    "slaPauseBtn": "SLA रोकें",
+    "slaResumeBtn": "SLA शुरू करें",
+    "slaPausedNotice": "SLA घड़ी रोक दी गई।",
+    "slaResumedNotice": "SLA घड़ी पुनः शुरू और समयसीमा समायोजित की गई।"
   },
   "ops": {
     "title": "अधिकारी डिस्पैच कंसोल",
@@ -557,7 +567,8 @@
     "refreshBtn": "रीफ्रेश करें",
     "tabs": {
       "queue": "डिस्पैच कतार",
-      "teams": "टीमें और रोस्टर"
+      "teams": "टीमें और रोस्टर",
+      "sla": "SLA और एस्केलेशन"
     },
     "filter": {
       "unassignedOnly": "केवल अनअसाइंड",
@@ -622,6 +633,37 @@
       "addedMemberSuccess": "{team} में सदस्य जोड़ा गया",
       "noMembers": "अभी कोई सदस्य नहीं जोड़ा गया।",
       "solvedCount": "{count} हल किए"
+    },
+    "sla": {
+      "sweepBtn": "SLA जांच चलाएं",
+      "sweepingBtn": "जांच जारी...",
+      "sweepResult": "{checked} जांचे · {reminders} रिमाइंडर · {escalations} एस्केलेशन",
+      "onTrack": "{count} समय पर",
+      "atRisk": "{count} जोखिम में",
+      "breached": "{count} समय समाप्त",
+      "paused": "{count} रुका हुआ",
+      "riskSectionTitle": "SLA स्थिति और विराम नियम",
+      "escalationsTitle": "हालिया एस्केलेशन",
+      "noAtRisk": "कोई खुली शिकायत नहीं।",
+      "noEscalations": "अभी कोई एस्केलेशन नहीं हुआ।",
+      "elapsedPct": "{pct}% SLA पूर्ण",
+      "escalatedBadge": "स्तर {level}%",
+      "pauseBtn": "SLA रोकें",
+      "resumeBtn": "SLA शुरू करें",
+      "pauseReasonLabel": "स्वीकृत विराम कारण",
+      "pauseReasonPlaceholder": "जैसे पुर्जों की प्रतीक्षा / नागरिक अनुपलब्ध",
+      "pauseConfirmBtn": "रोकने की पुष्टि करें",
+      "pauseSuccess": "{ticketId} की SLA समयसीमा रोकी गई",
+      "resumeSuccess": "{ticketId} की SLA समयसीमा पुनः शुरू की गई",
+      "riskLabels": {
+        "resolved": "हल किया गया",
+        "paused": "SLA रुका हुआ",
+        "on_track": "समय पर",
+        "reminder": "50% रिमाइंडर",
+        "at_risk": "जोखिम में",
+        "breached": "उल्लंघन",
+        "severe": "गंभीर देरी"
+      }
     }
   },
   "worker": {

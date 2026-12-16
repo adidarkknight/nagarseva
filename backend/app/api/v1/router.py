@@ -13,6 +13,7 @@ from app.api.v1.health import router as health_router
 from app.api.v1.kyc import router as kyc_router
 from app.api.v1.media import router as media_router
 from app.api.v1.officers import router as officers_router
+from app.api.v1.sla import router as sla_router
 from app.api.v1.users import router as users_router
 from app.api.v1.workers import router as workers_router
 from app.api.v1.ws import ws_router
@@ -28,5 +29,6 @@ api_v1_router.include_router(complaints_router)
 api_v1_router.include_router(assignments_router)
 api_v1_router.include_router(officers_router)
 api_v1_router.include_router(workers_router)
+api_v1_router.include_router(sla_router)
 api_v1_router.include_router(media_router)
 api_v1_router.include_router(ws_router)

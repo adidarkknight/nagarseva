@@ -3,9 +3,12 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  AlertTriangle,
   CheckCircle2,
   Clock,
   ExternalLink,
+  PauseCircle,
+  PlayCircle,
   Plus,
   RefreshCw,
   Shield,
@@ -31,7 +34,11 @@ import {
   fetchCityTeams,
   fetchCityWorkers,
   fetchOfficerQueue,
+  fetchSlaOverview,
   manualAssignComplaint,
+  pauseComplaintSla,
+  resumeComplaintSla,
+  triggerSlaSweep,
   type AssignmentCandidateItem,
   type ComplaintStage,
   type OfficerQueueItem,
@@ -40,7 +47,7 @@ import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
-type OpsTab = "queue" | "teams";
+type OpsTab = "queue" | "teams" | "sla";
 
 const STAGE_BADGE_MAP: Record<ComplaintStage, "pending" | "default" | "resolved" | "danger"> = {
   submitted: "pending",
@@ -117,6 +124,10 @@ export function OfficerConsole() {
   const [creatingTeam, setCreatingTeam] = React.useState(false);
   const [memberPick, setMemberPick] = React.useState<Record<string, string>>({});
   const [addingMemberTeamId, setAddingMemberTeamId] = React.useState<string | null>(null);
+  const [sweepingSla, setSweepingSla] = React.useState(false);
+  const [pauseTargetId, setPauseTargetId] = React.useState<string | null>(null);
+  const [pauseReasonInput, setPauseReasonInput] = React.useState("");
+  const [savingPauseId, setSavingPauseId] = React.useState<string | null>(null);
 
   const {
     data: queueData,
@@ -158,9 +169,73 @@ export function OfficerConsole() {
     enabled: Boolean(accessToken) && isStaff && Boolean(modalItem?.complaint_id),
   });
 
+  const {
+    data: slaData,
+    isLoading: slaLoading,
+    refetch: refetchSla,
+  } = useQuery({
+    queryKey: ["sla-overview", effectiveCity, locale],
+    queryFn: () => fetchSlaOverview(effectiveCity, locale),
+    enabled: Boolean(accessToken) && isStaff,
+  });
+
   const refreshAll = React.useCallback(async () => {
-    await Promise.all([refetchQueue(), refetchTeams(), refetchWorkers()]);
-  }, [refetchQueue, refetchTeams, refetchWorkers]);
+    await Promise.all([refetchQueue(), refetchTeams(), refetchWorkers(), refetchSla()]);
+  }, [refetchQueue, refetchTeams, refetchWorkers, refetchSla]);
+
+  const handleRunSlaSweep = async () => {
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    setSweepingSla(true);
+    try {
+      const res = await triggerSlaSweep(effectiveCity, locale);
+      setNoticeMsg(
+        tOps("sla.sweepResult", {
+          checked: res.checked_count,
+          reminders: res.reminders_sent,
+          escalations: res.escalations_triggered,
+        })
+      );
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to run SLA sweep");
+    } finally {
+      setSweepingSla(false);
+    }
+  };
+
+  const handlePauseSla = async (complaintId: string, ticketId: string) => {
+    if (pauseReasonInput.trim().length < 4) return;
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    setSavingPauseId(complaintId);
+    try {
+      await pauseComplaintSla(complaintId, pauseReasonInput.trim(), effectiveCity, locale);
+      setNoticeMsg(tOps("sla.pauseSuccess", { ticketId }));
+      setPauseTargetId(null);
+      setPauseReasonInput("");
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to pause SLA");
+    } finally {
+      setSavingPauseId(null);
+    }
+  };
+
+  const handleResumeSla = async (complaintId: string, ticketId: string) => {
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    setSavingPauseId(complaintId);
+    try {
+      await resumeComplaintSla(complaintId, undefined, effectiveCity, locale);
+      setNoticeMsg(tOps("sla.resumeSuccess", { ticketId }));
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to resume SLA");
+    } finally {
+      setSavingPauseId(null);
+    }
+  };
 
   const handleAutoAssign = async (item: OfficerQueueItem) => {
     setErrorMsg(null);
@@ -324,6 +399,7 @@ export function OfficerConsole() {
                 [
                   ["queue", tOps("tabs.queue")],
                   ["teams", tOps("tabs.teams")],
+                  ["sla", tOps("tabs.sla")],
                 ] as const
               ).map(([key, label]) => (
                 <button
@@ -368,7 +444,7 @@ export function OfficerConsole() {
                   </>
                 )}
               </div>
-            ) : (
+            ) : tab === "teams" ? (
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge variant="secondary">
                   {tOps("stats.teamsCount", { count: teamsData.length })}
@@ -376,6 +452,37 @@ export function OfficerConsole() {
                 <Badge variant="default">
                   {tOps("stats.workersCount", { count: rosterData.length })}
                 </Badge>
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  disabled={sweepingSla}
+                  onClick={() => void handleRunSlaSweep()}
+                  data-testid="ops-sla-sweep-btn"
+                  className="h-8 text-xs"
+                >
+                  <AlertTriangle className="h-3.5 w-3.5" />
+                  {sweepingSla ? tOps("sla.sweepingBtn") : tOps("sla.sweepBtn")}
+                </Button>
+                {slaData && (
+                  <>
+                    <Badge variant="resolved">
+                      {tOps("sla.onTrack", { count: slaData.on_track_count })}
+                    </Badge>
+                    <Badge variant="pending">
+                      {tOps("sla.atRisk", { count: slaData.at_risk_count })}
+                    </Badge>
+                    <Badge variant="danger">
+                      {tOps("sla.breached", { count: slaData.breached_count })}
+                    </Badge>
+                    <Badge variant="outline">
+                      {tOps("sla.paused", { count: slaData.paused_count })}
+                    </Badge>
+                  </>
+                )}
               </div>
             )}
           </div>
@@ -532,7 +639,7 @@ export function OfficerConsole() {
               })}
             </div>
           )
-        ) : (
+        ) : tab === "teams" ? (
           <div className="grid grid-cols-1 gap-3 pb-1 lg:grid-cols-2">
             {/* City Field Teams */}
             <Card>
@@ -729,6 +836,184 @@ export function OfficerConsole() {
                           · {tOps("teams.solvedCount", { count: w.solved_count })}
                         </span>
                       </div>
+                    </div>
+                  ))
+                )}
+              </CardContent>
+            </Card>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 gap-3 pb-1 lg:grid-cols-2" data-testid="ops-sla-panel">
+            {/* SLA Trajectory & Pause Controls */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-1.5 text-sm">
+                  <Clock className="h-4 w-4 text-primary" />
+                  {tOps("sla.riskSectionTitle")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2.5 text-xs">
+                {slaLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : !slaData || slaData.items.length === 0 ? (
+                  <p className="text-muted-foreground">{tOps("sla.noAtRisk")}</p>
+                ) : (
+                  slaData.items.map((it) => {
+                    const isPaused = Boolean(it.sla_paused_at);
+                    const busy = savingPauseId === it.complaint_id;
+                    return (
+                      <div
+                        key={it.complaint_id}
+                        className="space-y-2 rounded-xl border border-border p-3"
+                        data-testid={`ops-sla-item-${it.ticket_id}`}
+                      >
+                        <div className="flex flex-wrap items-center justify-between gap-1.5">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <Badge variant="outline" className="font-mono text-[11px]">
+                              {it.ticket_id}
+                            </Badge>
+                            <Badge
+                              variant={
+                                it.breach_risk === "breached" || it.breach_risk === "severe"
+                                  ? "danger"
+                                  : it.breach_risk === "at_risk" || it.breach_risk === "paused"
+                                  ? "pending"
+                                  : "resolved"
+                              }
+                            >
+                              {tOps(`sla.riskLabels.${it.breach_risk}`)}
+                            </Badge>
+                            {it.escalation_level > 0 && (
+                              <Badge variant="danger">
+                                {tOps("sla.escalatedBadge", { level: it.escalation_level })}
+                              </Badge>
+                            )}
+                          </div>
+                          <span className="font-mono text-[11px] text-muted-foreground">
+                            {tOps("sla.elapsedPct", { pct: Math.round(it.elapsed_pct) })}
+                          </span>
+                        </div>
+
+                        <p className="font-semibold text-foreground">{it.title}</p>
+                        {it.sla_pause_reason && (
+                          <p className="rounded-lg bg-amber-500/10 px-2 py-1 text-[11px] text-amber-900 dark:text-amber-200">
+                            {it.sla_pause_reason}
+                          </p>
+                        )}
+
+                        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2">
+                          <span className="text-[11px] text-muted-foreground">
+                            {it.assigned_worker_name
+                              ? `@${it.assigned_worker_username}`
+                              : tOps("queue.unassignedChip")}
+                          </span>
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            {isPaused ? (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="default"
+                                disabled={busy}
+                                onClick={() => void handleResumeSla(it.complaint_id, it.ticket_id)}
+                                data-testid={`ops-sla-resume-btn-${it.ticket_id}`}
+                                className="h-8 text-xs"
+                              >
+                                <PlayCircle className="h-3.5 w-3.5" />
+                                {tOps("sla.resumeBtn")}
+                              </Button>
+                            ) : (
+                              <Button
+                                type="button"
+                                size="sm"
+                                variant="outline"
+                                disabled={busy}
+                                onClick={() => {
+                                  setPauseTargetId((prev) =>
+                                    prev === it.complaint_id ? null : it.complaint_id
+                                  );
+                                  setPauseReasonInput("");
+                                }}
+                                data-testid={`ops-sla-pause-toggle-${it.ticket_id}`}
+                                className="h-8 text-xs"
+                              >
+                                <PauseCircle className="h-3.5 w-3.5" />
+                                {tOps("sla.pauseBtn")}
+                              </Button>
+                            )}
+                            <Link href={`/complaints/${it.complaint_id}`}>
+                              <Button type="button" size="sm" variant="ghost" className="h-8 text-xs">
+                                <ExternalLink className="h-3.5 w-3.5" />
+                                {tOps("queue.openTicketBtn")}
+                              </Button>
+                            </Link>
+                          </div>
+                        </div>
+
+                        {pauseTargetId === it.complaint_id && !isPaused && (
+                          <div className="flex flex-wrap items-center gap-1.5 pt-1">
+                            <Input
+                              value={pauseReasonInput}
+                              onChange={(e) => setPauseReasonInput(e.target.value)}
+                              placeholder={tOps("sla.pauseReasonPlaceholder")}
+                              data-testid={`ops-sla-pause-input-${it.ticket_id}`}
+                              className="h-8 min-w-0 flex-1 text-xs"
+                            />
+                            <Button
+                              type="button"
+                              size="sm"
+                              disabled={busy || pauseReasonInput.trim().length < 4}
+                              onClick={() => void handlePauseSla(it.complaint_id, it.ticket_id)}
+                              data-testid={`ops-sla-pause-confirm-${it.ticket_id}`}
+                              className="h-8 text-xs"
+                            >
+                              {tOps("sla.pauseConfirmBtn")}
+                            </Button>
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })
+                )}
+              </CardContent>
+            </Card>
+
+            {/* Recent Escalation Ladder Events */}
+            <Card>
+              <CardHeader className="pb-2">
+                <CardTitle className="flex items-center gap-1.5 text-sm">
+                  <AlertTriangle className="h-4 w-4 text-civic-danger" />
+                  {tOps("sla.escalationsTitle")}
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2 text-xs">
+                {slaLoading ? (
+                  <Skeleton className="h-24 w-full" />
+                ) : !slaData || slaData.recent_escalations.length === 0 ? (
+                  <p className="text-muted-foreground">{tOps("sla.noEscalations")}</p>
+                ) : (
+                  slaData.recent_escalations.map((esc) => (
+                    <div
+                      key={esc.id}
+                      className="space-y-1 rounded-xl border border-border p-3"
+                      data-testid={`ops-escalation-${esc.ticket_id}-${esc.level}`}
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <Badge variant="outline" className="font-mono text-[11px]">
+                            {esc.ticket_id}
+                          </Badge>
+                          <Badge variant={esc.level >= 100 ? "danger" : "pending"}>
+                            {tOps("sla.escalatedBadge", { level: esc.level })}
+                          </Badge>
+                          <Badge variant="secondary">{esc.target_role}</Badge>
+                        </div>
+                        {esc.escalated_to_username && (
+                          <span className="text-[11px] text-muted-foreground">
+                            @{esc.escalated_to_username}
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-muted-foreground">{esc.reason}</p>
                     </div>
                   ))
                 )}
