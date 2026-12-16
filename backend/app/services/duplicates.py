@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.adapters.embeddings import cosine_similarity, get_embedding_provider
 from app.core.config import settings
 from app.core.i18n import translate_key
+from app.core.ws_manager import ticket_ws_manager
 from app.db.models import (
     AuditLog,
     Category,
@@ -261,6 +262,17 @@ async def toggle_complaint_support(
         score, band = await recompute_complaint_priority(db, target)
         await db.commit()
         await db.refresh(target)
+        await ticket_ws_manager.broadcast(
+            str(target.id),
+            "support_updated",
+            {
+                "ticket_id": target.ticket_id,
+                "status": target.status,
+                "supporter_count": target.supporter_count,
+                "priority_score": score,
+                "priority_band": band,
+            },
+        )
         return SupportToggleResponse(
             complaint_id=target.id,
             ticket_id=target.ticket_id,
@@ -284,6 +296,17 @@ async def toggle_complaint_support(
         score, band = await recompute_complaint_priority(db, target)
         await db.commit()
         await db.refresh(target)
+        await ticket_ws_manager.broadcast(
+            str(target.id),
+            "support_updated",
+            {
+                "ticket_id": target.ticket_id,
+                "status": target.status,
+                "supporter_count": target.supporter_count,
+                "priority_score": score,
+                "priority_band": band,
+            },
+        )
     else:
         score = round(target.priority_score, 2)
         band = target.priority_band
@@ -487,6 +510,27 @@ async def merge_duplicate_complaint(
 
     await db.commit()
     await db.refresh(master)
+    await ticket_ws_manager.broadcast(
+        str(source.id),
+        "complaint_merged",
+        {
+            "ticket_id": source.ticket_id,
+            "status": source.status,
+            "master_complaint_id": str(master.id),
+            "master_ticket_id": master.ticket_id,
+        },
+    )
+    await ticket_ws_manager.broadcast(
+        str(master.id),
+        "support_updated",
+        {
+            "ticket_id": master.ticket_id,
+            "status": master.status,
+            "supporter_count": master.supporter_count,
+            "priority_score": score,
+            "priority_band": band,
+        },
+    )
     return MergeComplaintResponse(
         source_complaint_id=source.id,
         source_ticket_id=source.ticket_id,

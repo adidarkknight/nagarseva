@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.health import health_check, readiness_check
 from app.api.v1.router import api_v1_router
+from app.api.v1.ws import ws_router
 from app.core.city import extract_city_code
 from app.core.config import settings
 from app.core.i18n import resolve_language
@@ -91,6 +92,7 @@ def create_app() -> FastAPI:
         return response
 
     application.include_router(api_v1_router, prefix="/api/v1")
+    application.include_router(ws_router)
 
     # Root aliases for infrastructure probes (/health, /ready).
     application.add_api_route("/health", health_check, methods=["GET"], tags=["health"])

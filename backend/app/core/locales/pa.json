@@ -17,7 +17,19 @@
     "status_updated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੀ ਸਥਿਤੀ ਬਦਲ ਕੇ {status} ਹੋ ਗਈ ਹੈ।",
     "supported": "ਤੁਸੀਂ ਸ਼ਿਕਾਇਤ {ticket_id} ਦਾ ਸਮਰਥਨ (+1) ਕੀਤਾ। ਤਰਜੀਹ ਅੱਪਡੇਟ ਹੋ ਗਈ।",
     "already_supported": "ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਸ਼ਿਕਾਇਤ {ticket_id} ਦਾ ਸਮਰਥਨ ਕਰ ਚੁੱਕੇ ਹੋ।",
-    "merged": "ਸ਼ਿਕਾਇਤ {source_ticket_id} ਨੂੰ {master_ticket_id} ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਅੱਪਡੇਟ {master_ticket_id} ਤੇ ਮਿਲਣਗੇ।"
+    "merged": "ਸ਼ਿਕਾਇਤ {source_ticket_id} ਨੂੰ {master_ticket_id} ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਅੱਪਡੇਟ {master_ticket_id} ਤੇ ਮਿਲਣਗੇ।",
+    "note_internal": "ਅੰਦਰੂਨੀ ਸਟਾਫ਼ ਨੋਟ ਸੰਭਾਲਿਆ ਗਿਆ।",
+    "note_public": "{ticket_id} 'ਤੇ ਅਧਿਕਾਰਤ ਅਪਡੇਟ ਪੋਸਟ ਕੀਤਾ ਗਿਆ।",
+    "delay_updated": "{ticket_id} ਲਈ ਦੇਰੀ ਦਾ ਕਾਰਨ ਅਪਡੇਟ ਕੀਤਾ ਗਿਆ।",
+    "stage_submitted": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦਰਜ ਕੀਤੀ ਗਈ।",
+    "stage_verified": "ਸ਼ਿਕਾਇਤ {ticket_id} ਤਸਦੀਕ ਕੀਤੀ ਗਈ।",
+    "stage_assigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਫ਼ੀਲਡ ਟੀਮ ਨੂੰ ਸੌਂਪੀ ਗਈ।",
+    "stage_in_progress": "{ticket_id} 'ਤੇ ਕੰਮ ਚੱਲ ਰਿਹਾ ਹੈ।",
+    "stage_proof_uploaded": "{ticket_id} ਲਈ ਹੱਲ ਦਾ ਸਬੂਤ ਅਪਲੋਡ ਕੀਤਾ ਗਿਆ।",
+    "stage_citizen_verification": "ਸ਼ਿਕਾਇਤ {ticket_id} ਨਾਗਰਿਕ ਪੁਸ਼ਟੀ ਦੀ ਉਡੀਕ ਵਿੱਚ ਹੈ।",
+    "stage_resolved": "ਸ਼ਿਕਾਇਤ {ticket_id} ਹੱਲ ਹੋਈ ਵਜੋਂ ਦਰਜ ਕੀਤੀ ਗਈ।",
+    "stage_reopened": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੁਬਾਰਾ ਖੋਲ੍ਹੀ ਗਈ।",
+    "stage_escalated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਉੱਚ ਅਧਿਕਾਰੀ ਨੂੰ ਭੇਜੀ ਗਈ।"
   },
   "tanker": {
     "created": "ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਆਰਡਰ {order_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋਇਆ।",

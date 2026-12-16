@@ -16,7 +16,9 @@ from app.adapters.embeddings import cosine_similarity, get_embedding_provider
 from app.adapters.storage import get_storage_provider
 from app.core.config import settings
 from app.core.i18n import normalize_lang_code, translate_key
+from app.core.ws_manager import ticket_ws_manager
 from app.db.models import (
+    AuditLog,
     Category,
     City,
     Complaint,
@@ -31,6 +33,9 @@ from app.db.models import (
     Ward,
 )
 from app.schemas.complaints import (
+    AddComplaintNotePayload,
+    AddComplaintNoteResponse,
+    AssignedWorkerSummary,
     CategoryItem,
     ComplaintDetailResponse,
     ComplaintEventItem,
@@ -41,11 +46,13 @@ from app.schemas.complaints import (
     ComplaintSummary,
     CreateComplaintPayload,
     SubcategoryItem,
+    UpdateComplaintStatusPayload,
 )
 from app.services.priority import (
     CLOSED_STATUSES,
     compute_priority_score,
     count_nearby_open_complaints,
+    recompute_complaint_priority,
 )
 from app.services.priority import priority_band_for_score as priority_band_for_score
 
@@ -708,6 +715,30 @@ async def list_complaints(
     )
 
 
+def _mask_phone_for_tracking(phone: str | None) -> str | None:
+    if not phone:
+        return None
+    digits = "".join(ch for ch in phone if ch.isdigit())
+    if len(digits) < 4:
+        return "******"
+    return f"+91 ******{digits[-4:]}"
+
+
+def _localize_event_message(ev: ComplaintEvent, ticket_id: str, lang: str) -> str:
+    params = {
+        **(ev.details or {}),
+        "ticket_id": ticket_id,
+        "status": ev.stage,
+    }
+    try:
+        translated = translate_key(ev.message_key, lang, **params)
+    except Exception:
+        translated = ev.message_key
+    if translated == ev.message_key and isinstance(ev.details, dict) and ev.details.get("note"):
+        return str(ev.details["note"])
+    return translated
+
+
 async def get_complaint_detail(
     db: AsyncSession,
     *,
@@ -724,6 +755,11 @@ async def get_complaint_detail(
             .order_by(ComplaintEvent.created_at.asc())
         )
     ).scalars().all()
+    viewer_role = viewer.role.name if viewer and viewer.role else None
+    viewer_is_staff = viewer_role in _STAFF_ROLES
+    if not viewer_is_staff:
+        events_rows = [ev for ev in events_rows if not ev.is_internal]
+
     actor_ids = {ev.actor_id for ev in events_rows if ev.actor_id}
     actors = (
         {
@@ -733,8 +769,6 @@ async def get_complaint_detail(
         if actor_ids
         else {}
     )
-    viewer_role = viewer.role.name if viewer and viewer.role else None
-    viewer_is_staff = viewer_role in _STAFF_ROLES
     can_see_reporter = (
         not complaint.is_anonymous
         or viewer_is_staff
@@ -746,6 +780,8 @@ async def get_complaint_detail(
             id=ev.id,
             stage=ev.stage,
             message_key=ev.message_key,
+            localized_message=_localize_event_message(ev, summary.ticket_id, lang),
+            is_internal=ev.is_internal,
             actor_username=(
                 None
                 if (ev.actor_id == complaint.user_id and not can_see_reporter)
@@ -758,6 +794,18 @@ async def get_complaint_detail(
         )
         for ev in events_rows
     ]
+
+    assigned_worker: AssignedWorkerSummary | None = None
+    if complaint.assigned_worker_id is not None:
+        worker_user = await db.scalar(select(User).where(User.id == complaint.assigned_worker_id))
+        if worker_user is not None:
+            assigned_worker = AssignedWorkerSummary(
+                id=worker_user.id,
+                full_name=worker_user.full_name,
+                username=worker_user.username,
+                masked_phone=_mask_phone_for_tracking(worker_user.phone),
+                proxy_call_hint=f"Proxy #{summary.ticket_id[-4:]}",
+            )
 
     media_rows = (
         await db.execute(
@@ -820,7 +868,220 @@ async def get_complaint_detail(
 
     return ComplaintDetailResponse(
         **summary.model_dump(),
+        assigned_worker=assigned_worker,
         events=events,
         media=media,
         links=links,
+    )
+
+
+def _assert_staff_city_scope(
+    actor: User, complaint: Complaint, *, allow_worker_self: bool = False
+) -> str:
+    role = actor.role.name if actor.role else "citizen"
+    if role in _STAFF_ROLES:
+        if role != "super_admin" and actor.city_id != complaint.city_id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Staff can only update complaints in their assigned city.",
+            )
+        return role
+    if allow_worker_self and role == "worker" and complaint.assigned_worker_id == actor.id:
+        return role
+    raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Staff role required")
+
+
+async def update_complaint_status(
+    db: AsyncSession,
+    *,
+    complaint: Complaint,
+    actor: User,
+    payload: UpdateComplaintStatusPayload,
+    lang: str,
+) -> ComplaintDetailResponse:
+    """Update complaint lifecycle stage / delay reason, log event + audit, notify, and broadcast."""
+    role = _assert_staff_city_scope(actor, complaint, allow_worker_self=True)
+    if role == "worker" and payload.status not in {"in_progress", "proof_uploaded"}:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Field workers may only update status to in_progress or proof_uploaded.",
+        )
+    if complaint.master_complaint_id is not None:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Merged duplicate follows its master ticket status.",
+        )
+
+    old_status = complaint.status
+    complaint.status = payload.status
+    if payload.delay_reason is not None:
+        cleaned_delay = payload.delay_reason.strip()
+        complaint.delay_reason = cleaned_delay or None
+    if payload.status == "resolved" and complaint.resolved_at is None:
+        complaint.resolved_at = datetime.now(UTC)
+    elif payload.status == "reopened":
+        complaint.resolved_at = None
+
+    score, band = await recompute_complaint_priority(db, complaint)
+
+    msg_key = f"complaint.stage_{payload.status}"
+    details: dict[str, object] = {
+        "ticket_id": complaint.ticket_id,
+        "from_status": old_status,
+        "status": payload.status,
+    }
+    if payload.note and payload.note.strip():
+        details["note"] = payload.note.strip()
+    if payload.delay_reason is not None and complaint.delay_reason:
+        details["delay_reason"] = complaint.delay_reason
+
+    db.add(
+        ComplaintEvent(
+            complaint_id=complaint.id,
+            actor_id=actor.id,
+            stage=payload.status,
+            message_key=msg_key,
+            is_internal=payload.is_internal,
+            details=details,
+        )
+    )
+    db.add(
+        AuditLog(
+            actor_id=actor.id,
+            city_id=complaint.city_id,
+            action="complaint_status_updated",
+            target_type="complaint",
+            target_id=complaint.id,
+            details=details,
+        )
+    )
+
+    if not payload.is_internal and complaint.user_id is not None:
+        reporter = await db.scalar(select(User).where(User.id == complaint.user_id))
+        notif_lang = reporter.preferred_language if reporter else lang
+        db.add(
+            Notification(
+                user_id=complaint.user_id,
+                city_id=complaint.city_id,
+                channel="in_app",
+                event_type="complaint_status_updated",
+                lang=notif_lang,
+                title=complaint.ticket_id,
+                body=translate_key(
+                    "complaint.status_updated",
+                    notif_lang,
+                    ticket_id=complaint.ticket_id,
+                    status=payload.status,
+                ),
+                metadata_json={
+                    "complaint_id": str(complaint.id),
+                    "ticket_id": complaint.ticket_id,
+                    "status": payload.status,
+                },
+            )
+        )
+
+    await db.commit()
+    await db.refresh(complaint)
+
+    # Never broadcast private internal note body to public ticket room.
+    await ticket_ws_manager.broadcast(
+        str(complaint.id),
+        "status_updated",
+        {
+            "ticket_id": complaint.ticket_id,
+            "status": complaint.status,
+            "priority_score": score,
+            "priority_band": band,
+            "supporter_count": complaint.supporter_count,
+            "delay_reason": complaint.delay_reason,
+            "has_public_update": not payload.is_internal,
+        },
+    )
+
+    return await get_complaint_detail(db, complaint=complaint, viewer=actor, lang=lang)
+
+
+async def add_complaint_note(
+    db: AsyncSession,
+    *,
+    complaint: Complaint,
+    actor: User,
+    payload: AddComplaintNotePayload,
+    lang: str,
+) -> AddComplaintNoteResponse:
+    """Append a staff internal note or public official update onto complaint timeline."""
+    _assert_staff_city_scope(actor, complaint, allow_worker_self=False)
+    cleaned_note = payload.note.strip()
+    msg_key = "complaint.note_internal" if payload.is_internal else "complaint.note_public"
+    ev = ComplaintEvent(
+        complaint_id=complaint.id,
+        actor_id=actor.id,
+        stage=complaint.status,
+        message_key=msg_key,
+        is_internal=payload.is_internal,
+        details={
+            "ticket_id": complaint.ticket_id,
+            "note": cleaned_note,
+        },
+    )
+    db.add(ev)
+    db.add(
+        AuditLog(
+            actor_id=actor.id,
+            city_id=complaint.city_id,
+            action="complaint_note_added",
+            target_type="complaint",
+            target_id=complaint.id,
+            details={
+                "ticket_id": complaint.ticket_id,
+                "is_internal": payload.is_internal,
+                "note": cleaned_note,
+            },
+        )
+    )
+
+    if not payload.is_internal and complaint.user_id is not None:
+        reporter = await db.scalar(select(User).where(User.id == complaint.user_id))
+        notif_lang = reporter.preferred_language if reporter else lang
+        prefix = translate_key("complaint.note_public", notif_lang, ticket_id=complaint.ticket_id)
+        db.add(
+            Notification(
+                user_id=complaint.user_id,
+                city_id=complaint.city_id,
+                channel="in_app",
+                event_type="complaint_note_added",
+                lang=notif_lang,
+                title=complaint.ticket_id,
+                body=f"{prefix} {cleaned_note}",
+                metadata_json={"complaint_id": str(complaint.id), "ticket_id": complaint.ticket_id},
+            )
+        )
+
+    await db.commit()
+    await db.refresh(ev)
+
+    if not payload.is_internal:
+        await ticket_ws_manager.broadcast(
+            str(complaint.id),
+            "note_added",
+            {
+                "ticket_id": complaint.ticket_id,
+                "status": complaint.status,
+                "note": cleaned_note,
+            },
+        )
+
+    return AddComplaintNoteResponse(
+        complaint_id=complaint.id,
+        event=ComplaintEventItem(
+            id=ev.id,
+            stage=ev.stage,
+            message_key=ev.message_key,
+            localized_message=_localize_event_message(ev, complaint.ticket_id, lang),
+            is_internal=ev.is_internal,
+            actor_username=actor.username,
+            details=ev.details,
+            created_at=ev.created_at,
+        ),
     )

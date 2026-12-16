@@ -17,7 +17,19 @@
     "status_updated": "तक्रार {ticket_id} ची स्थिती {status} अशी बदलली आहे.",
     "supported": "तुम्ही तक्रार {ticket_id} ला समर्थन (+1) दिले. प्राधान्य अद्ययावत झाले.",
     "already_supported": "तुम्ही तक्रार {ticket_id} ला आधीच समर्थन दिले आहे.",
-    "merged": "तक्रार {source_ticket_id} ही {master_ticket_id} मध्ये विलीन केली आहे. अपडेट्स {master_ticket_id} वर येतील."
+    "merged": "तक्रार {source_ticket_id} ही {master_ticket_id} मध्ये विलीन केली आहे. अपडेट्स {master_ticket_id} वर येतील.",
+    "note_internal": "अंतर्गत कर्मचारी नोंद जतन केली.",
+    "note_public": "{ticket_id} वर अधिकृत अद्यतन प्रकाशित केले.",
+    "delay_updated": "{ticket_id} साठी विलंबाचे कारण अद्यतनित केले.",
+    "stage_submitted": "तक्रार {ticket_id} नोंदवली.",
+    "stage_verified": "तक्रार {ticket_id} पडताळली गेली.",
+    "stage_assigned": "तक्रार {ticket_id} क्षेत्रीय पथकाकडे सोपवली.",
+    "stage_in_progress": "{ticket_id} वर काम सुरू आहे.",
+    "stage_proof_uploaded": "{ticket_id} साठी निराकरण पुरावा अपलोड केला.",
+    "stage_citizen_verification": "तक्रार {ticket_id} नागरिक पुष्टीची प्रतीक्षा करत आहे.",
+    "stage_resolved": "तक्रार {ticket_id} सोडवली म्हणून चिन्हांकित केली.",
+    "stage_reopened": "तक्रार {ticket_id} पुन्हा उघडली.",
+    "stage_escalated": "तक्रार {ticket_id} वरिष्ठ अधिकाऱ्याकडे पाठवली."
   },
   "tanker": {
     "created": "पाण्याचा टँकर ऑर्डर {order_id} यशस्वीरित्या नोंदवली गेली.",

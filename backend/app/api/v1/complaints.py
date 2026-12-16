@@ -20,6 +20,8 @@ from app.core.i18n import resolve_language
 from app.db.models import City, Complaint, User
 from app.db.session import get_db
 from app.schemas.complaints import (
+    AddComplaintNotePayload,
+    AddComplaintNoteResponse,
     CategoryItem,
     ComplaintDetailResponse,
     ComplaintListResponse,
@@ -30,12 +32,15 @@ from app.schemas.complaints import (
     NearbyDuplicateQuery,
     NearbyDuplicatesResponse,
     SupportToggleResponse,
+    UpdateComplaintStatusPayload,
 )
 from app.services.complaints import (
+    add_complaint_note,
     create_complaint,
     get_complaint_detail,
     list_complaints,
     list_localized_categories,
+    update_complaint_status,
 )
 from app.services.duplicates import (
     find_nearby_duplicates,
@@ -309,3 +314,60 @@ async def get_complaint(
     extracted_city, _ = extract_city_code(request, allow_all=False)
     lang = _req_lang(request, viewer, extracted_city)
     return await get_complaint_detail(db, complaint=comp, viewer=viewer, lang=lang)
+
+
+@router.patch(
+    "/{complaint_id}/status",
+    response_model=ComplaintDetailResponse,
+    summary="Update complaint stage, public delay reason, and timeline",
+)
+async def patch_complaint_status(
+    complaint_id: uuid.UUID,
+    payload: UpdateComplaintStatusPayload,
+    request: Request,
+    actor: User = Depends(require_roles("admin", "super_admin", "dept_officer", "worker")),
+    db: AsyncSession = Depends(get_db),
+) -> ComplaintDetailResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    lang = _req_lang(request, actor, extracted_city)
+    return await update_complaint_status(
+        db,
+        complaint=comp,
+        actor=actor,
+        payload=payload,
+        lang=lang,
+    )
+
+
+@router.post(
+    "/{complaint_id}/notes",
+    response_model=AddComplaintNoteResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Add an internal staff note or public official update to complaint timeline",
+)
+async def post_complaint_note(
+    complaint_id: uuid.UUID,
+    payload: AddComplaintNotePayload,
+    request: Request,
+    staff: User = Depends(require_roles("admin", "super_admin", "dept_officer")),
+    db: AsyncSession = Depends(get_db),
+) -> AddComplaintNoteResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    lang = _req_lang(request, staff, extracted_city)
+    return await add_complaint_note(
+        db,
+        complaint=comp,
+        actor=staff,
+        payload=payload,
+        lang=lang,
+    )

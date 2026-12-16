@@ -17,7 +17,19 @@
     "status_updated": "অভিযোগ {ticket_id}-এর অবস্থা পরিবর্তিত হয়ে {status} হয়েছে।",
     "supported": "আপনি অভিযোগ {ticket_id}-এ সমর্থন (+1) দিয়েছেন। অগ্রাধিকার আপডেট হয়েছে।",
     "already_supported": "আপনি ইতিমধ্যেই অভিযোগ {ticket_id}-এ সমর্থন দিয়েছেন।",
-    "merged": "অভিযোগ {source_ticket_id} কে {master_ticket_id}-এ একীভূত করা হয়েছে। আপডেট {master_ticket_id}-এ পাবেন।"
+    "merged": "অভিযোগ {source_ticket_id} কে {master_ticket_id}-এ একীভূত করা হয়েছে। আপডেট {master_ticket_id}-এ পাবেন।",
+    "note_internal": "অভ্যন্তরীণ কর্মী নোট সংরক্ষিত হয়েছে।",
+    "note_public": "{ticket_id}-এ সরকারি আপডেট প্রকাশ করা হয়েছে।",
+    "delay_updated": "{ticket_id}-এর বিলম্বের কারণ আপডেট করা হয়েছে।",
+    "stage_submitted": "অভিযোগ {ticket_id} জমা দেওয়া হয়েছে।",
+    "stage_verified": "অভিযোগ {ticket_id} যাচাই করা হয়েছে।",
+    "stage_assigned": "অভিযোগ {ticket_id} ফিল্ড টিমকে বরাদ্দ করা হয়েছে।",
+    "stage_in_progress": "{ticket_id}-এর কাজ চলছে।",
+    "stage_proof_uploaded": "{ticket_id}-এর সমাধানের প্রমাণ আপলোড করা হয়েছে।",
+    "stage_citizen_verification": "অভিযোগ {ticket_id} নাগরিক নিশ্চিতকরণের অপেক্ষায় রয়েছে।",
+    "stage_resolved": "অভিযোগ {ticket_id} সমাধান হয়েছে হিসেবে চিহ্নিত।",
+    "stage_reopened": "অভিযোগ {ticket_id} পুনরায় খোলা হয়েছে।",
+    "stage_escalated": "অভিযোগ {ticket_id} ঊর্ধ্বতন কর্মকর্তার কাছে পাঠানো হয়েছে।"
   },
   "tanker": {
     "created": "জলের ট্যাঙ্কার অর্ডার {order_id} সফলভাবে গৃহীত হয়েছে।",

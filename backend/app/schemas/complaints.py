@@ -10,6 +10,17 @@ from pydantic import BaseModel, Field
 
 ComplaintSort = Literal["priority", "most_supported", "newest", "oldest_pending"]
 ComplaintSource = Literal["web", "voice", "ivr", "sms", "ai"]
+ComplaintStage = Literal[
+    "submitted",
+    "verified",
+    "assigned",
+    "in_progress",
+    "proof_uploaded",
+    "citizen_verification",
+    "resolved",
+    "reopened",
+    "escalated",
+]
 
 
 class SubcategoryItem(BaseModel):
@@ -55,9 +66,19 @@ class ComplaintEventItem(BaseModel):
     id: uuid.UUID
     stage: str
     message_key: str
+    localized_message: str = ""
+    is_internal: bool = False
     actor_username: str | None = None
     details: dict[str, Any] = Field(default_factory=dict)
     created_at: datetime
+
+
+class AssignedWorkerSummary(BaseModel):
+    id: uuid.UUID
+    full_name: str
+    username: str | None = None
+    masked_phone: str | None = None
+    proxy_call_hint: str | None = None
 
 
 class ComplaintMediaItem(BaseModel):
@@ -125,9 +146,27 @@ class ComplaintSummary(BaseModel):
 
 
 class ComplaintDetailResponse(ComplaintSummary):
+    assigned_worker: AssignedWorkerSummary | None = None
     events: list[ComplaintEventItem] = Field(default_factory=list)
     media: list[ComplaintMediaItem] = Field(default_factory=list)
     links: list[ComplaintLinkItem] = Field(default_factory=list)
+
+
+class UpdateComplaintStatusPayload(BaseModel):
+    status: ComplaintStage
+    delay_reason: str | None = Field(default=None, max_length=500)
+    note: str | None = Field(default=None, max_length=1000)
+    is_internal: bool = False
+
+
+class AddComplaintNotePayload(BaseModel):
+    note: str = Field(..., min_length=2, max_length=1000)
+    is_internal: bool = True
+
+
+class AddComplaintNoteResponse(BaseModel):
+    complaint_id: uuid.UUID
+    event: ComplaintEventItem
 
 
 class ComplaintListResponse(BaseModel):

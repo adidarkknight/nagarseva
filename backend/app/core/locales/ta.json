@@ -17,7 +17,19 @@
     "status_updated": "புகார் {ticket_id} நிலை {status} ஆக மாற்றப்பட்டது.",
     "supported": "புகார் {ticket_id} க்கு ஆதரவு (+1) அளித்தீர்கள். முன்னுரிமை புதுப்பிக்கப்பட்டது.",
     "already_supported": "புகார் {ticket_id} க்கு நீங்கள் ஏற்கனவே ஆதரவு அளித்துள்ளீர்கள்.",
-    "merged": "புகார் {source_ticket_id}, {master_ticket_id} உடன் இணைக்கப்பட்டது. தகவல்கள் {master_ticket_id} இல் வரும்."
+    "merged": "புகார் {source_ticket_id}, {master_ticket_id} உடன் இணைக்கப்பட்டது. தகவல்கள் {master_ticket_id} இல் வரும்.",
+    "note_internal": "உள் பணியாளர் குறிப்பு சேமிக்கப்பட்டது.",
+    "note_public": "{ticket_id} மீது அதிகாரப்பூர்வ தகவல் வெளியிடப்பட்டது.",
+    "delay_updated": "{ticket_id} தாமதக் காரணம் புதுப்பிக்கப்பட்டது.",
+    "stage_submitted": "புகார் {ticket_id} சமர்ப்பிக்கப்பட்டது.",
+    "stage_verified": "புகார் {ticket_id} சரிபார்க்கப்பட்டது.",
+    "stage_assigned": "புகார் {ticket_id} களக் குழுவிடம் ஒப்படைக்கப்பட்டது.",
+    "stage_in_progress": "{ticket_id} பணி நடைபெற்றுக் கொண்டிருக்கிறது.",
+    "stage_proof_uploaded": "{ticket_id} தீர்வு ஆதாரம் பதிவேற்றப்பட்டது.",
+    "stage_citizen_verification": "புகார் {ticket_id} குடிமக்கள் உறுதிப்படுத்தலுக்காகக் காத்திருக்கிறது.",
+    "stage_resolved": "புகார் {ticket_id} தீர்க்கப்பட்டதாகக் குறிக்கப்பட்டது.",
+    "stage_reopened": "புகார் {ticket_id} மீண்டும் திறக்கப்பட்டது.",
+    "stage_escalated": "புகார் {ticket_id} மூத்த அதிகாரிக்கு உயர்த்தப்பட்டது."
   },
   "tanker": {
     "created": "தண்ணீர் டேங்கர் ஆர்டர் {order_id} வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",

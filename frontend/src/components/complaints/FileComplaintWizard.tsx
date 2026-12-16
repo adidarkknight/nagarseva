@@ -524,12 +524,13 @@ export function FileComplaintWizard() {
           <CardContent className="space-y-3 text-xs">
             <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3">
               <p className="text-[11px] text-muted-foreground">{t("ticketIdLabel")}</p>
-              <p
-                className="font-mono text-lg font-bold tracking-wide text-foreground"
+              <Link
+                href={`/complaints/${submittedTicket.id}`}
+                className="font-mono text-lg font-bold tracking-wide text-primary hover:underline"
                 data-testid="wizard-ticket-id"
               >
                 {submittedTicket.ticket_id}
-              </p>
+              </Link>
             </div>
 
             <div className="grid grid-cols-2 gap-2 rounded-xl border border-border bg-muted/20 p-3">

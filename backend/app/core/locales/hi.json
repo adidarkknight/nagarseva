@@ -17,7 +17,19 @@
     "status_updated": "शिकायत {ticket_id} की स्थिति बदलकर {status} हो गई है।",
     "supported": "आपने शिकायत {ticket_id} का समर्थन (+1) किया। प्राथमिकता अपडेट हो गई।",
     "already_supported": "आप पहले ही शिकायत {ticket_id} का समर्थन कर चुके हैं।",
-    "merged": "शिकायत {source_ticket_id} को {master_ticket_id} में मर्ज किया गया। सभी अपडेट {master_ticket_id} पर दिखेंगे।"
+    "merged": "शिकायत {source_ticket_id} को {master_ticket_id} में मर्ज किया गया। सभी अपडेट {master_ticket_id} पर दिखेंगे।",
+    "note_internal": "आंतरिक स्टाफ़ नोट सहेजा गया।",
+    "note_public": "{ticket_id} पर आधिकारिक अपडेट पोस्ट किया गया।",
+    "delay_updated": "{ticket_id} के लिए देरी का कारण अपडेट किया गया।",
+    "stage_submitted": "शिकायत {ticket_id} दर्ज की गई।",
+    "stage_verified": "शिकायत {ticket_id} सत्यापित की गई।",
+    "stage_assigned": "शिकायत {ticket_id} फ़ील्ड टीम को सौंपी गई।",
+    "stage_in_progress": "{ticket_id} पर कार्य प्रगति पर है।",
+    "stage_proof_uploaded": "{ticket_id} के लिए समाधान प्रमाण अपलोड किया गया।",
+    "stage_citizen_verification": "शिकायत {ticket_id} नागरिक पुष्टि की प्रतीक्षा में है।",
+    "stage_resolved": "शिकायत {ticket_id} हल के रूप में चिह्नित की गई।",
+    "stage_reopened": "शिकायत {ticket_id} पुनः खोली गई।",
+    "stage_escalated": "शिकायत {ticket_id} वरिष्ठ अधिकारी को एस्कलेट की गई।"
   },
   "tanker": {
     "created": "जल टैंकर ऑर्डर {order_id} सफलतापूर्वक दर्ज किया गया।",

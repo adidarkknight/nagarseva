@@ -8,6 +8,7 @@ from collections.abc import AsyncIterator
 from datetime import UTC, datetime, timedelta
 
 import pytest
+from fastapi.testclient import TestClient
 from httpx import AsyncClient
 from sqlalchemy import delete, select
 
@@ -18,6 +19,7 @@ from app.adapters.embeddings import (
     cosine_similarity,
 )
 from app.core.rate_limit import clear_memory_rate_limits
+from app.core.ws_manager import TicketWebSocketManager
 from app.db.models import (
     AuditLog,
     Complaint,
@@ -31,7 +33,8 @@ from app.db.models import (
     UserProfile,
 )
 from app.db.session import dispose_engine, get_session_factory
-from app.services.complaints import priority_band_for_score
+from app.main import app
+from app.services.complaints import _mask_phone_for_tracking, priority_band_for_score
 from app.services.priority import compute_priority_score
 
 
@@ -793,3 +796,263 @@ async def test_staff_merge_duplicate_transfers_supporters_and_blocks_citizens(
                 if prof is not None:
                     prof.total_points = pts
             await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_ws_manager_connect_broadcast_and_disconnect() -> None:
+    manager = TicketWebSocketManager()
+    sent: list[dict[str, object]] = []
+
+    class _FakeWS:
+        def __init__(self, *, fail: bool = False) -> None:
+            self.accepted = False
+            self.fail = fail
+
+        async def accept(self) -> None:
+            self.accepted = True
+
+        async def send_json(self, payload: dict[str, object]) -> None:
+            if self.fail:
+                raise RuntimeError("socket closed")
+            sent.append(payload)
+
+    good_ws = _FakeWS()
+    bad_ws = _FakeWS(fail=True)
+    await manager.connect("room-1", good_ws)  # type: ignore[arg-type]
+    await manager.connect("room-1", bad_ws)  # type: ignore[arg-type]
+    assert good_ws.accepted is True
+    assert await manager.active_count("room-1") == 2
+
+    await manager.broadcast("room-1", "status_updated", {"status": "in_progress"})
+    assert len(sent) == 1
+    assert sent[0]["event"] == "status_updated"
+    assert sent[0]["status"] == "in_progress"
+    assert await manager.active_count("room-1") == 1
+
+    await manager.disconnect("room-1", good_ws)  # type: ignore[arg-type]
+    assert await manager.active_count("room-1") == 0
+
+
+def test_mask_phone_for_tracking() -> None:
+    assert _mask_phone_for_tracking("+91 9826012345") == "+91 ******2345"
+    assert _mask_phone_for_tracking("123") == "******"
+    assert _mask_phone_for_tracking(None) is None
+
+
+@pytest.mark.asyncio
+async def test_complaint_detail_anonymous_masking_and_internal_notes_visibility(
+    client: AsyncClient,
+) -> None:
+    citizen_1 = await _login_demo(client, "ind_citizen_1")
+    citizen_2 = await _login_demo(client, "ind_citizen_2")
+    ind_admin = await _login_demo(client, "ind_admin")
+    created_ids: list[str] = []
+
+    try:
+        res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={
+                "category_code": "water_drainage",
+                "title": "Anonymous sewage leak behind ward clinic",
+                "description": "Untreated sewage overflowing behind community clinic.",
+                "is_anonymous": True,
+                "lat": 22.7196,
+                "lng": 75.8577,
+            },
+        )
+        assert res.status_code == 201, res.text
+        cid = res.json()["id"]
+        created_ids.append(cid)
+
+        # Citizen cannot post internal/public notes -> 403
+        cit_note = await client.post(
+            f"/api/v1/complaints/{cid}/notes",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={"note": "Attempting citizen note", "is_internal": True},
+        )
+        assert cit_note.status_code == 403
+
+        # Admin posts internal note and public update
+        n_int = await client.post(
+            f"/api/v1/complaints/{cid}/notes",
+            headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND"},
+            json={"note": "SECRET_STAFF_ONLY_CHECK", "is_internal": True},
+        )
+        assert n_int.status_code == 201, n_int.text
+        assert n_int.json()["event"]["is_internal"] is True
+
+        n_pub = await client.post(
+            f"/api/v1/complaints/{cid}/notes",
+            headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND"},
+            json={"note": "Jetting machine scheduled at 10 AM.", "is_internal": False},
+        )
+        assert n_pub.status_code == 201, n_pub.text
+        assert n_pub.json()["event"]["is_internal"] is False
+
+        # Public/other citizen view: hides reporter identity & internal note
+        other_view = await client.get(
+            f"/api/v1/complaints/{cid}",
+            headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
+        )
+        assert other_view.status_code == 200
+        ob = other_view.json()
+        assert ob["is_anonymous"] is True
+        assert ob["reporter_username"] is None
+        assert ob["reporter_full_name"] is None
+        other_notes = [str(ev["details"].get("note", "")) for ev in ob["events"]]
+        assert "SECRET_STAFF_ONLY_CHECK" not in other_notes
+        assert "Jetting machine scheduled at 10 AM." in other_notes
+        assert all(ev["actor_username"] != "ind_citizen_1" for ev in ob["events"])
+
+        # Owner sees own username & public note, but not internal note
+        owner_view = await client.get(
+            f"/api/v1/complaints/{cid}",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+        )
+        assert owner_view.status_code == 200
+        own_notes = [str(ev["details"].get("note", "")) for ev in owner_view.json()["events"]]
+        assert owner_view.json()["reporter_username"] == "ind_citizen_1"
+        assert "SECRET_STAFF_ONLY_CHECK" not in own_notes
+
+        # Admin sees BOTH reporter identity AND internal staff note
+        admin_view = await client.get(
+            f"/api/v1/complaints/{cid}",
+            headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND"},
+        )
+        assert admin_view.status_code == 200
+        ab = admin_view.json()
+        assert ab["reporter_username"] == "ind_citizen_1"
+        admin_notes = [str(ev["details"].get("note", "")) for ev in ab["events"]]
+        assert "SECRET_STAFF_ONLY_CHECK" in admin_notes
+        assert "Jetting machine scheduled at 10 AM." in admin_notes
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)
+
+
+@pytest.mark.asyncio
+async def test_staff_status_update_delay_reason_and_rbac(
+    client: AsyncClient,
+) -> None:
+    citizen_1 = await _login_demo(client, "ind_citizen_1")
+    ind_admin = await _login_demo(client, "ind_admin")
+    bpl_admin = await _login_demo(client, "bpl_admin")
+    created_ids: list[str] = []
+
+    try:
+        res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={
+                "category_code": "roads_streetlights",
+                "title": "Main chowk traffic pole leaning badly",
+                "description": "Pole tilts over turning lane after heavy wind.",
+                "lat": 22.7196,
+                "lng": 75.8577,
+            },
+        )
+        assert res.status_code == 201, res.text
+        cid = res.json()["id"]
+        created_ids.append(cid)
+
+        # Assign ind_worker_1 on the row to verify masked worker info on detail
+        sf = get_session_factory()
+        async with sf() as db:
+            worker = await db.scalar(select(User).where(User.username == "ind_worker_1"))
+            comp = await db.scalar(select(Complaint).where(Complaint.id == uuid.UUID(cid)))
+            assert worker is not None and comp is not None
+            comp.assigned_worker_id = worker.id
+            await db.commit()
+
+        # Citizen & cross-city admin blocked (403)
+        cit_patch = await client.patch(
+            f"/api/v1/complaints/{cid}/status",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={"status": "verified"},
+        )
+        assert cit_patch.status_code == 403
+
+        bpl_patch = await client.patch(
+            f"/api/v1/complaints/{cid}/status",
+            headers={"Authorization": f"Bearer {bpl_admin}", "X-City": "IND"},
+            json={"status": "verified"},
+        )
+        assert bpl_patch.status_code == 403
+
+        # IND admin advances to in_progress with public delay reason
+        upd = await client.patch(
+            f"/api/v1/complaints/{cid}/status",
+            headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND", "X-Lang": "en"},
+            json={
+                "status": "in_progress",
+                "delay_reason": "Awaiting crane vehicle dispatch due to VIP route diversion.",
+                "note": "Crew barricaded pole perimeter.",
+            },
+        )
+        assert upd.status_code == 200, upd.text
+        body = upd.json()
+        assert body["status"] == "in_progress"
+        assert (
+            body["delay_reason"]
+            == "Awaiting crane vehicle dispatch due to VIP route diversion."
+        )
+        assert body["assigned_worker"] is not None
+        assert body["assigned_worker"]["username"] == "ind_worker_1"
+        assert "******" in body["assigned_worker"]["masked_phone"]
+        assert any(ev["stage"] == "in_progress" for ev in body["events"])
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)
+
+
+@pytest.mark.asyncio
+async def test_ticket_websocket_snapshot_and_live_broadcast(
+    client: AsyncClient,
+) -> None:
+    citizen_1 = await _login_demo(client, "ind_citizen_1")
+    ind_admin = await _login_demo(client, "ind_admin")
+    created_ids: list[str] = []
+
+    try:
+        res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={
+                "category_code": "water_drainage",
+                "title": "WebSocket test pipeline leak near Palasia",
+                "description": "Continuous trickle from distribution valve.",
+                "lat": 22.7196,
+                "lng": 75.8577,
+            },
+        )
+        assert res.status_code == 201, res.text
+        cid = res.json()["id"]
+        ticket_id = res.json()["ticket_id"]
+        created_ids.append(cid)
+
+        # Dispose asyncpg pool before opening synchronous TestClient event loop
+        await dispose_engine()
+        with TestClient(app) as tc:
+            with tc.websocket_connect(f"/ws/ticket/{ticket_id}") as ws:
+                hello = ws.receive_json()
+                assert hello["event"] == "connected"
+                assert hello["ticket_id"] == ticket_id
+                assert hello["status"] == "submitted"
+
+                ws.send_text("ping")
+                pong = ws.receive_json()
+                assert pong["event"] == "pong"
+
+                # Trigger live PATCH status update and receive real-time WS push
+                patch_res = tc.patch(
+                    f"/api/v1/complaints/{cid}/status",
+                    headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND"},
+                    json={"status": "verified", "note": "Control room verified."},
+                )
+                assert patch_res.status_code == 200
+                push = ws.receive_json()
+                assert push["event"] == "status_updated"
+                assert push["status"] == "verified"
+                assert push["ticket_id"] == ticket_id
+    finally:
+        await dispose_engine()
+        await _cleanup_complaints_by_ids(created_ids)

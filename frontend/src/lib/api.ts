@@ -2,7 +2,9 @@ import { DEFAULT_CITY_CODE } from "@/i18n/config";
 import { type UserMe, useAuthStore } from "@/lib/auth-store";
 
 export const API_BASE_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ||
+  process.env.NEXT_PUBLIC_API_BASE_URL ||
+  "http://localhost:8000/api/v1";
 
 export type DemoCityCode = "IND" | "BPL" | "MUM" | "DEL";
 
@@ -352,6 +354,9 @@ export async function apiFetch<T>(
   if (lang) mergedHeaders.set("X-Lang", lang);
 
   if (!skipAuth) {
+    if (!useAuthStore.getState().hydrated && typeof window !== "undefined") {
+      useAuthStore.getState().hydrate();
+    }
     const token = useAuthStore.getState().accessToken;
     if (token && !mergedHeaders.has("Authorization")) {
       mergedHeaders.set("Authorization", `Bearer ${token}`);
@@ -824,13 +829,43 @@ export interface CategoryItem {
   subcategories: SubcategoryItem[];
 }
 
+export type ComplaintStage =
+  | "submitted"
+  | "verified"
+  | "assigned"
+  | "in_progress"
+  | "proof_uploaded"
+  | "citizen_verification"
+  | "resolved"
+  | "reopened"
+  | "escalated";
+
 export interface ComplaintEventItem {
   id: string;
   stage: string;
   message_key: string;
+  localized_message?: string;
+  is_internal?: boolean;
   actor_username: string | null;
   details: Record<string, unknown>;
   created_at: string;
+}
+
+export interface AssignedWorkerSummary {
+  id: string;
+  full_name: string;
+  username: string | null;
+  masked_phone: string | null;
+  proxy_call_hint: string | null;
+}
+
+export interface ComplaintLinkItem {
+  id: string;
+  source_complaint_id: string;
+  target_complaint_id: string;
+  link_type: string;
+  similarity_score: number | null;
+  distance_meters: number | null;
 }
 
 export interface ComplaintMediaItem {
@@ -899,8 +934,27 @@ export interface ComplaintListResponse {
 }
 
 export interface ComplaintDetailResponse extends ComplaintSummary {
+  assigned_worker?: AssignedWorkerSummary | null;
   events: ComplaintEventItem[];
   media: ComplaintMediaItem[];
+  links?: ComplaintLinkItem[];
+}
+
+export interface UpdateComplaintStatusPayload {
+  status: ComplaintStage;
+  delay_reason?: string | null;
+  note?: string | null;
+  is_internal?: boolean;
+}
+
+export interface AddComplaintNotePayload {
+  note: string;
+  is_internal?: boolean;
+}
+
+export interface AddComplaintNoteResponse {
+  complaint_id: string;
+  event: ComplaintEventItem;
 }
 
 export interface CreateComplaintPayload {
@@ -1119,6 +1173,62 @@ export async function mergeComplaint(
     cityCode,
     lang,
   });
+}
+
+export async function fetchComplaintDetail(
+  complaintId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<ComplaintDetailResponse> {
+  return apiFetch<ComplaintDetailResponse>(`/complaints/${encodeURIComponent(complaintId)}`, {
+    cityCode,
+    lang,
+  });
+}
+
+export async function trackComplaintByTicket(
+  ticketId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<ComplaintDetailResponse> {
+  return apiFetch<ComplaintDetailResponse>(
+    `/complaints/track/${encodeURIComponent(ticketId)}`,
+    { cityCode, lang }
+  );
+}
+
+export async function updateComplaintStatus(
+  complaintId: string,
+  payload: UpdateComplaintStatusPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<ComplaintDetailResponse> {
+  return apiFetch<ComplaintDetailResponse>(`/complaints/${complaintId}/status`, {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function addComplaintNote(
+  complaintId: string,
+  payload: AddComplaintNotePayload,
+  cityCode?: string,
+  lang?: string
+): Promise<AddComplaintNoteResponse> {
+  return apiFetch<AddComplaintNoteResponse>(`/complaints/${complaintId}/notes`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export function getTicketWebSocketUrl(ticketOrId: string): string {
+  const normalized = API_BASE_URL.replace(/\/+$/, "");
+  const wsProto = normalized.replace(/^http/, "ws");
+  return `${wsProto}/ws/ticket/${encodeURIComponent(ticketOrId)}`;
 }
 
 export async function searchNominatimPlaces(

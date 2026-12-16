@@ -649,11 +649,19 @@ export function ComplaintFeed() {
                         {statusLabel(item.status)}
                       </Badge>
                     </div>
-                    <span className="font-mono text-[11px] font-semibold text-muted-foreground">
+                    <Link
+                      href={`/complaints/${item.id}`}
+                      data-testid={`feed-open-${item.ticket_id}`}
+                      className="font-mono text-[11px] font-semibold text-primary hover:underline"
+                    >
                       {item.ticket_id}
-                    </span>
+                    </Link>
                   </div>
-                  <CardTitle className="line-clamp-1 pt-1 text-sm">{item.title}</CardTitle>
+                  <CardTitle className="line-clamp-1 pt-1 text-sm">
+                    <Link href={`/complaints/${item.id}`} className="hover:underline">
+                      {item.title}
+                    </Link>
+                  </CardTitle>
                 </CardHeader>
 
                 <CardContent className="space-y-2.5 text-xs">
