@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "Complaint {ticket_id} submitted successfully.",
-    "status_updated": "Complaint {ticket_id} status changed to {status}."
+    "status_updated": "Complaint {ticket_id} status changed to {status}.",
+    "supported": "You supported complaint {ticket_id}. Priority updated.",
+    "already_supported": "You have already supported complaint {ticket_id}.",
+    "merged": "Complaint {source_ticket_id} was merged into {master_ticket_id}. Updates will follow {master_ticket_id}."
   },
   "tanker": {
     "created": "Water tanker order {order_id} placed successfully.",

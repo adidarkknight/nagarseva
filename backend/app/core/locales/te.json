@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "ఫిర్యాదు {ticket_id} విజయవంతంగా నమోదు చేయబడింది.",
-    "status_updated": "ఫిర్యాదు {ticket_id} స్థితి {status} గా మార్చబడింది."
+    "status_updated": "ఫిర్యాదు {ticket_id} స్థితి {status} గా మార్చబడింది.",
+    "supported": "మీరు ఫిర్యాదు {ticket_id} కు మద్దతు (+1) ఇచ్చారు. ప్రాధాన్యత నవీకరించబడింది.",
+    "already_supported": "మీరు ఇప్పటికే ఫిర్యాదు {ticket_id} కు మద్దతు ఇచ్చారు.",
+    "merged": "ఫిర్యాదు {source_ticket_id} ను {master_ticket_id} లో విలీనం చేశాము. తదుపరి సమాచారం {master_ticket_id} లో వస్తుంది."
   },
   "tanker": {
     "created": "వాటర్ ట్యాంకర్ ఆర్డర్ {order_id} విజయవంతంగా నమోదైంది.",

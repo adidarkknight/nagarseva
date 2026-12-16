@@ -418,7 +418,19 @@
     "wardAutoOption": "வரைபடப் பின்னிலிருந்து வார்டை தானாகக் கண்டறி",
     "wardOptionLabel": "வார்டு {num} — {name}",
     "landmarkLabel": "அடையாளம் / தெரு முகவரி",
-    "landmarkPlaceholder": "வீட்டு எண், சதுக்கம் அல்லது அருகிலுள்ள அடையாளம்"
+    "landmarkPlaceholder": "வீட்டு எண், சதுக்கம் அல்லது அருகிலுள்ள அடையாளம்",
+    "checkingDuplicates": "அருகிலுள்ள ஒத்த புகார்களைச் சரிபார்க்கிறது…",
+    "duplicateAlertTitle": "இதேபோன்ற புகார் ஏற்கனவே உள்ளது — +1 ஆதரவு அளிக்கலாமா?",
+    "duplicateAlertSubtitle": "அருகில் திறந்த நிலைப் புகார் உள்ளது. அதை ஆதரிப்பது உடனடியாக முன்னுரிமையை உயர்த்தும்.",
+    "similarityPct": "{pct}% பொருத்தம்",
+    "distanceMShort": "{val}மீ தொலைவு",
+    "supportersCountShort": "{count} ஆதரவாளர்கள்",
+    "supportInsteadBtn": "+1 ஆதரவு",
+    "ptsUnit": "புள்ளிகள்",
+    "supportFailedError": "தற்போது ஆதரவைப் பதிவு செய்ய முடியவில்லை.",
+    "fileAnywayBtn": "புதியதாகவே பதிவு செய்",
+    "linkedRelatedTicket": "தொடர்புடைய புகார் {ticketId} உடன் இணைக்கப்பட்டது.",
+    "showSimilarBtn": "ஒத்தவற்றைக் காட்டு"
   },
   "feed": {
     "searchPlaceholder": "டிக்கெட் எண், தலைப்பு அல்லது அடையாளம் தேடுக…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}ம SLA",
     "pageOf": "பக்கம் {page} / {total}",
     "prevBtn": "முன்",
-    "nextBtn": "அடுத்து"
+    "nextBtn": "அடுத்து",
+    "signInToSupport": "உள்ள புகார்களை ஆதரிக்க உள்நுழையவும்.",
+    "ptsShort": "புள்ளிகள்",
+    "mergedIntoBadge": "இணைக்கப்பட்டது -> {ticketId}",
+    "supportedBtn": "ஆதரிக்கப்பட்டது",
+    "supportPlusOne": "+1 ஆதரவு",
+    "mergeBtn": "இணை",
+    "mergeModalTitle": "நகல் புகாரை இணைக்கவும்",
+    "mergeSourceLabel": "இணைக்கிறது {ticketId}: {title}",
+    "mergeMasterSelectLabel": "இலக்கு முதன்மைப் புகார்",
+    "mergeSelectPlaceholder": "முதன்மைப் புகாரைத் தேர்ந்தெடு…",
+    "mergeNoteLabel": "இணைப்புக் குறிப்பு (விருப்பம்)",
+    "mergeNotePlaceholder": "காரணம் அல்லது சரிபார்ப்புக் குறிப்பு",
+    "cancelBtn": "ரத்து செய்",
+    "mergeConfirmBtn": "இணைப்பை உறுதிசெய்",
+    "mergeFailed": "புகாரை இணைக்க முடியவில்லை."
   }
 }

@@ -418,7 +418,19 @@
     "wardAutoOption": "ਨਕਸ਼ੇ ਪਿੰਨ ਤੋਂ ਆਪਣੇ ਆਪ ਵਾਰਡ ਪਛਾਣੋ",
     "wardOptionLabel": "ਵਾਰਡ {num} — {name}",
     "landmarkLabel": "ਨਿਸ਼ਾਨੀ / ਗਲੀ ਦਾ ਪਤਾ",
-    "landmarkPlaceholder": "ਘਰ ਨੰ., ਚੌਕ ਜਾਂ ਨੇੜਲੀ ਨਿਸ਼ਾਨੀ"
+    "landmarkPlaceholder": "ਘਰ ਨੰ., ਚੌਕ ਜਾਂ ਨੇੜਲੀ ਨਿਸ਼ਾਨੀ",
+    "checkingDuplicates": "ਨੇੜਲੀਆਂ ਮਿਲਦੀਆਂ-ਜੁਲਦੀਆਂ ਸ਼ਿਕਾਇਤਾਂ ਜਾਂਚੀਆਂ ਜਾ ਰਹੀਆਂ ਹਨ…",
+    "duplicateAlertTitle": "ਇਹੋ ਜਿਹੀ ਸਮੱਸਿਆ ਪਹਿਲਾਂ ਹੀ ਦਰਜ ਹੈ — ਕੀ +1 ਸਮਰਥਨ ਦੇਣਾ ਚਾਹੋਗੇ?",
+    "duplicateAlertSubtitle": "ਨੇੜੇ ਹੀ ਖੁੱਲ੍ਹੀ ਸ਼ਿਕਾਇਤ ਮਿਲੀ ਹੈ। ਇਸਦਾ ਸਮਰਥਨ ਕਰਨ ਨਾਲ ਤਰਜੀਹ ਤੁਰੰਤ ਵਧਦੀ ਹੈ।",
+    "similarityPct": "{pct}% ਮੇਲ",
+    "distanceMShort": "{val}ਮੀ ਦੂਰ",
+    "supportersCountShort": "{count} ਸਮਰਥਕ",
+    "supportInsteadBtn": "+1 ਸਮਰਥਨ",
+    "ptsUnit": "ਅੰਕ",
+    "supportFailedError": "ਇਸ ਸਮੇਂ ਸਮਰਥਨ ਦਰਜ ਨਹੀਂ ਹੋ ਸਕਿਆ।",
+    "fileAnywayBtn": "ਫਿਰ ਵੀ ਨਵੀਂ ਦਰਜ ਕਰੋ",
+    "linkedRelatedTicket": "ਸਬੰਧਤ ਰਿਪੋਰਟ {ticketId} ਨਾਲ ਜੋੜਿਆ ਗਿਆ।",
+    "showSimilarBtn": "ਮਿਲਦੀਆਂ ਵੇਖੋ"
   },
   "feed": {
     "searchPlaceholder": "ਟਿਕਟ ID, ਸਿਰਲੇਖ ਜਾਂ ਨਿਸ਼ਾਨੀ ਖੋਜੋ…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}ਘੰ SLA",
     "pageOf": "ਪੰਨਾ {page} / {total}",
     "prevBtn": "ਪਿਛਲਾ",
-    "nextBtn": "ਅਗਲਾ"
+    "nextBtn": "ਅਗਲਾ",
+    "signInToSupport": "ਮੌਜੂਦਾ ਸ਼ਿਕਾਇਤਾਂ ਦਾ ਸਮਰਥਨ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।",
+    "ptsShort": "ਅੰਕ",
+    "mergedIntoBadge": "ਮਰਜ -> {ticketId}",
+    "supportedBtn": "ਸਮਰਥਿਤ",
+    "supportPlusOne": "+1 ਸਮਰਥਨ",
+    "mergeBtn": "ਮਰਜ ਕਰੋ",
+    "mergeModalTitle": "ਡੁਪਲੀਕੇਟ ਸ਼ਿਕਾਇਤ ਮਰਜ ਕਰੋ",
+    "mergeSourceLabel": "ਮਰਜ ਕੀਤੀ ਜਾ ਰਹੀ {ticketId}: {title}",
+    "mergeMasterSelectLabel": "ਮੁੱਖ (ਮਾਸਟਰ) ਸ਼ਿਕਾਇਤ",
+    "mergeSelectPlaceholder": "ਮਾਸਟਰ ਸ਼ਿਕਾਇਤ ਚੁਣੋ…",
+    "mergeNoteLabel": "ਮਰਜ ਨੋਟ (ਵਿਕਲਪਿਕ)",
+    "mergeNotePlaceholder": "ਕਾਰਨ ਜਾਂ ਤਸਦੀਕ ਨੋਟ",
+    "cancelBtn": "ਰੱਦ ਕਰੋ",
+    "mergeConfirmBtn": "ਮਰਜ ਪੱਕਾ ਕਰੋ",
+    "mergeFailed": "ਸ਼ਿਕਾਇਤ ਮਰਜ ਕਰਨ ਵਿੱਚ ਅਸਫਲ।"
   }
 }

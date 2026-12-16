@@ -418,7 +418,19 @@
     "wardAutoOption": "মানচিত্র পিন থেকে স্বয়ংক্রিয় ওয়ার্ড নির্ণয়",
     "wardOptionLabel": "ওয়ার্ড {num} — {name}",
     "landmarkLabel": "ল্যান্ডমার্ক / রাস্তার ঠিকানা",
-    "landmarkPlaceholder": "বাড়ি নং, মোড় বা কাছের চিহ্ন"
+    "landmarkPlaceholder": "বাড়ি নং, মোড় বা কাছের চিহ্ন",
+    "checkingDuplicates": "কাছাকাছি একই ধরনের অভিযোগ যাচাই করা হচ্ছে…",
+    "duplicateAlertTitle": "একই সমস্যা আগে থেকেই আছে — এর বদলে +1 সমর্থন দেবেন?",
+    "duplicateAlertSubtitle": "কাছেই এমন একটি খোলা অভিযোগ রয়েছে। এটিকে সমর্থন করলে অগ্রাধিকার দ্রুত বাড়বে।",
+    "similarityPct": "{pct}% মিল",
+    "distanceMShort": "{val}মি দূরে",
+    "supportersCountShort": "{count} সমর্থক",
+    "supportInsteadBtn": "+1 সমর্থন",
+    "ptsUnit": "পয়েন্ট",
+    "supportFailedError": "এই মুহূর্তে সমর্থন নথিভুক্ত করা যায়নি।",
+    "fileAnywayBtn": "তবুও নতুন দায়ের করুন",
+    "linkedRelatedTicket": "সম্পর্কিত রিপোর্ট {ticketId}-এর সাথে যুক্ত।",
+    "showSimilarBtn": "একই ধরনের দেখুন"
   },
   "feed": {
     "searchPlaceholder": "টিকিট আইডি, শিরোনাম বা ল্যান্ডমার্ক খুঁজুন…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}ঘ SLA",
     "pageOf": "পৃষ্ঠা {page} / {total}",
     "prevBtn": "আগের",
-    "nextBtn": "পরের"
+    "nextBtn": "পরের",
+    "signInToSupport": "বিদ্যমান অভিযোগে সমর্থন দিতে সাইন ইন করুন।",
+    "ptsShort": "পয়েন্ট",
+    "mergedIntoBadge": "একত্রিত -> {ticketId}",
+    "supportedBtn": "সমর্থিত",
+    "supportPlusOne": "+1 সমর্থন",
+    "mergeBtn": "একত্র করুন",
+    "mergeModalTitle": "ডুপ্লিকেট অভিযোগ একত্র করুন",
+    "mergeSourceLabel": "একত্র করা হচ্ছে {ticketId}: {title}",
+    "mergeMasterSelectLabel": "মূল অভিযোগ নির্বাচন করুন",
+    "mergeSelectPlaceholder": "মূল অভিযোগ বাছুন…",
+    "mergeNoteLabel": "একত্র করার নোট (ঐচ্ছিক)",
+    "mergeNotePlaceholder": "কারণ বা যাচাইকরণ নোট",
+    "cancelBtn": "বাতিল",
+    "mergeConfirmBtn": "একত্র নিশ্চিত করুন",
+    "mergeFailed": "অভিযোগ একত্র করা যায়নি।"
   }
 }

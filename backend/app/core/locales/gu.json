@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "ફરિયાદ {ticket_id} સફળતાપૂર્વક નોંધાઈ.",
-    "status_updated": "ફરિયાદ {ticket_id} ની સ્થિતિ બદલીને {status} થઈ છે."
+    "status_updated": "ફરિયાદ {ticket_id} ની સ્થિતિ બદલીને {status} થઈ છે.",
+    "supported": "તમે ફરિયાદ {ticket_id} ને સમર્થન (+1) આપ્યું. પ્રાથમિકતા અપડેટ થઈ.",
+    "already_supported": "તમે ફરિયાદ {ticket_id} ને પહેલેથી જ સમર્થન આપી ચૂક્યા છો.",
+    "merged": "ફરિયાદ {source_ticket_id} ને {master_ticket_id} માં મર્જ કરાઈ છે. અપડેટ્સ {master_ticket_id} પર મળશે."
   },
   "tanker": {
     "created": "પાણીના ટેન્કર ઓર્ડર {order_id} સફળતાપૂર્વક નોંધાયો.",

@@ -7,6 +7,7 @@ from app.db.models.complaint import (
     ComplaintEvent,
     ComplaintLink,
     ComplaintMedia,
+    ComplaintSupport,
 )
 from app.db.models.kyc import KycRecord
 from app.db.models.taxonomy import AppConfig, Category, Subcategory
@@ -21,6 +22,7 @@ __all__ = [
     "ComplaintEvent",
     "ComplaintLink",
     "ComplaintMedia",
+    "ComplaintSupport",
     "Department",
     "KycRecord",
     "Notification",

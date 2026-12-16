@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "शिकायत {ticket_id} सफलतापूर्वक दर्ज की गई।",
-    "status_updated": "शिकायत {ticket_id} की स्थिति बदलकर {status} हो गई है।"
+    "status_updated": "शिकायत {ticket_id} की स्थिति बदलकर {status} हो गई है।",
+    "supported": "आपने शिकायत {ticket_id} का समर्थन (+1) किया। प्राथमिकता अपडेट हो गई।",
+    "already_supported": "आप पहले ही शिकायत {ticket_id} का समर्थन कर चुके हैं।",
+    "merged": "शिकायत {source_ticket_id} को {master_ticket_id} में मर्ज किया गया। सभी अपडेट {master_ticket_id} पर दिखेंगे।"
   },
   "tanker": {
     "created": "जल टैंकर ऑर्डर {order_id} सफलतापूर्वक दर्ज किया गया।",

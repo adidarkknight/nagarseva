@@ -220,6 +220,7 @@ export function buildComplaintPayload(params: {
   voiceFallbackDescription: string;
   lang: string;
   idempotencyKey?: string;
+  linkedDuplicateId?: string | null;
 }): CreateComplaintPayload {
   const rawTitle = params.title.trim();
   const rawDesc = params.description.trim();
@@ -255,5 +256,6 @@ export function buildComplaintPayload(params: {
     source_lang: params.lang,
     idempotency_key: params.idempotencyKey || makeUniqueKey("web-comp"),
     media_ids: params.mediaIds,
+    linked_duplicate_id: params.linkedDuplicateId || null,
   };
 }

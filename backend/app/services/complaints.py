@@ -12,6 +12,7 @@ from geoalchemy2.types import Geography
 from sqlalchemy import case, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.embeddings import cosine_similarity, get_embedding_provider
 from app.adapters.storage import get_storage_provider
 from app.core.config import settings
 from app.core.i18n import normalize_lang_code, translate_key
@@ -22,6 +23,7 @@ from app.db.models import (
     ComplaintEvent,
     ComplaintLink,
     ComplaintMedia,
+    ComplaintSupport,
     Department,
     Notification,
     Subcategory,
@@ -182,6 +184,31 @@ async def _hydrate_complaints(
         if mr.complaint_id and mr.complaint_id not in thumbs and mr.public_url:
             thumbs[mr.complaint_id] = mr.public_url
 
+    master_ids = {c.master_complaint_id for c in complaints if c.master_complaint_id}
+    master_tickets = (
+        {
+            row.id: row.ticket_id
+            for row in (await db.execute(select(Complaint).where(Complaint.id.in_(master_ids))))
+            .scalars()
+            .all()
+        }
+        if master_ids
+        else {}
+    )
+
+    supported_ids: set[uuid.UUID] = set()
+    if viewer is not None:
+        target_ids_for_support = set(comp_ids) | master_ids
+        supported_rows = (
+            await db.scalars(
+                select(ComplaintSupport.complaint_id).where(
+                    ComplaintSupport.user_id == viewer.id,
+                    ComplaintSupport.complaint_id.in_(target_ids_for_support),
+                )
+            )
+        ).all()
+        supported_ids = set(supported_rows)
+
     cities = {
         row.id: row
         for row in (await db.execute(select(City).where(City.id.in_(city_ids)))).scalars().all()
@@ -312,6 +339,19 @@ async def _hydrate_complaints(
                     else None
                 ),
                 thumbnail_url=thumbs.get(comp.id),
+                master_complaint_id=comp.master_complaint_id,
+                master_ticket_id=(
+                    master_tickets.get(comp.master_complaint_id)
+                    if comp.master_complaint_id
+                    else None
+                ),
+                viewer_has_supported=(
+                    (comp.id in supported_ids)
+                    or (
+                        comp.master_complaint_id is not None
+                        and comp.master_complaint_id in supported_ids
+                    )
+                ),
                 created_at=comp.created_at,
                 updated_at=comp.updated_at,
             )
@@ -417,6 +457,10 @@ async def create_complaint(
         else None
     )
     src_lang = normalize_lang_code(payload.source_lang) or lang
+    emb_vec = await get_embedding_provider().embed_text(
+        f"{payload.title.strip()} {payload.description.strip()}",
+        lang=src_lang,
+    )
 
     complaint = Complaint(
         city_id=city.id,
@@ -444,9 +488,45 @@ async def create_complaint(
         lng=payload.lng,
         location=point_geom,
         address_text=payload.address_text.strip() if payload.address_text else None,
+        embedding=emb_vec,
     )
     db.add(complaint)
     await db.flush()
+
+    if payload.linked_duplicate_id is not None:
+        dup_target = await db.scalar(
+            select(Complaint).where(
+                Complaint.id == payload.linked_duplicate_id,
+                Complaint.city_id == city.id,
+                Complaint.deleted_at.is_(None),
+            )
+        )
+        if dup_target is not None:
+            dup_dist: float | None = None
+            if (
+                payload.lat is not None
+                and payload.lng is not None
+                and dup_target.lat is not None
+                and dup_target.lng is not None
+            ):
+                dup_dist = _haversine_meters(
+                    payload.lat, payload.lng, dup_target.lat, dup_target.lng
+                )
+            dup_sim: float | None = None
+            if dup_target.embedding is not None:
+                dup_sim = round(
+                    cosine_similarity(emb_vec, [float(x) for x in dup_target.embedding]),
+                    4,
+                )
+            db.add(
+                ComplaintLink(
+                    source_complaint_id=complaint.id,
+                    target_complaint_id=dup_target.id,
+                    link_type="duplicate",
+                    similarity_score=dup_sim,
+                    distance_meters=dup_dist,
+                )
+            )
 
     if payload.media_ids:
         draft_media = list(

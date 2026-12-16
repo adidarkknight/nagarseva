@@ -418,7 +418,19 @@
     "wardAutoOption": "Auto-detect ward from map pin",
     "wardOptionLabel": "Ward {num} — {name}",
     "landmarkLabel": "Landmark / Street Address",
-    "landmarkPlaceholder": "House no., chowk, or nearby landmark"
+    "landmarkPlaceholder": "House no., chowk, or nearby landmark",
+    "checkingDuplicates": "Checking nearby similar reports…",
+    "duplicateAlertTitle": "Similar issue exists — support it instead?",
+    "duplicateAlertSubtitle": "Open reports nearby look similar. Supporting an existing complaint boosts its priority immediately.",
+    "similarityPct": "{pct}% match",
+    "distanceMShort": "{val}m away",
+    "supportersCountShort": "{count} supporters",
+    "supportInsteadBtn": "+1 Support",
+    "ptsUnit": "pts",
+    "supportFailedError": "Could not record support right now.",
+    "fileAnywayBtn": "File New Anyway",
+    "linkedRelatedTicket": "Linked to {ticketId} as a related report.",
+    "showSimilarBtn": "Show similar"
   },
   "feed": {
     "searchPlaceholder": "Search ticket ID, title, or landmark…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}h SLA",
     "pageOf": "Page {page} of {total}",
     "prevBtn": "Prev",
-    "nextBtn": "Next"
+    "nextBtn": "Next",
+    "signInToSupport": "Sign in to support existing complaints.",
+    "ptsShort": "pts",
+    "mergedIntoBadge": "Merged -> {ticketId}",
+    "supportedBtn": "Supported",
+    "supportPlusOne": "+1 Support",
+    "mergeBtn": "Merge",
+    "mergeModalTitle": "Merge duplicate complaint",
+    "mergeSourceLabel": "Merging {ticketId}: {title}",
+    "mergeMasterSelectLabel": "Target master complaint",
+    "mergeSelectPlaceholder": "Select master complaint…",
+    "mergeNoteLabel": "Merge note (optional)",
+    "mergeNotePlaceholder": "Reason or field verification note",
+    "cancelBtn": "Cancel",
+    "mergeConfirmBtn": "Confirm Merge",
+    "mergeFailed": "Failed to merge complaint."
   }
 }

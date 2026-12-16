@@ -11,10 +11,19 @@ import pytest
 from httpx import AsyncClient
 from sqlalchemy import delete, select
 
+from app.adapters.embeddings import (
+    EMBEDDING_DIM,
+    GeminiEmbeddingProvider,
+    MockDeterministicEmbeddingProvider,
+    cosine_similarity,
+)
 from app.core.rate_limit import clear_memory_rate_limits
 from app.db.models import (
+    AuditLog,
     Complaint,
     ComplaintEvent,
+    ComplaintLink,
+    ComplaintSupport,
     Notification,
     OtpCode,
     Session,
@@ -56,6 +65,14 @@ async def _cleanup_complaints_by_ids(
                         Notification.metadata_json["complaint_id"].astext == cid_str
                     )
                 )
+            await db.execute(delete(AuditLog).where(AuditLog.target_id == cid_str))
+            await db.execute(delete(ComplaintSupport).where(ComplaintSupport.complaint_id == cid))
+            await db.execute(
+                delete(ComplaintLink).where(
+                    (ComplaintLink.source_complaint_id == cid)
+                    | (ComplaintLink.target_complaint_id == cid)
+                )
+            )
             await db.execute(delete(ComplaintEvent).where(ComplaintEvent.complaint_id == cid))
             await db.execute(delete(Complaint).where(Complaint.id == cid))
         if user_ids:
@@ -436,3 +453,340 @@ async def test_feed_filters_sorting_near_me_and_priority_recompute(client: Async
         assert date_empty.json()["total"] == 0
     finally:
         await _cleanup_complaints_by_ids(created_ids)
+
+
+@pytest.mark.asyncio
+async def test_embedding_provider_deterministic_similarity_and_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    provider = MockDeterministicEmbeddingProvider()
+    vec_a = await provider.embed_text(
+        "Deep pothole near Rajwada Chowk main road blocking evening traffic",
+        lang="en",
+    )
+    vec_b = await provider.embed_text(
+        "Deep pothole near Rajwada Chowk main road blocking morning traffic",
+        lang="en",
+    )
+    vec_other = await provider.embed_text(
+        "Broken streetlight lamp post inside Vijay Nagar park",
+        lang="en",
+    )
+    assert len(vec_a) == EMBEDDING_DIM
+    assert len(vec_b) == EMBEDDING_DIM
+    sim_near = cosine_similarity(vec_a, vec_b)
+    sim_diff = cosine_similarity(vec_a, vec_other)
+    assert sim_near >= 0.82
+    assert sim_near > sim_diff
+
+    # Gemini provider falls back cleanly when GEMINI_API_KEY is unset
+    monkeypatch.setattr("app.adapters.embeddings.settings.GEMINI_API_KEY", "")
+    gemini = GeminiEmbeddingProvider(fallback=provider)
+    vec_fallback = await gemini.embed_text(
+        "Deep pothole near Rajwada Chowk main road blocking evening traffic",
+        lang="en",
+    )
+    assert vec_fallback == vec_a
+
+
+@pytest.mark.asyncio
+async def test_support_toggle_once_per_user_priority_and_daily_cap(
+    client: AsyncClient,
+) -> None:
+    owner_token = await _login_demo(client, "ind_citizen_1")
+    supporter_token = await _login_demo(client, "ind_citizen_2")
+    created_ids: list[str] = []
+
+    sf = get_session_factory()
+    async with sf() as db:
+        sup_user = await db.scalar(select(User).where(User.username == "ind_citizen_2"))
+        assert sup_user is not None
+        sup_profile = await db.scalar(select(UserProfile).where(UserProfile.user_id == sup_user.id))
+        initial_points = int(sup_profile.total_points) if sup_profile else 0
+        sup_user_id = sup_user.id
+
+    try:
+        res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {owner_token}", "X-City": "IND"},
+            json={
+                "category_code": "roads",
+                "title": "Large pothole near Sarafa lane",
+                "description": "Vehicle suspension damage near main corner.",
+                "lat": 22.7185,
+                "lng": 75.8565,
+            },
+        )
+        assert res.status_code == 201, res.text
+        created = res.json()
+        cid = created["id"]
+        created_ids.append(cid)
+        base_score = created["priority_score"]
+
+        # First +1 support by another citizen increments count, score, and awards 2 pts
+        sup1 = await client.post(
+            f"/api/v1/complaints/{cid}/support",
+            headers={"Authorization": f"Bearer {supporter_token}", "X-City": "IND"},
+        )
+        assert sup1.status_code == 200, sup1.text
+        s1 = sup1.json()
+        assert s1["supported"] is True
+        assert s1["supporter_count"] == 1
+        assert s1["priority_score"] > base_score
+        assert s1["points_awarded"] == 2
+
+        # Duplicate +1 support by the same citizen is idempotent and awards 0 pts
+        sup_dup = await client.post(
+            f"/api/v1/complaints/{cid}/support",
+            headers={"Authorization": f"Bearer {supporter_token}", "X-City": "IND"},
+        )
+        assert sup_dup.status_code == 200
+        sd = sup_dup.json()
+        assert sd["supported"] is True
+        assert sd["supporter_count"] == 1
+        assert sd["points_awarded"] == 0
+
+        # Feed reflects viewer_has_supported = True for supporter
+        feed_res = await client.get(
+            "/api/v1/complaints",
+            params={"search": "Sarafa lane"},
+            headers={"Authorization": f"Bearer {supporter_token}", "X-City": "IND"},
+        )
+        assert feed_res.status_code == 200
+        match = next(item for item in feed_res.json()["items"] if item["id"] == cid)
+        assert match["viewer_has_supported"] is True
+        assert match["supporter_count"] == 1
+
+        # Owner supporting own ticket adds support count but awards 0 pts
+        own_sup = await client.post(
+            f"/api/v1/complaints/{cid}/support",
+            headers={"Authorization": f"Bearer {owner_token}", "X-City": "IND"},
+        )
+        assert own_sup.status_code == 200
+        assert own_sup.json()["supporter_count"] == 2
+        assert own_sup.json()["points_awarded"] == 0
+
+        # Toggle off removes support and deducts awarded points
+        unsup = await client.delete(
+            f"/api/v1/complaints/{cid}/support",
+            headers={"Authorization": f"Bearer {supporter_token}", "X-City": "IND"},
+        )
+        assert unsup.status_code == 200
+        assert unsup.json()["supported"] is False
+        assert unsup.json()["supporter_count"] == 1
+        assert unsup.json()["total_points"] == initial_points
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)
+        async with sf() as db:
+            prof = await db.scalar(select(UserProfile).where(UserProfile.user_id == sup_user_id))
+            if prof is not None:
+                prof.total_points = initial_points
+                await db.commit()
+
+
+@pytest.mark.asyncio
+async def test_nearby_duplicate_detection_and_linked_duplicate_submission(
+    client: AsyncClient,
+) -> None:
+    citizen_1 = await _login_demo(client, "ind_citizen_1")
+    citizen_2 = await _login_demo(client, "ind_citizen_2")
+    created_ids: list[str] = []
+
+    try:
+        orig_res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={
+                "category_code": "water",
+                "title": "Main water pipeline burst near Chhappan Dukan road",
+                "description": "Clean drinking water flooding the street since morning.",
+                "lat": 22.7244,
+                "lng": 75.8839,
+            },
+        )
+        assert orig_res.status_code == 201, orig_res.text
+        orig_id = orig_res.json()["id"]
+        created_ids.append(orig_id)
+
+        # Nearby similar query within 100m finds the candidate
+        dup_check = await client.post(
+            "/api/v1/complaints/nearby-duplicates",
+            headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
+            json={
+                "category_code": "water",
+                "title": "Main water pipeline burst near Chhappan Dukan road",
+                "description": "Clean drinking water flooding the street since 7am today.",
+                "lat": 22.7246,
+                "lng": 75.8841,
+            },
+        )
+        assert dup_check.status_code == 200, dup_check.text
+        matches = dup_check.json()["matches"]
+        assert any(m["id"] == orig_id and m["similarity_score"] >= 0.82 for m in matches)
+
+        # Different category or far coordinate returns empty matches for that complaint
+        far_check = await client.post(
+            "/api/v1/complaints/nearby-duplicates",
+            headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
+            json={
+                "category_code": "water",
+                "title": "Main water pipeline burst near Chhappan Dukan road",
+                "description": "Clean drinking water flooding the street since morning.",
+                "lat": 22.7650,
+                "lng": 75.9100,
+            },
+        )
+        assert far_check.status_code == 200
+        assert all(m["id"] != orig_id for m in far_check.json()["matches"])
+
+        # User insists on filing anyway -> linked_duplicate_id creates ComplaintLink
+        insist_res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
+            json={
+                "category_code": "water",
+                "title": "Main water pipeline burst near Chhappan Dukan road",
+                "description": "Clean drinking water flooding the street since 7am today.",
+                "lat": 22.7246,
+                "lng": 75.8841,
+                "linked_duplicate_id": orig_id,
+            },
+        )
+        assert insist_res.status_code == 201, insist_res.text
+        dup_id = insist_res.json()["id"]
+        created_ids.append(dup_id)
+
+        sf = get_session_factory()
+        async with sf() as db:
+            link = await db.scalar(
+                select(ComplaintLink).where(
+                    ComplaintLink.source_complaint_id == uuid.UUID(dup_id),
+                    ComplaintLink.target_complaint_id == uuid.UUID(orig_id),
+                    ComplaintLink.link_type == "duplicate",
+                )
+            )
+            assert link is not None
+            assert link.distance_meters is not None and link.distance_meters < 100.0
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)
+
+
+@pytest.mark.asyncio
+async def test_staff_merge_duplicate_transfers_supporters_and_blocks_citizens(
+    client: AsyncClient,
+) -> None:
+    citizen_1 = await _login_demo(client, "ind_citizen_1")
+    citizen_2 = await _login_demo(client, "ind_citizen_2")
+    ind_admin = await _login_demo(client, "ind_admin")
+    bpl_admin = await _login_demo(client, "bpl_admin")
+    created_ids: list[str] = []
+
+    sf = get_session_factory()
+    async with sf() as db:
+        u1 = await db.scalar(select(User).where(User.username == "ind_citizen_1"))
+        u2 = await db.scalar(select(User).where(User.username == "ind_citizen_2"))
+        assert u1 is not None and u2 is not None
+        p1 = await db.scalar(select(UserProfile).where(UserProfile.user_id == u1.id))
+        p2 = await db.scalar(select(UserProfile).where(UserProfile.user_id == u2.id))
+        pts1 = int(p1.total_points) if p1 else 0
+        pts2 = int(p2.total_points) if p2 else 0
+        uid1, uid2 = u1.id, u2.id
+
+    try:
+        m_res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={
+                "category_code": "garbage",
+                "title": "Overflowing garbage bin outside 56 Dukan",
+                "description": "Waste spilling onto footpath.",
+                "lat": 22.7244,
+                "lng": 75.8839,
+            },
+        )
+        d_res = await client.post(
+            "/api/v1/complaints",
+            headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
+            json={
+                "category_code": "garbage",
+                "title": "Garbage overflow near 56 Dukan entrance",
+                "description": "Needs urgent morning cleanup.",
+                "lat": 22.7245,
+                "lng": 75.8840,
+            },
+        )
+        assert m_res.status_code == 201 and d_res.status_code == 201
+        master_id = m_res.json()["id"]
+        master_ticket = m_res.json()["ticket_id"]
+        dup_id = d_res.json()["id"]
+        created_ids.extend([dup_id, master_id])
+
+        # Citizen cannot merge (403)
+        cit_merge = await client.post(
+            f"/api/v1/complaints/{dup_id}/merge",
+            headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
+            json={"target_master_id": master_id},
+        )
+        assert cit_merge.status_code == 403
+
+        # Other city admin cannot merge IND ticket (403)
+        bpl_merge = await client.post(
+            f"/api/v1/complaints/{dup_id}/merge",
+            headers={"Authorization": f"Bearer {bpl_admin}", "X-City": "IND"},
+            json={"target_master_id": master_id},
+        )
+        assert bpl_merge.status_code == 403
+
+        # IND admin merges duplicate into master -> transfers ind_citizen_2 onto master
+        ok_merge = await client.post(
+            f"/api/v1/complaints/{dup_id}/merge",
+            headers={"Authorization": f"Bearer {ind_admin}", "X-City": "IND"},
+            json={"target_master_id": master_id, "note": "Verified same waste spot"},
+        )
+        assert ok_merge.status_code == 200, ok_merge.text
+        merged = ok_merge.json()
+        assert merged["master_complaint_id"] == master_id
+        assert merged["master_ticket_id"] == master_ticket
+        assert merged["transferred_supporters"] == 1
+        assert merged["master_supporter_count"] == 1
+
+        # Detail endpoint on duplicate shows master_complaint_id & master_ticket_id
+        dup_detail = await client.get(
+            f"/api/v1/complaints/{dup_id}",
+            headers={"X-City": "IND"},
+        )
+        assert dup_detail.status_code == 200
+        assert dup_detail.json()["master_complaint_id"] == master_id
+        assert dup_detail.json()["master_ticket_id"] == master_ticket
+
+        async with sf() as db:
+            link = await db.scalar(
+                select(ComplaintLink).where(
+                    ComplaintLink.source_complaint_id == uuid.UUID(dup_id),
+                    ComplaintLink.target_complaint_id == uuid.UUID(master_id),
+                    ComplaintLink.link_type == "merged",
+                )
+            )
+            audit = await db.scalar(
+                select(AuditLog).where(
+                    AuditLog.target_id == dup_id,
+                    AuditLog.action == "complaint.merge",
+                )
+            )
+            notif = await db.scalar(
+                select(Notification).where(
+                    Notification.user_id == uid2,
+                    Notification.kind == "complaint.merged",
+                )
+            )
+            assert link is not None
+            assert audit is not None
+            assert notif is not None
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)
+        async with sf() as db:
+            for uid, pts in ((uid1, pts1), (uid2, pts2)):
+                prof = await db.scalar(select(UserProfile).where(UserProfile.user_id == uid))
+                if prof is not None:
+                    prof.total_points = pts
+            await db.commit()

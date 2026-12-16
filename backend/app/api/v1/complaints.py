@@ -10,7 +10,12 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.city import extract_city_code
-from app.core.deps import get_optional_user, require_approved_account, require_roles
+from app.core.deps import (
+    get_current_user,
+    get_optional_user,
+    require_approved_account,
+    require_roles,
+)
 from app.core.i18n import resolve_language
 from app.db.models import City, Complaint, User
 from app.db.session import get_db
@@ -20,12 +25,22 @@ from app.schemas.complaints import (
     ComplaintListResponse,
     ComplaintSort,
     CreateComplaintPayload,
+    MergeComplaintPayload,
+    MergeComplaintResponse,
+    NearbyDuplicateQuery,
+    NearbyDuplicatesResponse,
+    SupportToggleResponse,
 )
 from app.services.complaints import (
     create_complaint,
     get_complaint_detail,
     list_complaints,
     list_localized_categories,
+)
+from app.services.duplicates import (
+    find_nearby_duplicates,
+    merge_duplicate_complaint,
+    toggle_complaint_support,
 )
 from app.services.priority import recompute_open_city_priorities
 
@@ -127,6 +142,99 @@ async def list_city_complaints(
         sort=sort,
         page=page,
         page_size=page_size,
+    )
+
+
+@router.post(
+    "/nearby-duplicates",
+    response_model=NearbyDuplicatesResponse,
+    summary="Find nearby open same-category complaints scored with pgvector/n-gram similarity",
+)
+async def check_nearby_duplicates(
+    payload: NearbyDuplicateQuery,
+    request: Request,
+    viewer: User | None = Depends(get_optional_user),
+    db: AsyncSession = Depends(get_db),
+) -> NearbyDuplicatesResponse:
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    active_city = (payload.city_code or extracted_city).strip().upper()
+    lang = _req_lang(request, viewer, active_city)
+    return await find_nearby_duplicates(
+        db,
+        query=payload,
+        city_code=active_city,
+        lang=lang,
+    )
+
+
+@router.post(
+    "/{complaint_id}/support",
+    response_model=SupportToggleResponse,
+    summary="Support (+1) a civic complaint (1 per user, boosts priority, awards capped points)",
+)
+async def support_complaint(
+    complaint_id: uuid.UUID,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SupportToggleResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    lang = _req_lang(request, user, extracted_city)
+    return await toggle_complaint_support(db, complaint=comp, user=user, lang=lang, support=True)
+
+
+@router.delete(
+    "/{complaint_id}/support",
+    response_model=SupportToggleResponse,
+    summary="Withdraw +1 support from a complaint and recompute priority",
+)
+async def unsupport_complaint(
+    complaint_id: uuid.UUID,
+    request: Request,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> SupportToggleResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    lang = _req_lang(request, user, extracted_city)
+    return await toggle_complaint_support(db, complaint=comp, user=user, lang=lang, support=False)
+
+
+@router.post(
+    "/{complaint_id}/merge",
+    response_model=MergeComplaintResponse,
+    summary="Merge duplicate complaint into a master ticket (staff only)",
+)
+async def merge_complaint(
+    complaint_id: uuid.UUID,
+    payload: MergeComplaintPayload,
+    request: Request,
+    staff: User = Depends(require_roles("admin", "super_admin", "dept_officer")),
+    db: AsyncSession = Depends(get_db),
+) -> MergeComplaintResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    lang = _req_lang(request, staff, extracted_city)
+    return await merge_duplicate_complaint(
+        db,
+        source=comp,
+        target_master_id=payload.target_master_id,
+        actor=staff,
+        note=payload.note,
+        lang=lang,
     )
 
 

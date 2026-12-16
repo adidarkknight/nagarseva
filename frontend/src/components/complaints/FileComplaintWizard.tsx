@@ -11,6 +11,7 @@ import {
   RefreshCw,
   Send,
   ShieldCheck,
+  ThumbsUp,
   Trash2,
   WifiOff,
 } from "lucide-react";
@@ -37,12 +38,15 @@ import {
   ApiError,
   type CategoryItem,
   type ComplaintDetailResponse,
+  type DuplicateCandidateItem,
   type MediaUploadResponse,
   type WardSummary,
   createComplaint,
   fetchComplaintCategories,
   fetchCurrentCityDetail,
+  findNearbyDuplicates,
   getFallbackCity,
+  supportComplaint,
 } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import {
@@ -100,6 +104,12 @@ export function FileComplaintWizard() {
   const [submitting, setSubmitting] = React.useState(false);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [submittedTicket, setSubmittedTicket] = React.useState<ComplaintDetailResponse | null>(null);
+  const [dupMatches, setDupMatches] = React.useState<DuplicateCandidateItem[]>([]);
+  const [dupLoading, setDupLoading] = React.useState(false);
+  const [dupDismissed, setDupDismissed] = React.useState(false);
+  const [linkedDuplicateId, setLinkedDuplicateId] = React.useState<string | null>(null);
+  const [supportingDupId, setSupportingDupId] = React.useState<string | null>(null);
+  const [supporterSuccessNotice, setSupporterSuccessNotice] = React.useState<string | null>(null);
 
   // Sync city center coordinates when active city changes unless user picked custom coords for same city.
   React.useEffect(() => {
@@ -316,7 +326,84 @@ export function FileComplaintWizard() {
       voiceFallbackTitle,
       voiceFallbackDescription,
       lang: locale,
+      linkedDuplicateId: linkedDuplicateId || dupMatches[0]?.id || null,
     });
+
+  // Check for nearby duplicate open complaints automatically on Step 5 entry.
+  React.useEffect(() => {
+    if (step !== 5 || !user || !categoryCode || isOffline) {
+      return;
+    }
+    let active = true;
+    const effectiveTitle = title.trim().length >= 4 ? title.trim() : voiceFallbackTitle;
+    const effectiveDesc =
+      description.trim().length >= 8 ? description.trim() : voiceFallbackDescription;
+    setDupLoading(true);
+    setDupDismissed(false);
+    setSupporterSuccessNotice(null);
+    void findNearbyDuplicates(
+      {
+        category_code: categoryCode,
+        title: effectiveTitle,
+        description: effectiveDesc,
+        city_code: cityCode,
+        lat,
+        lng,
+        ward_number: wardNumber,
+      },
+      cityCode,
+      locale
+    )
+      .then((res) => {
+        if (!active) return;
+        setDupMatches(res.matches.slice(0, 3));
+      })
+      .catch(() => {
+        if (!active) return;
+        setDupMatches([]);
+      })
+      .finally(() => {
+        if (active) setDupLoading(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [
+    step,
+    user,
+    categoryCode,
+    isOffline,
+    title,
+    description,
+    voiceFallbackTitle,
+    voiceFallbackDescription,
+    cityCode,
+    lat,
+    lng,
+    wardNumber,
+    locale,
+  ]);
+
+  const handleSupportDuplicate = async (cand: DuplicateCandidateItem) => {
+    setSupportingDupId(cand.id);
+    setErrorMsg(null);
+    try {
+      const res = await supportComplaint(cand.id, cityCode, locale);
+      setDupMatches((prev) =>
+        prev.map((item) =>
+          item.id === cand.id ? { ...item, supporter_count: res.supporter_count } : item
+        )
+      );
+      const ptsSuffix =
+        res.points_awarded > 0 ? ` (+${res.points_awarded} ${t("ptsUnit")})` : "";
+      setSupporterSuccessNotice(`${res.message}${ptsSuffix}`);
+      await clearActiveDraft();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("supportFailedError"));
+    } finally {
+      setSupportingDupId(null);
+    }
+  };
 
   const resetWizardForm = async () => {
     await clearActiveDraft();
@@ -337,6 +424,10 @@ export function FileComplaintWizard() {
     setDraftSavedNotice(false);
     setErrorMsg(null);
     setSubmittedTicket(null);
+    setDupMatches([]);
+    setDupDismissed(false);
+    setLinkedDuplicateId(null);
+    setSupporterSuccessNotice(null);
   };
 
   const handleSaveOfflineDraft = async () => {
@@ -816,6 +907,117 @@ export function FileComplaintWizard() {
         {/* STEP 5: REVIEW & SUBMIT */}
         {step === 5 && (
           <div className="space-y-3" data-testid="wizard-step-review">
+            {dupLoading && (
+              <div
+                className="flex items-center gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs text-muted-foreground"
+                data-testid="wizard-dup-checking"
+              >
+                <RefreshCw className="h-3.5 w-3.5 animate-spin" />
+                <span>{t("checkingDuplicates")}</span>
+              </div>
+            )}
+
+            {!dupLoading && dupMatches.length > 0 && !dupDismissed && (
+              <Card
+                className="border-amber-500/50 bg-amber-500/10"
+                data-testid="wizard-duplicate-alert"
+              >
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm text-amber-900 dark:text-amber-200">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    {t("duplicateAlertTitle")}
+                  </CardTitle>
+                  <CardDescription className="text-xs text-amber-900/80 dark:text-amber-200/80">
+                    {t("duplicateAlertSubtitle")}
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-2 text-xs">
+                  {dupMatches.map((cand) => (
+                    <div
+                      key={cand.id}
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-500/30 bg-background/90 p-2.5"
+                      data-testid={`wizard-dup-candidate-${cand.ticket_id}`}
+                    >
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex flex-wrap items-center gap-1.5">
+                          <span className="font-mono text-[11px] font-semibold">
+                            {cand.ticket_id}
+                          </span>
+                          <Badge variant="outline">
+                            {t("similarityPct", { pct: Math.round(cand.similarity_score * 100) })}
+                          </Badge>
+                          {cand.distance_meters !== null && (
+                            <Badge variant="secondary">
+                              {t("distanceMShort", { val: Math.round(cand.distance_meters) })}
+                            </Badge>
+                          )}
+                        </div>
+                        <p className="line-clamp-1 font-medium text-foreground">{cand.title}</p>
+                        <p className="text-[11px] text-muted-foreground">
+                          {t("supportersCountShort", { count: cand.supporter_count })}
+                        </p>
+                      </div>
+
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={supportingDupId === cand.id}
+                        onClick={() => void handleSupportDuplicate(cand)}
+                        data-testid={`wizard-dup-support-${cand.ticket_id}`}
+                        className="shrink-0"
+                      >
+                        <ThumbsUp className="h-3.5 w-3.5" />
+                        {supportingDupId === cand.id ? "..." : t("supportInsteadBtn")}
+                      </Button>
+                    </div>
+                  ))}
+
+                  {supporterSuccessNotice && (
+                    <div
+                      className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 px-2.5 py-2 text-emerald-800 dark:text-emerald-200"
+                      data-testid="wizard-dup-supported-notice"
+                    >
+                      <span className="font-medium">{supporterSuccessNotice}</span>
+                      <Link href="/complaints" className="font-semibold underline">
+                        {t("viewComplaintsBtn")}
+                      </Link>
+                    </div>
+                  )}
+
+                  <div className="flex justify-end pt-1">
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        setLinkedDuplicateId(dupMatches[0]?.id ?? null);
+                        setDupDismissed(true);
+                      }}
+                      data-testid="wizard-dup-file-anyway-btn"
+                    >
+                      {t("fileAnywayBtn")}
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
+
+            {dupDismissed && dupMatches[0] && (
+              <div
+                className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2 text-xs text-muted-foreground"
+                data-testid="wizard-dup-linked-badge"
+              >
+                <span>{t("linkedRelatedTicket", { ticketId: dupMatches[0].ticket_id })}</span>
+                <button
+                  type="button"
+                  onClick={() => setDupDismissed(false)}
+                  className="font-medium text-primary underline"
+                >
+                  {t("showSimilarBtn")}
+                </button>
+              </div>
+            )}
+
             <Card>
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">{t("reviewTitle")}</CardTitle>

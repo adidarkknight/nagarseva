@@ -418,7 +418,19 @@
     "wardAutoOption": "नकाशा पिनवरून प्रभाग आपोआप ओळखा",
     "wardOptionLabel": "प्रभाग {num} — {name}",
     "landmarkLabel": "खूण / रस्त्याचा पत्ता",
-    "landmarkPlaceholder": "घर क्र., चौक किंवा जवळची खूण"
+    "landmarkPlaceholder": "घर क्र., चौक किंवा जवळची खूण",
+    "checkingDuplicates": "जवळपासच्या समान तक्रारी तपासत आहोत…",
+    "duplicateAlertTitle": "अशीच तक्रार आधीपासून आहे — त्याऐवजी +1 पाठिंबा द्यायचा का?",
+    "duplicateAlertSubtitle": "जवळच अशी खुली तक्रार आढळली आहे. आधीच्या तक्रारीला पाठिंबा दिल्यास तिची प्राथमिकता त्वरित वाढते.",
+    "similarityPct": "{pct}% जुळणी",
+    "distanceMShort": "{val} मी अंतरावर",
+    "supportersCountShort": "{count} समर्थक",
+    "supportInsteadBtn": "+1 पाठिंबा",
+    "ptsUnit": "गुण",
+    "supportFailedError": "सध्या पाठिंबा नोंदवता आला नाही.",
+    "fileAnywayBtn": "तरीही नवीन नोंदवा",
+    "linkedRelatedTicket": "संबंधित तक्रार {ticketId} शी जोडली.",
+    "showSimilarBtn": "समान पहा"
   },
   "feed": {
     "searchPlaceholder": "तिकीट आयडी, शीर्षक किंवा खूण शोधा…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}ता SLA",
     "pageOf": "पृष्ठ {page} / {total}",
     "prevBtn": "मागील",
-    "nextBtn": "पुढील"
+    "nextBtn": "पुढील",
+    "signInToSupport": "विद्यमान तक्रारींना पाठिंबा देण्यासाठी साइन इन करा.",
+    "ptsShort": "गुण",
+    "mergedIntoBadge": "विलीन -> {ticketId}",
+    "supportedBtn": "पाठिंबा दिला",
+    "supportPlusOne": "+1 पाठिंबा",
+    "mergeBtn": "विलीन करा",
+    "mergeModalTitle": "दुहेरी तक्रार विलीन करा",
+    "mergeSourceLabel": "विलीन करत आहे {ticketId}: {title}",
+    "mergeMasterSelectLabel": "मुख्य तक्रार निवडा",
+    "mergeSelectPlaceholder": "मुख्य तक्रार निवडा…",
+    "mergeNoteLabel": "विलीन नोंद (ऐच्छिक)",
+    "mergeNotePlaceholder": "कारण किंवा पडताळणी नोंद",
+    "cancelBtn": "रद्द करा",
+    "mergeConfirmBtn": "विलीन निश्चित करा",
+    "mergeFailed": "तक्रार विलीन करता आली नाही."
   }
 }

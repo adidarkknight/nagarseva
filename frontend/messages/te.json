@@ -418,7 +418,19 @@
     "wardAutoOption": "మ్యాప్ పిన్ ద్వారా వార్డ్ స్వయంచాలకంగా గుర్తించు",
     "wardOptionLabel": "వార్డ్ {num} — {name}",
     "landmarkLabel": "ల్యాండ్‌మార్క్ / చిరునామా",
-    "landmarkPlaceholder": "ఇంటి నం., చౌక్ లేదా సమీప గుర్తు"
+    "landmarkPlaceholder": "ఇంటి నం., చౌక్ లేదా సమీప గుర్తు",
+    "checkingDuplicates": "సమీపంలోని ఇదే విధమైన ఫిర్యాదులను తనిఖీ చేస్తోంది…",
+    "duplicateAlertTitle": "ఇదే సమస్య ఇప్పటికే నమోదైంది — దానికి +1 మద్దతు ఇస్తారా?",
+    "duplicateAlertSubtitle": "సమీపంలో తెరిచి ఉన్న ఫిర్యాదు కనిపించింది. దీనికి మద్దతు ఇస్తే ప్రాధాన్యత వెంటనే పెరుగుతుంది.",
+    "similarityPct": "{pct}% సరిపోలిక",
+    "distanceMShort": "{val}మీ దూరంలో",
+    "supportersCountShort": "{count} మద్దతుదారులు",
+    "supportInsteadBtn": "+1 మద్దతు",
+    "ptsUnit": "పాయింట్లు",
+    "supportFailedError": "ప్రస్తుతం మద్దతును నమోదు చేయలేకపోయాము.",
+    "fileAnywayBtn": "అయినా కొత్తది నమోదు చేయి",
+    "linkedRelatedTicket": "సంబంధిత ఫిర్యాదు {ticketId}కు లింక్ చేయబడింది.",
+    "showSimilarBtn": "సమానమైనవి చూపు"
   },
   "feed": {
     "searchPlaceholder": "టికెట్ ID, శీర్షిక లేదా ల్యాండ్‌మార్క్ వెతకండి…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}గం SLA",
     "pageOf": "పేజీ {page} / {total}",
     "prevBtn": "వెనుకకు",
-    "nextBtn": "తర్వాత"
+    "nextBtn": "తర్వాత",
+    "signInToSupport": "ఉన్న ఫిర్యాదులకు మద్దతు ఇవ్వడానికి సైన్ ఇన్ చేయండి.",
+    "ptsShort": "పాయింట్లు",
+    "mergedIntoBadge": "విలీనం -> {ticketId}",
+    "supportedBtn": "మద్దతు ఇచ్చారు",
+    "supportPlusOne": "+1 మద్దతు",
+    "mergeBtn": "విలీనం",
+    "mergeModalTitle": "నకిలీ ఫిర్యాదును విలీనం చేయండి",
+    "mergeSourceLabel": "విలీనం చేస్తోంది {ticketId}: {title}",
+    "mergeMasterSelectLabel": "లక్ష్య ప్రధాన ఫిర్యాదు",
+    "mergeSelectPlaceholder": "ప్రధాన ఫిర్యాదును ఎంచుకోండి…",
+    "mergeNoteLabel": "విలీన గమనిక (ఐచ్ఛికం)",
+    "mergeNotePlaceholder": "కారణం లేదా ధృవీకరణ గమనిక",
+    "cancelBtn": "రద్దు చేయండి",
+    "mergeConfirmBtn": "విలీనాన్ని నిర్ధారించండి",
+    "mergeFailed": "ఫిర్యాదు విలీనం విఫలమైంది."
   }
 }

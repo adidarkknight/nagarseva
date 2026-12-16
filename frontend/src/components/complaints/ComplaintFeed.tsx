@@ -7,6 +7,7 @@ import {
   Clock,
   Filter,
   Flame,
+  GitMerge,
   MapPin,
   Navigation,
   RefreshCw,
@@ -32,7 +33,10 @@ import {
   fetchComplaints,
   fetchCurrentCityDetail,
   getFallbackCity,
+  mergeComplaint,
   recomputeCityPriorities,
+  supportComplaint,
+  unsupportComplaint,
 } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
@@ -83,6 +87,13 @@ export function ComplaintFeed() {
   const [total, setTotal] = React.useState(0);
   const [loading, setLoading] = React.useState(true);
   const [recomputing, setRecomputing] = React.useState(false);
+  const [supportingId, setSupportingId] = React.useState<string | null>(null);
+  const [mergeSource, setMergeSource] = React.useState<ComplaintSummary | null>(null);
+  const [mergeCandidates, setMergeCandidates] = React.useState<ComplaintSummary[]>([]);
+  const [mergeTargetId, setMergeTargetId] = React.useState("");
+  const [mergeNote, setMergeNote] = React.useState("");
+  const [merging, setMerging] = React.useState(false);
+  const [mergeError, setMergeError] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
   const [noticeMsg, setNoticeMsg] = React.useState<string | null>(null);
 
@@ -239,6 +250,87 @@ export function ComplaintFeed() {
       setErrorMsg(err instanceof ApiError ? err.detail : t("loadFailed"));
     } finally {
       setRecomputing(false);
+    }
+  };
+
+  const handleToggleSupport = async (item: ComplaintSummary) => {
+    if (!user) {
+      setNoticeMsg(t("signInToSupport"));
+      return;
+    }
+    setSupportingId(item.id);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      const res = item.viewer_has_supported
+        ? await unsupportComplaint(item.id, cityCode, locale)
+        : await supportComplaint(item.id, cityCode, locale);
+      setItems((prev) =>
+        prev.map((c) =>
+          c.id === res.complaint_id || c.id === item.id
+            ? {
+                ...c,
+                viewer_has_supported: res.supported,
+                supporter_count: res.supporter_count,
+                priority_score: res.priority_score,
+                priority_band: res.priority_band,
+              }
+            : c
+        )
+      );
+      const ptsSuffix =
+        res.points_awarded > 0 ? ` (+${res.points_awarded} ${t("ptsShort")})` : "";
+      setNoticeMsg(`${res.message}${ptsSuffix}`);
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("loadFailed"));
+    } finally {
+      setSupportingId(null);
+    }
+  };
+
+  const handleOpenMerge = (source: ComplaintSummary) => {
+    setMergeSource(source);
+    setMergeNote("");
+    setMergeError(null);
+    const localCands = items.filter((c) => c.id !== source.id && !c.master_complaint_id);
+    setMergeCandidates(localCands);
+    setMergeTargetId(localCands[0]?.id ?? "");
+    void fetchComplaints({ cityCode, pageSize: 30, sort: "newest" }, locale)
+      .then((res) => {
+        const remoteCands = res.items.filter(
+          (c) => c.id !== source.id && !c.master_complaint_id
+        );
+        if (remoteCands.length > 0) {
+          setMergeCandidates(remoteCands);
+          setMergeTargetId((prev) =>
+            remoteCands.some((c) => c.id === prev) ? prev : remoteCands[0].id
+          );
+        }
+      })
+      .catch(() => {
+        // Keep current visible candidates on transient fetch failure.
+      });
+  };
+
+  const handleConfirmMerge = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!mergeSource || !mergeTargetId.trim()) return;
+    setMerging(true);
+    setMergeError(null);
+    try {
+      const res = await mergeComplaint(
+        mergeSource.id,
+        { target_master_id: mergeTargetId.trim(), note: mergeNote.trim() || null },
+        cityCode,
+        locale
+      );
+      setMergeSource(null);
+      setNoticeMsg(res.message);
+      await loadFeed();
+    } catch (err) {
+      setMergeError(err instanceof ApiError ? err.detail : t("mergeFailed"));
+    } finally {
+      setMerging(false);
     }
   };
 
@@ -594,6 +686,15 @@ export function ComplaintFeed() {
                           : t("distanceKm", { val: (item.distance_meters / 1000).toFixed(1) })}
                       </Badge>
                     )}
+                    {item.master_ticket_id && (
+                      <Badge
+                        variant="secondary"
+                        data-testid={`feed-merged-badge-${item.ticket_id}`}
+                      >
+                        <GitMerge className="mr-0.5 h-3 w-3" />
+                        {t("mergedIntoBadge", { ticketId: item.master_ticket_id })}
+                      </Badge>
+                    )}
                   </div>
 
                   <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-2 text-[11px] text-muted-foreground">
@@ -607,11 +708,37 @@ export function ComplaintFeed() {
                       <span>{dateFmt.format(new Date(item.created_at))}</span>
                     </div>
 
-                    <div className="flex items-center gap-2">
-                      <span className="inline-flex items-center gap-1 font-medium text-foreground">
-                        <ThumbsUp className="h-3 w-3 text-primary" />
-                        {item.supporter_count}
-                      </span>
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        disabled={supportingId === item.id}
+                        onClick={() => void handleToggleSupport(item)}
+                        aria-pressed={Boolean(item.viewer_has_supported)}
+                        data-testid={`feed-support-btn-${item.ticket_id}`}
+                        className={
+                          item.viewer_has_supported
+                            ? "inline-flex items-center gap-1 rounded-full bg-primary px-2 py-0.5 font-semibold text-primary-foreground transition-colors"
+                            : "inline-flex items-center gap-1 rounded-full border border-border bg-background px-2 py-0.5 font-medium text-foreground transition-colors hover:bg-muted"
+                        }
+                      >
+                        <ThumbsUp className="h-3 w-3" />
+                        <span>{item.viewer_has_supported ? t("supportedBtn") : t("supportPlusOne")}</span>
+                        <span>·</span>
+                        <span data-testid={`feed-support-count-${item.ticket_id}`}>
+                          {item.supporter_count}
+                        </span>
+                      </button>
+                      {isStaff && !item.master_complaint_id && (
+                        <button
+                          type="button"
+                          onClick={() => handleOpenMerge(item)}
+                          data-testid={`feed-merge-open-${item.ticket_id}`}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 font-medium text-foreground hover:bg-muted"
+                        >
+                          <GitMerge className="h-3 w-3" />
+                          <span>{t("mergeBtn")}</span>
+                        </button>
+                      )}
                       <span className="inline-flex items-center gap-1">
                         <Clock className="h-3 w-3" />
                         {t("slaShort", { hours: item.sla_hours })}
@@ -660,6 +787,106 @@ export function ComplaintFeed() {
               <ChevronRight className="h-3.5 w-3.5" />
             </Button>
           </div>
+        </div>
+      )}
+
+      {/* Staff Merge Duplicate Modal */}
+      {mergeSource && (
+        <div
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
+          data-testid="feed-merge-modal"
+          role="dialog"
+          aria-modal="true"
+        >
+          <Card className="w-full max-w-md shadow-xl">
+            <CardHeader className="pb-2">
+              <div className="flex items-center justify-between gap-2">
+                <CardTitle className="flex items-center gap-1.5 text-sm">
+                  <GitMerge className="h-4 w-4 text-primary" />
+                  {t("mergeModalTitle")}
+                </CardTitle>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="ghost"
+                  onClick={() => setMergeSource(null)}
+                  className="h-7 w-7 p-0"
+                >
+                  <X className="h-4 w-4" />
+                </Button>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                {t("mergeSourceLabel", {
+                  ticketId: mergeSource.ticket_id,
+                  title: mergeSource.title,
+                })}
+              </p>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={(e) => void handleConfirmMerge(e)} className="space-y-3 text-xs">
+                <div className="space-y-1">
+                  <label htmlFor="merge-master-select" className="font-medium">
+                    {t("mergeMasterSelectLabel")}
+                  </label>
+                  <select
+                    id="merge-master-select"
+                    value={mergeTargetId}
+                    onChange={(e) => setMergeTargetId(e.target.value)}
+                    data-testid="feed-merge-master-select"
+                    className="h-9 w-full rounded-xl border border-border bg-background px-2.5 text-xs"
+                    required
+                  >
+                    <option value="">{t("mergeSelectPlaceholder")}</option>
+                    {mergeCandidates.map((cand) => (
+                      <option key={cand.id} value={cand.id}>
+                        {cand.ticket_id} — {cand.title.slice(0, 48)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="space-y-1">
+                  <label htmlFor="merge-note-input" className="font-medium">
+                    {t("mergeNoteLabel")}
+                  </label>
+                  <Input
+                    id="merge-note-input"
+                    value={mergeNote}
+                    onChange={(e) => setMergeNote(e.target.value)}
+                    placeholder={t("mergeNotePlaceholder")}
+                    data-testid="feed-merge-note-input"
+                    className="h-9 text-xs"
+                  />
+                </div>
+
+                {mergeError && (
+                  <p className="rounded-lg border border-red-500/40 bg-red-500/10 px-2.5 py-1.5 text-red-700 dark:text-red-300">
+                    {mergeError}
+                  </p>
+                )}
+
+                <div className="flex justify-end gap-2 pt-1">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    disabled={merging}
+                    onClick={() => setMergeSource(null)}
+                  >
+                    {t("cancelBtn")}
+                  </Button>
+                  <Button
+                    type="submit"
+                    size="sm"
+                    disabled={merging || !mergeTargetId}
+                    data-testid="feed-merge-confirm-btn"
+                  >
+                    {merging ? "..." : t("mergeConfirmBtn")}
+                  </Button>
+                </div>
+              </form>
+            </CardContent>
+          </Card>
         </div>
       )}
     </div>

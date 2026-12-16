@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "புகார் {ticket_id} வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",
-    "status_updated": "புகார் {ticket_id} நிலை {status} ஆக மாற்றப்பட்டது."
+    "status_updated": "புகார் {ticket_id} நிலை {status} ஆக மாற்றப்பட்டது.",
+    "supported": "புகார் {ticket_id} க்கு ஆதரவு (+1) அளித்தீர்கள். முன்னுரிமை புதுப்பிக்கப்பட்டது.",
+    "already_supported": "புகார் {ticket_id} க்கு நீங்கள் ஏற்கனவே ஆதரவு அளித்துள்ளீர்கள்.",
+    "merged": "புகார் {source_ticket_id}, {master_ticket_id} உடன் இணைக்கப்பட்டது. தகவல்கள் {master_ticket_id} இல் வரும்."
   },
   "tanker": {
     "created": "தண்ணீர் டேங்கர் ஆர்டர் {order_id} வெற்றிகரமாகப் பதிவு செய்யப்பட்டது.",

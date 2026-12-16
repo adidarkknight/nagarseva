@@ -418,7 +418,19 @@
     "wardAutoOption": "નકશા પિન પરથી વોર્ડ આપમેળે શોધો",
     "wardOptionLabel": "વોર્ડ {num} — {name}",
     "landmarkLabel": "લેન્ડમાર્ક / શેરી સરનામું",
-    "landmarkPlaceholder": "મકાન નં., ચોક અથવા નજીકની ઓળખ"
+    "landmarkPlaceholder": "મકાન નં., ચોક અથવા નજીકની ઓળખ",
+    "checkingDuplicates": "નજીકની સમાન ફરિયાદો તપાસાઈ રહી છે…",
+    "duplicateAlertTitle": "આવી જ સમસ્યા પહેલેથી છે — તેના બદલે +1 સમર્થન આપશો?",
+    "duplicateAlertSubtitle": "નજીકમાં ખુલ્લી સમાન ફરિયાદ મળી છે. તેને સમર્થન આપવાથી અગ્રતા તરત જ વધશે.",
+    "similarityPct": "{pct}% મેળ",
+    "distanceMShort": "{val}મી દૂર",
+    "supportersCountShort": "{count} સમર્થકો",
+    "supportInsteadBtn": "+1 સમર્થન",
+    "ptsUnit": "પોઇન્ટ",
+    "supportFailedError": "અત્યારે સમર્થન નોંધી શકાયું નથી.",
+    "fileAnywayBtn": "તેમ છતાં નવી નોંધો",
+    "linkedRelatedTicket": "સંબંધિત ફરિયાદ {ticketId} સાથે જોડાયેલ.",
+    "showSimilarBtn": "સમાન જુઓ"
   },
   "feed": {
     "searchPlaceholder": "ટિકિટ ID, શીર્ષક અથવા ઓળખચિહ્ન શોધો…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}ક SLA",
     "pageOf": "પાનું {page} / {total}",
     "prevBtn": "પાછળ",
-    "nextBtn": "આગળ"
+    "nextBtn": "આગળ",
+    "signInToSupport": "હાલની ફરિયાદોને સમર્થન આપવા માટે સાઇન ઇન કરો.",
+    "ptsShort": "પોઇન્ટ",
+    "mergedIntoBadge": "મર્જ -> {ticketId}",
+    "supportedBtn": "સમર્થિત",
+    "supportPlusOne": "+1 સમર્થન",
+    "mergeBtn": "મર્જ કરો",
+    "mergeModalTitle": "ડુપ્લિકેટ ફરિયાદ મર્જ કરો",
+    "mergeSourceLabel": "મર્જ થઈ રહ્યું છે {ticketId}: {title}",
+    "mergeMasterSelectLabel": "મુખ્ય (માસ્ટર) ફરિયાદ",
+    "mergeSelectPlaceholder": "માસ્ટર ફરિયાદ પસંદ કરો…",
+    "mergeNoteLabel": "મર્જ નોંધ (વૈકલ્પિક)",
+    "mergeNotePlaceholder": "કારણ અથવા ચકાસણી નોંધ",
+    "cancelBtn": "રદ કરો",
+    "mergeConfirmBtn": "મર્જ પુષ્ટિ કરો",
+    "mergeFailed": "ફરિયાદ મર્જ કરવામાં નિષ્ફળ."
   }
 }

@@ -881,6 +881,9 @@ export interface ComplaintSummary {
   address_text: string | null;
   distance_meters: number | null;
   thumbnail_url: string | null;
+  master_complaint_id?: string | null;
+  master_ticket_id?: string | null;
+  viewer_has_supported?: boolean;
   created_at: string;
   updated_at: string;
 }
@@ -917,6 +920,69 @@ export interface CreateComplaintPayload {
   source_lang?: string | null;
   idempotency_key?: string | null;
   media_ids?: string[];
+  linked_duplicate_id?: string | null;
+}
+
+export interface SupportToggleResponse {
+  complaint_id: string;
+  ticket_id: string;
+  supported: boolean;
+  supporter_count: number;
+  priority_score: number;
+  priority_band: string;
+  points_awarded: number;
+  total_points: number;
+  message: string;
+}
+
+export interface DuplicateCandidateItem {
+  id: string;
+  ticket_id: string;
+  title: string;
+  description: string;
+  status: string;
+  supporter_count: number;
+  priority_band: string;
+  ward_number: number | null;
+  distance_meters: number | null;
+  similarity_score: number;
+  created_at: string;
+}
+
+export interface NearbyDuplicateQueryPayload {
+  title?: string;
+  description?: string;
+  category_code: string;
+  city_code?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  ward_number?: number | null;
+  radius_meters?: number | null;
+  similarity_threshold?: number | null;
+}
+
+export interface NearbyDuplicatesResponse {
+  matches: DuplicateCandidateItem[];
+  threshold: number;
+  radius_meters: number;
+  embedding_provider: string;
+}
+
+export interface MergeComplaintPayload {
+  target_master_id: string;
+  note?: string | null;
+}
+
+export interface MergeComplaintResponse {
+  source_complaint_id: string;
+  source_ticket_id: string;
+  master_complaint_id: string;
+  master_ticket_id: string;
+  master_supporter_count: number;
+  master_priority_score: number;
+  master_priority_band: string;
+  transferred_supporters: number;
+  message: string;
 }
 
 export interface NominatimSearchResult {
@@ -1002,6 +1068,57 @@ export async function recomputeCityPriorities(
     `/complaints/recompute-priorities?city_code=${encodeURIComponent(cityCode)}`,
     { method: "POST", cityCode }
   );
+}
+
+export async function supportComplaint(
+  complaintId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<SupportToggleResponse> {
+  return apiFetch<SupportToggleResponse>(`/complaints/${complaintId}/support`, {
+    method: "POST",
+    cityCode,
+    lang,
+  });
+}
+
+export async function unsupportComplaint(
+  complaintId: string,
+  cityCode?: string,
+  lang?: string
+): Promise<SupportToggleResponse> {
+  return apiFetch<SupportToggleResponse>(`/complaints/${complaintId}/support`, {
+    method: "DELETE",
+    cityCode,
+    lang,
+  });
+}
+
+export async function findNearbyDuplicates(
+  payload: NearbyDuplicateQueryPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<NearbyDuplicatesResponse> {
+  return apiFetch<NearbyDuplicatesResponse>("/complaints/nearby-duplicates", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function mergeComplaint(
+  sourceId: string,
+  payload: MergeComplaintPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<MergeComplaintResponse> {
+  return apiFetch<MergeComplaintResponse>(`/complaints/${sourceId}/merge`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
 }
 
 export async function searchNominatimPlaces(

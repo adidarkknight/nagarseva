@@ -14,7 +14,10 @@
   },
   "complaint": {
     "created": "ਸ਼ਿਕਾਇਤ {ticket_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਕੀਤੀ ਗਈ।",
-    "status_updated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੀ ਸਥਿਤੀ ਬਦਲ ਕੇ {status} ਹੋ ਗਈ ਹੈ।"
+    "status_updated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੀ ਸਥਿਤੀ ਬਦਲ ਕੇ {status} ਹੋ ਗਈ ਹੈ।",
+    "supported": "ਤੁਸੀਂ ਸ਼ਿਕਾਇਤ {ticket_id} ਦਾ ਸਮਰਥਨ (+1) ਕੀਤਾ। ਤਰਜੀਹ ਅੱਪਡੇਟ ਹੋ ਗਈ।",
+    "already_supported": "ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਸ਼ਿਕਾਇਤ {ticket_id} ਦਾ ਸਮਰਥਨ ਕਰ ਚੁੱਕੇ ਹੋ।",
+    "merged": "ਸ਼ਿਕਾਇਤ {source_ticket_id} ਨੂੰ {master_ticket_id} ਵਿੱਚ ਮਿਲਾ ਦਿੱਤਾ ਗਿਆ ਹੈ। ਅੱਪਡੇਟ {master_ticket_id} ਤੇ ਮਿਲਣਗੇ।"
   },
   "tanker": {
     "created": "ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਆਰਡਰ {order_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋਇਆ।",

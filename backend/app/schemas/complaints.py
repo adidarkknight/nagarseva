@@ -48,6 +48,7 @@ class CreateComplaintPayload(BaseModel):
     source_lang: str | None = Field(default=None, max_length=10)
     idempotency_key: str | None = Field(default=None, min_length=4, max_length=128)
     media_ids: list[uuid.UUID] = Field(default_factory=list)
+    linked_duplicate_id: uuid.UUID | None = None
 
 
 class ComplaintEventItem(BaseModel):
@@ -116,6 +117,9 @@ class ComplaintSummary(BaseModel):
     address_text: str | None = None
     distance_meters: float | None = None
     thumbnail_url: str | None = None
+    master_complaint_id: uuid.UUID | None = None
+    master_ticket_id: str | None = None
+    viewer_has_supported: bool = False
     created_at: datetime
     updated_at: datetime
 
@@ -132,3 +136,65 @@ class ComplaintListResponse(BaseModel):
     page_size: int
     city_code: str
     items: list[ComplaintSummary]
+
+
+class SupportToggleResponse(BaseModel):
+    complaint_id: uuid.UUID
+    ticket_id: str
+    supported: bool
+    supporter_count: int
+    priority_score: float
+    priority_band: str
+    points_awarded: int = 0
+    total_points: int = 0
+    message: str
+
+
+class NearbyDuplicateQuery(BaseModel):
+    title: str = Field(default="", max_length=200)
+    description: str = Field(default="", max_length=4000)
+    category_code: str = Field(..., min_length=2, max_length=64)
+    city_code: str | None = Field(default=None, max_length=16)
+    lat: float | None = Field(default=None, ge=-90.0, le=90.0)
+    lng: float | None = Field(default=None, ge=-180.0, le=180.0)
+    ward_number: int | None = Field(default=None, ge=1)
+    radius_meters: int | None = Field(default=None, ge=25, le=2000)
+    similarity_threshold: float | None = Field(default=None, ge=0.0, le=1.0)
+
+
+class DuplicateCandidateItem(BaseModel):
+    id: uuid.UUID
+    ticket_id: str
+    title: str
+    description: str
+    status: str
+    supporter_count: int
+    priority_band: str
+    ward_number: int | None = None
+    distance_meters: float | None = None
+    similarity_score: float
+    created_at: datetime
+
+
+class NearbyDuplicatesResponse(BaseModel):
+    matches: list[DuplicateCandidateItem] = Field(default_factory=list)
+    threshold: float
+    radius_meters: int
+    embedding_provider: str
+
+
+class MergeComplaintPayload(BaseModel):
+    target_master_id: uuid.UUID
+    note: str | None = Field(default=None, max_length=500)
+
+
+class MergeComplaintResponse(BaseModel):
+    source_complaint_id: uuid.UUID
+    source_ticket_id: str
+    master_complaint_id: uuid.UUID
+    master_ticket_id: str
+    master_supporter_count: int
+    master_priority_score: float
+    master_priority_band: str
+    transferred_supporters: int
+    message: str

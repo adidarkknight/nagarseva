@@ -418,7 +418,19 @@
     "wardAutoOption": "मानचित्र पिन से स्वतः वार्ड पहचानें",
     "wardOptionLabel": "वार्ड {num} — {name}",
     "landmarkLabel": "लैंडमार्क / सड़क का पता",
-    "landmarkPlaceholder": "मकान नं., चौक या नजदीकी पहचान"
+    "landmarkPlaceholder": "मकान नं., चौक या नजदीकी पहचान",
+    "checkingDuplicates": "आस-पास की समान शिकायतें जाँची जा रही हैं…",
+    "duplicateAlertTitle": "मिलती-जुलती समस्या पहले से दर्ज है — क्या आप +1 समर्थन देंगे?",
+    "duplicateAlertSubtitle": "पास में पहले से ऐसी खुली शिकायत मौजूद है। इसका समर्थन करने से प्राथमिकता तुरंत बढ़ेगी।",
+    "similarityPct": "{pct}% मिलान",
+    "distanceMShort": "{val} मी दूर",
+    "supportersCountShort": "{count} समर्थक",
+    "supportInsteadBtn": "+1 समर्थन दें",
+    "ptsUnit": "अंक",
+    "supportFailedError": "अभी समर्थन दर्ज नहीं हो सका।",
+    "fileAnywayBtn": "फिर भी नई दर्ज करें",
+    "linkedRelatedTicket": "संबंधित रिपोर्ट {ticketId} से जोड़ा गया।",
+    "showSimilarBtn": "समान देखें"
   },
   "feed": {
     "searchPlaceholder": "टिकट आईडी, शीर्षक या लैंडमार्क खोजें…",
@@ -470,6 +482,21 @@
     "slaShort": "{hours}घं SLA",
     "pageOf": "पृष्ठ {page} / {total}",
     "prevBtn": "पिछला",
-    "nextBtn": "अगला"
+    "nextBtn": "अगला",
+    "signInToSupport": "मौजूदा शिकायतों का समर्थन करने के लिए साइन इन करें।",
+    "ptsShort": "अंक",
+    "mergedIntoBadge": "मर्ज -> {ticketId}",
+    "supportedBtn": "समर्थित",
+    "supportPlusOne": "+1 समर्थन",
+    "mergeBtn": "मर्ज करें",
+    "mergeModalTitle": "डुप्लिकेट शिकायत मर्ज करें",
+    "mergeSourceLabel": "मर्ज की जा रही: {ticketId}: {title}",
+    "mergeMasterSelectLabel": "मुख्य (मास्टर) शिकायत चुनें",
+    "mergeSelectPlaceholder": "मास्टर शिकायत चुनें…",
+    "mergeNoteLabel": "मर्ज टिप्पणी (वैकल्पिक)",
+    "mergeNotePlaceholder": "कारण या सत्यापन टिप्पणी",
+    "cancelBtn": "रद्द करें",
+    "mergeConfirmBtn": "मर्ज की पुष्टि करें",
+    "mergeFailed": "शिकायत मर्ज करने में विफल।"
   }
 }
