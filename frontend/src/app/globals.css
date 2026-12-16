@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 210 33% 98%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 47% 11%;
+    /* Civic deep blue */
+    --primary: 221 72% 33%;
+    --primary-foreground: 210 40% 98%;
+    /* Water teal */
+    --secondary: 175 84% 29%;
+    --secondary-foreground: 0 0% 100%;
+    --muted: 210 25% 93%;
+    --muted-foreground: 215 20% 38%;
+    --accent: 187 72% 92%;
+    --accent-foreground: 187 82% 22%;
+    --destructive: 0 74% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --civic-blue: 221 72% 33%;
+    --civic-teal: 175 84% 29%;
+    --civic-resolved: 142 72% 29%;
+    --civic-pending: 35 92% 40%;
+    --civic-danger: 0 74% 46%;
+    --border: 214 24% 86%;
+    --input: 214 24% 86%;
+    --ring: 221 72% 38%;
+    --radius: 0.75rem;
+  }
+
+  .dark {
+    --background: 222 42% 8%;
+    --foreground: 210 35% 96%;
+    --card: 222 36% 12%;
+    --card-foreground: 210 35% 96%;
+    --popover: 222 36% 12%;
+    --popover-foreground: 210 35% 96%;
+    --primary: 217 86% 62%;
+    --primary-foreground: 222 47% 10%;
+    --secondary: 174 72% 42%;
+    --secondary-foreground: 222 47% 10%;
+    --muted: 217 28% 18%;
+    --muted-foreground: 215 20% 70%;
+    --accent: 187 42% 20%;
+    --accent-foreground: 185 80% 84%;
+    --destructive: 0 76% 56%;
+    --destructive-foreground: 0 0% 100%;
+    --civic-blue: 217 86% 62%;
+    --civic-teal: 174 72% 42%;
+    --civic-resolved: 142 64% 48%;
+    --civic-pending: 38 92% 55%;
+    --civic-danger: 0 76% 56%;
+    --border: 217 26% 22%;
+    --input: 217 26% 22%;
+    --ring: 217 86% 62%;
+  }
+}
+
+/* STRICT APP-SHELL RULE: zero page-level scrolling on html/body */
+html,
+body {
+  height: 100dvh;
+  max-height: 100dvh;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+  }
+}

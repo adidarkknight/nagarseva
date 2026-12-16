@@ -1,0 +1,54 @@
+{
+  "app": {
+    "name": "NagarSeva",
+    "tagline": "Civic Services & Water Crisis Platform",
+    "offlineBanner": "You are offline. Drafts are saved locally and will sync when back online.",
+    "demoBadge": "Demo shell"
+  },
+  "nav": {
+    "home": "Home",
+    "complaints": "Complaints",
+    "file": "File",
+    "water": "Water",
+    "profile": "Profile"
+  },
+  "actions": {
+    "sos": "SOS",
+    "sosLabel": "Open emergency SOS helplines",
+    "ai": "AI Help",
+    "aiLabel": "Open AI civic assistant",
+    "languageLabel": "Switch language",
+    "themeLight": "Switch to light theme",
+    "themeDark": "Switch to dark theme",
+    "toggleSkeleton": "Preview loading skeletons",
+    "close": "Close"
+  },
+  "shell": {
+    "cityLabel": "Indore (IND)",
+    "languageStubTitle": "Language Switcher",
+    "languageStubBody": "8 Indian languages (en, hi, mr, ta, te, bn, gu, pa) will be wired in T-004.",
+    "sosTitle": "Emergency SOS Helplines",
+    "sosSubtitle": "One-tap emergency access (works offline without login).",
+    "sosNote": "Full helpline catalog & live location sharing activate in T-035.",
+    "aiTitle": "NagarSeva AI Assistant",
+    "aiSubtitle": "Voice & multilingual civic helper.",
+    "aiNote": "Tool-calling complaint drafting, RAG schemes & tanker chat activate in T-027.",
+    "rightPanelTitle": "City Pulse",
+    "rightPanelWater": "Water Tanker Dispatch",
+    "rightPanelWaterDesc": "Smart batching & crisis index ready in Phase 4.",
+    "rightPanelCivic": "Transparent SLA",
+    "rightPanelCivicDesc": "Proof-based closures & live timelines in Phase 2–3."
+  },
+  "home": {
+    "tabOverview": "Overview",
+    "tabMetrics": "City Stats",
+    "tabUpdates": "Updates",
+    "heroTitle": "Citizen-First Civic Platform",
+    "heroDesc": "Report civic issues, track real proof-based closures, and order batched water tankers.",
+    "statResolved": "Resolved",
+    "statPending": "Pending",
+    "statTankers": "Litres Saved",
+    "quickFile": "+ File Complaint",
+    "quickWater": "Order Water Tanker"
+  }
+}

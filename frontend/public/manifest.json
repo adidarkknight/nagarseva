@@ -1,0 +1,18 @@
+{
+  "name": "NagarSeva",
+  "short_name": "NagarSeva",
+  "description": "Civic Services and Water Crisis Platform for Indian Municipal Corporations",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#f6f9fc",
+  "theme_color": "#173c8a",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
