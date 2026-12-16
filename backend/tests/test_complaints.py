@@ -510,7 +510,7 @@ async def test_support_toggle_once_per_user_priority_and_daily_cap(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {owner_token}", "X-City": "IND"},
             json={
-                "category_code": "roads",
+                "category_code": "roads_streetlights",
                 "title": "Large pothole near Sarafa lane",
                 "description": "Vehicle suspension damage near main corner.",
                 "lat": 22.7185,
@@ -597,7 +597,7 @@ async def test_nearby_duplicate_detection_and_linked_duplicate_submission(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
             json={
-                "category_code": "water",
+                "category_code": "water_drainage",
                 "title": "Main water pipeline burst near Chhappan Dukan road",
                 "description": "Clean drinking water flooding the street since morning.",
                 "lat": 22.7244,
@@ -613,7 +613,7 @@ async def test_nearby_duplicate_detection_and_linked_duplicate_submission(
             "/api/v1/complaints/nearby-duplicates",
             headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
             json={
-                "category_code": "water",
+                "category_code": "water_drainage",
                 "title": "Main water pipeline burst near Chhappan Dukan road",
                 "description": "Clean drinking water flooding the street since 7am today.",
                 "lat": 22.7246,
@@ -629,7 +629,7 @@ async def test_nearby_duplicate_detection_and_linked_duplicate_submission(
             "/api/v1/complaints/nearby-duplicates",
             headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
             json={
-                "category_code": "water",
+                "category_code": "water_drainage",
                 "title": "Main water pipeline burst near Chhappan Dukan road",
                 "description": "Clean drinking water flooding the street since morning.",
                 "lat": 22.7650,
@@ -644,7 +644,7 @@ async def test_nearby_duplicate_detection_and_linked_duplicate_submission(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
             json={
-                "category_code": "water",
+                "category_code": "water_drainage",
                 "title": "Main water pipeline burst near Chhappan Dukan road",
                 "description": "Clean drinking water flooding the street since 7am today.",
                 "lat": 22.7246,
@@ -697,7 +697,7 @@ async def test_staff_merge_duplicate_transfers_supporters_and_blocks_citizens(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {citizen_1}", "X-City": "IND"},
             json={
-                "category_code": "garbage",
+                "category_code": "sanitation_garbage",
                 "title": "Overflowing garbage bin outside 56 Dukan",
                 "description": "Waste spilling onto footpath.",
                 "lat": 22.7244,
@@ -708,7 +708,7 @@ async def test_staff_merge_duplicate_transfers_supporters_and_blocks_citizens(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {citizen_2}", "X-City": "IND"},
             json={
-                "category_code": "garbage",
+                "category_code": "sanitation_garbage",
                 "title": "Garbage overflow near 56 Dukan entrance",
                 "description": "Needs urgent morning cleanup.",
                 "lat": 22.7245,
