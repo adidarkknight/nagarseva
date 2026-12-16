@@ -3,15 +3,16 @@
 from __future__ import annotations
 
 import uuid
+from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.city import extract_city_code
-from app.core.deps import get_optional_user, require_approved_account
+from app.core.deps import get_optional_user, require_approved_account, require_roles
 from app.core.i18n import resolve_language
-from app.db.models import Complaint, User
+from app.db.models import City, Complaint, User
 from app.db.session import get_db
 from app.schemas.complaints import (
     CategoryItem,
@@ -26,6 +27,7 @@ from app.services.complaints import (
     list_complaints,
     list_localized_categories,
 )
+from app.services.priority import recompute_open_city_priorities
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
 
@@ -92,6 +94,11 @@ async def list_city_complaints(
     priority_band: str | None = Query(default=None),
     q: str | None = Query(default=None, max_length=120),
     mine: bool = Query(default=False),
+    date_from: datetime | None = Query(default=None),
+    date_to: datetime | None = Query(default=None),
+    lat: float | None = Query(default=None, ge=-90.0, le=90.0),
+    lng: float | None = Query(default=None, ge=-180.0, le=180.0),
+    radius_meters: int = Query(default=2000, ge=100, le=25000),
     sort: ComplaintSort = Query(default="priority"),
     page: int = Query(default=1, ge=1),
     page_size: int = Query(default=20, ge=1, le=50),
@@ -112,10 +119,39 @@ async def list_city_complaints(
         priority_band=priority_band,
         q=q,
         mine=mine,
+        date_from=date_from,
+        date_to=date_to,
+        lat=lat,
+        lng=lng,
+        radius_meters=radius_meters,
         sort=sort,
         page=page,
         page_size=page_size,
     )
+
+
+@router.post(
+    "/recompute-priorities",
+    summary="Recompute priority scores and bands for open complaints (staff/scheduler)",
+)
+async def trigger_priority_recompute(
+    request: Request,
+    city_code: str | None = Query(default=None),
+    _staff: User = Depends(require_roles("admin", "super_admin", "dept_officer")),
+    db: AsyncSession = Depends(get_db),
+) -> dict[str, object]:
+    extracted_city, _ = extract_city_code(request, allow_all=True)
+    target_code = (city_code or extracted_city or "ALL").strip().upper()
+    target_city_id = None
+    if target_code != "ALL":
+        city = await db.scalar(select(City.id).where(City.code == target_code))
+        if city is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND, detail=f"Unknown city '{target_code}'"
+            )
+        target_city_id = city
+    updated = await recompute_open_city_priorities(db, city_id=target_city_id)
+    return {"updated": updated, "city_code": target_code}
 
 
 @router.get(

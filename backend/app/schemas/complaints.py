@@ -114,6 +114,8 @@ class ComplaintSummary(BaseModel):
     lat: float | None = None
     lng: float | None = None
     address_text: str | None = None
+    distance_meters: float | None = None
+    thumbnail_url: str | None = None
     created_at: datetime
     updated_at: datetime
 

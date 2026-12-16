@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import math
 import secrets
 import uuid
 from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException, status
-from sqlalchemy import func, or_, select
+from geoalchemy2.types import Geography
+from sqlalchemy import case, cast, func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.adapters.storage import get_storage_provider
@@ -38,19 +40,25 @@ from app.schemas.complaints import (
     CreateComplaintPayload,
     SubcategoryItem,
 )
+from app.services.priority import (
+    CLOSED_STATUSES,
+    compute_priority_score,
+    count_nearby_open_complaints,
+)
+from app.services.priority import priority_band_for_score as priority_band_for_score
 
 _TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
 _STAFF_ROLES = {"admin", "super_admin", "dept_officer"}
 
 
-def priority_band_for_score(score: float) -> str:
-    if score >= 35.0:
-        return "critical"
-    if score >= 22.0:
-        return "high"
-    if score >= 12.0:
-        return "medium"
-    return "low"
+def _haversine_meters(lat1: float, lng1: float, lat2: float, lng2: float) -> float:
+    earth_r = 6_371_000.0
+    p1 = math.radians(lat1)
+    p2 = math.radians(lat2)
+    dp = math.radians(lat2 - lat1)
+    dl = math.radians(lng2 - lng1)
+    a = math.sin(dp / 2) ** 2 + math.cos(p1) * math.cos(p2) * math.sin(dl / 2) ** 2
+    return round(2 * earth_r * math.atan2(math.sqrt(a), math.sqrt(1 - a)), 1)
 
 
 async def generate_unique_ticket_id(city_code: str, db: AsyncSession) -> str:
@@ -144,16 +152,35 @@ async def _hydrate_complaints(
     *,
     viewer: User | None,
     lang: str,
+    near_lat: float | None = None,
+    near_lng: float | None = None,
 ) -> list[ComplaintSummary]:
     if not complaints:
         return []
 
+    comp_ids = [c.id for c in complaints]
     city_ids = {c.city_id for c in complaints}
     ward_ids = {c.ward_id for c in complaints if c.ward_id}
     dept_ids = {c.department_id for c in complaints if c.department_id}
     cat_ids = {c.category_id for c in complaints}
     sub_ids = {c.subcategory_id for c in complaints if c.subcategory_id}
     user_ids = {c.user_id for c in complaints if c.user_id}
+
+    thumbs: dict[uuid.UUID, str] = {}
+    media_thumb_rows = (
+        await db.execute(
+            select(ComplaintMedia)
+            .where(
+                ComplaintMedia.complaint_id.in_(comp_ids),
+                ComplaintMedia.media_type == "image",
+                ComplaintMedia.public_url.is_not(None),
+            )
+            .order_by(ComplaintMedia.created_at.asc())
+        )
+    ).scalars().all()
+    for mr in media_thumb_rows:
+        if mr.complaint_id and mr.complaint_id not in thumbs and mr.public_url:
+            thumbs[mr.complaint_id] = mr.public_url
 
     cities = {
         row.id: row
@@ -274,6 +301,17 @@ async def _hydrate_complaints(
                 lat=comp.lat,
                 lng=comp.lng,
                 address_text=comp.address_text,
+                distance_meters=(
+                    _haversine_meters(near_lat, near_lng, comp.lat, comp.lng)
+                    if (
+                        near_lat is not None
+                        and near_lng is not None
+                        and comp.lat is not None
+                        and comp.lng is not None
+                    )
+                    else None
+                ),
+                thumbnail_url=thumbs.get(comp.id),
                 created_at=comp.created_at,
                 updated_at=comp.updated_at,
             )
@@ -357,12 +395,20 @@ async def create_complaint(
     sla_due_at = now + timedelta(hours=sla_hours)
 
     sev_flag = payload.severity_flag or bool(sub and sub.severity_flag)
-    priority_score = float(cat.priority_weight)
-    if sev_flag:
-        priority_score += float(settings.PRIORITY_W_SEVERITY)
-    if payload.vulnerable_area_flag:
-        priority_score += float(settings.PRIORITY_W_VULNERABLE)
-    priority_band = priority_band_for_score(priority_score)
+    nearby_count = await count_nearby_open_complaints(
+        db, city_id=city.id, lat=payload.lat, lng=payload.lng
+    )
+    priority_score, priority_band = compute_priority_score(
+        category_weight=float(cat.priority_weight),
+        supporter_count=0,
+        nearby_count=nearby_count,
+        created_at=now,
+        sla_due_at=sla_due_at,
+        severity_flag=sev_flag,
+        vulnerable_area_flag=payload.vulnerable_area_flag,
+        status="submitted",
+        now=now,
+    )
 
     ticket_id = await generate_unique_ticket_id(city.code, db)
     point_geom = (
@@ -482,6 +528,11 @@ async def list_complaints(
     priority_band: str | None = None,
     q: str | None = None,
     mine: bool = False,
+    date_from: datetime | None = None,
+    date_to: datetime | None = None,
+    lat: float | None = None,
+    lng: float | None = None,
+    radius_meters: int = 2000,
     sort: ComplaintSort = "priority",
     page: int = 1,
     page_size: int = 20,
@@ -519,6 +570,16 @@ async def list_complaints(
         stmt = stmt.where(Complaint.status == status_filter.strip().lower())
     if priority_band:
         stmt = stmt.where(Complaint.priority_band == priority_band.strip().lower())
+    if date_from is not None:
+        stmt = stmt.where(Complaint.created_at >= date_from)
+    if date_to is not None:
+        stmt = stmt.where(Complaint.created_at <= date_to)
+    if lat is not None and lng is not None:
+        pt_geog = cast(func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326), Geography)
+        stmt = stmt.where(
+            Complaint.location.is_not(None),
+            func.ST_DWithin(cast(Complaint.location, Geography), pt_geog, radius_meters),
+        )
     if mine:
         if viewer is None:
             raise HTTPException(
@@ -539,12 +600,13 @@ async def list_complaints(
 
     total = int((await db.scalar(select(func.count()).select_from(stmt.subquery()))) or 0)
 
+    is_open_rank = case((Complaint.status.in_(CLOSED_STATUSES), 1), else_=0)
     order_clause = (
         (Complaint.supporter_count.desc(), Complaint.created_at.desc())
         if sort == "most_supported"
         else (Complaint.created_at.desc(),)
         if sort == "newest"
-        else (Complaint.created_at.asc(),)
+        else (is_open_rank.asc(), Complaint.created_at.asc())
         if sort == "oldest_pending"
         else (Complaint.priority_score.desc(), Complaint.created_at.desc())
     )
@@ -558,7 +620,9 @@ async def list_complaints(
         .scalars()
         .all()
     )
-    items = await _hydrate_complaints(db, rows, viewer=viewer, lang=lang)
+    items = await _hydrate_complaints(
+        db, rows, viewer=viewer, lang=lang, near_lat=lat, near_lng=lng
+    )
     return ComplaintListResponse(
         total=total, page=page, page_size=page_size, city_code=city.code, items=items
     )

@@ -5,6 +5,7 @@ from __future__ import annotations
 import re
 import uuid
 from collections.abc import AsyncIterator
+from datetime import UTC, datetime, timedelta
 
 import pytest
 from httpx import AsyncClient
@@ -22,6 +23,7 @@ from app.db.models import (
 )
 from app.db.session import dispose_engine, get_session_factory
 from app.services.complaints import priority_band_for_score
+from app.services.priority import compute_priority_score
 
 
 @pytest.fixture(autouse=True)
@@ -74,6 +76,56 @@ def test_priority_band_thresholds() -> None:
     assert priority_band_for_score(15.0) == "medium"
     assert priority_band_for_score(25.0) == "high"
     assert priority_band_for_score(36.0) == "critical"
+
+
+def test_priority_score_engine_factors_and_sla_breach() -> None:
+    now = datetime(2026, 12, 16, 12, 0, tzinfo=UTC)
+    base_score, base_band = compute_priority_score(
+        category_weight=10.0,
+        supporter_count=0,
+        nearby_count=0,
+        created_at=now,
+        sla_due_at=now + timedelta(hours=24),
+        now=now,
+    )
+    assert base_score == 10.0
+    assert base_band == "low"
+
+    aged_score, _ = compute_priority_score(
+        category_weight=10.0,
+        supporter_count=0,
+        nearby_count=0,
+        created_at=now - timedelta(hours=2),
+        sla_due_at=now + timedelta(hours=22),
+        now=now,
+    )
+    assert aged_score == 10.1
+
+    boosted_score, boosted_band = compute_priority_score(
+        category_weight=10.0,
+        supporter_count=5,
+        nearby_count=3,
+        created_at=now - timedelta(hours=20),
+        sla_due_at=now - timedelta(hours=4),
+        severity_flag=True,
+        vulnerable_area_flag=True,
+        status="in_progress",
+        now=now,
+    )
+    # 10 + supporters + nearby + severity(15) + vulnerable(10) + sla_breach(20) + overdue
+    assert boosted_score >= 60.0
+    assert boosted_band == "critical"
+
+    resolved_score, _ = compute_priority_score(
+        category_weight=10.0,
+        supporter_count=0,
+        nearby_count=0,
+        created_at=now - timedelta(hours=72),
+        sla_due_at=now - timedelta(hours=24),
+        status="resolved",
+        now=now,
+    )
+    assert resolved_score == 10.0
 
 
 async def test_localized_categories_listing(client: AsyncClient) -> None:
@@ -255,3 +307,132 @@ async def test_pending_gate_and_anonymous_reporter_visibility(client: AsyncClien
             user_ids=[pending_uid] if pending_uid else None,
             phones=[phone],
         )
+
+
+async def test_feed_filters_sorting_near_me_and_priority_recompute(client: AsyncClient) -> None:
+    cit_token = await _login_demo(client, "ind_citizen_1")
+    adm_token = await _login_demo(client, "ind_admin")
+    cit_headers = {"Authorization": f"Bearer {cit_token}", "X-City": "IND"}
+    adm_headers = {"Authorization": f"Bearer {adm_token}", "X-City": "IND"}
+    created_ids: list[str] = []
+    try:
+        # 1. Lower priority complaint far from Rajwada (Ward 1 area), higher supporters later
+        c_low = await client.post(
+            "/api/v1/complaints",
+            json={
+                "title": "Streetlight flicker in Ward 1 lane",
+                "description": "Pole bulb flickering near north edge park.",
+                "category_code": "roads_streetlights",
+                "lat": 22.7550,
+                "lng": 75.8150,
+            },
+            headers=cit_headers,
+        )
+        assert c_low.status_code == 201, c_low.text
+        low_id = c_low.json()["id"]
+        created_ids.append(low_id)
+
+        # 2. High priority complaint near Rajwada center (22.7196, 75.8577)
+        c_high = await client.post(
+            "/api/v1/complaints",
+            json={
+                "title": "Open manhole near Rajwada temple",
+                "description": "Dangerous uncovered manhole in heavy pedestrian zone.",
+                "category_code": "water_drainage",
+                "lat": 22.7198,
+                "lng": 75.8579,
+                "severity_flag": True,
+                "vulnerable_area_flag": True,
+            },
+            headers=cit_headers,
+        )
+        assert c_high.status_code == 201, c_high.text
+        high_id = c_high.json()["id"]
+        created_ids.append(high_id)
+
+        # Boost supporter_count on low_id directly to verify most_supported vs priority sorting
+        sf = get_session_factory()
+        async with sf() as db:
+            row_low = await db.scalar(select(Complaint).where(Complaint.id == uuid.UUID(low_id)))
+            assert row_low is not None
+            row_low.supporter_count = 12
+            await db.commit()
+
+        # Staff recompute endpoint must succeed for admin and return updated >= 2
+        rec = await client.post(
+            "/api/v1/complaints/recompute-priorities",
+            params={"city_code": "IND"},
+            headers=adm_headers,
+        )
+        assert rec.status_code == 200, rec.text
+        assert rec.json()["updated"] >= 2
+
+        # Citizen calling staff recompute must fail 403
+        forbidden_rec = await client.post(
+            "/api/v1/complaints/recompute-priorities",
+            headers=cit_headers,
+        )
+        assert forbidden_rec.status_code == 403
+
+        # Sort by priority -> high_id comes before low_id
+        prio_list = await client.get(
+            "/api/v1/complaints",
+            params={"sort": "priority", "page_size": 50},
+            headers={"X-City": "IND"},
+        )
+        assert prio_list.status_code == 200
+        prio_ids = [item["id"] for item in prio_list.json()["items"]]
+        assert prio_ids.index(high_id) < prio_ids.index(low_id)
+
+        # Sort by most_supported -> low_id (12 supporters) comes before high_id (0)
+        supp_list = await client.get(
+            "/api/v1/complaints",
+            params={"sort": "most_supported", "page_size": 50},
+            headers={"X-City": "IND"},
+        )
+        assert supp_list.status_code == 200
+        supp_ids = [item["id"] for item in supp_list.json()["items"]]
+        assert supp_ids.index(low_id) < supp_ids.index(high_id)
+
+        # Sort newest vs oldest_pending
+        newest_list = await client.get(
+            "/api/v1/complaints",
+            params={"sort": "newest", "page_size": 50},
+            headers={"X-City": "IND"},
+        )
+        oldest_list = await client.get(
+            "/api/v1/complaints",
+            params={"sort": "oldest_pending", "page_size": 50},
+            headers={"X-City": "IND"},
+        )
+        newest_ids = [item["id"] for item in newest_list.json()["items"]]
+        oldest_ids = [item["id"] for item in oldest_list.json()["items"]]
+        assert newest_ids.index(high_id) < newest_ids.index(low_id)
+        assert oldest_ids.index(low_id) < oldest_ids.index(high_id)
+
+        # Near-me PostGIS ST_DWithin around Rajwada (500m) includes high_id and excludes low_id
+        near_res = await client.get(
+            "/api/v1/complaints",
+            params={"lat": 22.7196, "lng": 75.8577, "radius_meters": 500},
+            headers={"X-City": "IND"},
+        )
+        assert near_res.status_code == 200
+        near_items = near_res.json()["items"]
+        near_ids = {item["id"] for item in near_items}
+        assert high_id in near_ids
+        assert low_id not in near_ids
+        high_item = next(item for item in near_items if item["id"] == high_id)
+        assert high_item["distance_meters"] is not None
+        assert high_item["distance_meters"] < 100.0
+
+        # Date filter in future yields 0 results
+        future = (datetime.now(UTC) + timedelta(days=1)).isoformat()
+        date_empty = await client.get(
+            "/api/v1/complaints",
+            params={"date_from": future},
+            headers={"X-City": "IND"},
+        )
+        assert date_empty.status_code == 200
+        assert date_empty.json()["total"] == 0
+    finally:
+        await _cleanup_complaints_by_ids(created_ids)

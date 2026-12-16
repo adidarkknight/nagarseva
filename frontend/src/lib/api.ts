@@ -879,8 +879,20 @@ export interface ComplaintSummary {
   lat: number | null;
   lng: number | null;
   address_text: string | null;
+  distance_meters: number | null;
+  thumbnail_url: string | null;
   created_at: string;
   updated_at: string;
+}
+
+export type ComplaintSort = "priority" | "most_supported" | "newest" | "oldest_pending";
+
+export interface ComplaintListResponse {
+  total: number;
+  page: number;
+  page_size: number;
+  city_code: string;
+  items: ComplaintSummary[];
 }
 
 export interface ComplaintDetailResponse extends ComplaintSummary {
@@ -936,6 +948,60 @@ export async function createComplaint(
     cityCode,
     lang,
   });
+}
+
+export async function fetchComplaints(
+  params: {
+    cityCode?: string;
+    categoryCode?: string;
+    wardNumber?: number | null;
+    status?: string;
+    priorityBand?: string;
+    q?: string;
+    mine?: boolean;
+    dateFrom?: string;
+    dateTo?: string;
+    lat?: number | null;
+    lng?: number | null;
+    radiusMeters?: number;
+    sort?: ComplaintSort;
+    page?: number;
+    pageSize?: number;
+  },
+  lang?: string
+): Promise<ComplaintListResponse> {
+  const qs = new URLSearchParams();
+  if (params.cityCode) qs.set("city_code", params.cityCode);
+  if (params.categoryCode) qs.set("category_code", params.categoryCode);
+  if (params.wardNumber != null) qs.set("ward_number", String(params.wardNumber));
+  if (params.status) qs.set("status", params.status);
+  if (params.priorityBand) qs.set("priority_band", params.priorityBand);
+  if (params.q?.trim()) qs.set("q", params.q.trim());
+  if (params.mine) qs.set("mine", "true");
+  if (params.dateFrom) qs.set("date_from", params.dateFrom);
+  if (params.dateTo) qs.set("date_to", params.dateTo);
+  if (params.lat != null && params.lng != null) {
+    qs.set("lat", String(params.lat));
+    qs.set("lng", String(params.lng));
+    if (params.radiusMeters) qs.set("radius_meters", String(params.radiusMeters));
+  }
+  if (params.sort) qs.set("sort", params.sort);
+  if (params.page) qs.set("page", String(params.page));
+  if (params.pageSize) qs.set("page_size", String(params.pageSize));
+  const query = qs.toString();
+  return apiFetch<ComplaintListResponse>(`/complaints${query ? `?${query}` : ""}`, {
+    cityCode: params.cityCode,
+    lang,
+  });
+}
+
+export async function recomputeCityPriorities(
+  cityCode: string
+): Promise<{ updated: number; city_code: string }> {
+  return apiFetch<{ updated: number; city_code: string }>(
+    `/complaints/recompute-priorities?city_code=${encodeURIComponent(cityCode)}`,
+    { method: "POST", cityCode }
+  );
 }
 
 export async function searchNominatimPlaces(
