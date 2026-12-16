@@ -18,7 +18,7 @@ The GitHub CI "backend" job fails in the pytest step. Many tests (for example te
 1. Reproduce the GitHub CI `backend` job failure (`24 failed, 22 passed`) locally by running `pytest` without `.env` hosted credentials against `localhost:5432/nagarseva_test`.
 2. Isolate `pytest` completely from `.env` and hosted Supabase/Upstash/cloud keys in `backend/app/core/config.py` and `backend/tests/conftest.py`, defaulting all external providers to mock/console and refusing non-local DB/Redis hosts.
 3. Fix the real test bug in `backend/tests/test_health.py::test_default_settings_match_addendum_and_adapters` where CI `STT_PROVIDER=mock` / `TTS_PROVIDER=mock` / `TRANSLATE_PROVIDER=mock` env overrides leaked into `Settings(_env_file=None)`.
-4. Add `postgis/postgis:16-3.4` (with `postgresql-16-pgvector` + `postgis`/`vector`/`uuid-ossp` extensions) and `redis:7-alpine` service containers, CI env vars, `alembic upgrade head`, and `python -m seed.run_seed` to `.github/workflows/ci.yml`.
+4. Add `pgvector/pgvector:pg16` (with `postgresql-16-postgis-3` + `postgis`/`vector`/`uuid-ossp` extensions) and `redis:7-alpine` service containers, CI env vars, `alembic upgrade head`, and `python -m seed.run_seed` to `.github/workflows/ci.yml`.
 5. Run local lint/unit/i18n checks, push to `origin main`, monitor all 3 GitHub Actions jobs (`i18n-parity`, `backend`, `frontend`), and fix any remaining CI issue until all 3 checks pass cleanly.
 
 ## 3. What changed
@@ -26,7 +26,7 @@ The GitHub CI "backend" job fails in the pytest step. Many tests (for example te
 - `context/logs/ci-backend-services-fix.md`: This log file.
 
 ### Files modified
-- `.github/workflows/ci.yml`: Added `postgres` (`postgis/postgis:16-3.4`) and `redis` (`redis:7-alpine`) service containers, setup step installing `postgresql-16-pgvector` and creating `postgis`, `vector`, and `uuid-ossp` extensions, mock/CI env vars (`DEMO_MODE=true`, mock providers, local DB/Redis URLs, zero real secrets), `alembic upgrade head`, `python -m seed.run_seed`, and `ruff check app tests seed` before `pytest -q`.
+- `.github/workflows/ci.yml`: Added `postgres` (`pgvector/pgvector:pg16`) and `redis` (`redis:7-alpine`) service containers, setup step installing `postgresql-16-postgis-3` and creating `postgis`, `vector`, and `uuid-ossp` extensions, mock/CI env vars (`DEMO_MODE=true`, mock providers, local DB/Redis URLs, zero real secrets), `alembic upgrade head`, `python -m seed.run_seed`, and `ruff check app tests seed` before `pytest -q`.
 - `backend/app/core/config.py`: Added `_resolve_env_file()` to skip `.env` loading when `"pytest" in sys.modules` or `NAGARSEVA_DISABLE_DOTENV=1`; updated `parse_database_url()` to respect `sslmode=disable`/`ssl=false` and treat `postgres` service hostname consistently.
 - `backend/tests/conftest.py`: Isolated pytest before importing `app.main` — disables `.env`, routes `DATABASE_URL`/`REDIS_URL` to `TEST_DATABASE_URL`/`TEST_REDIS_URL` or local `localhost` test URLs, enforces `assert_non_hosted_test_url()` rejecting Supabase/Upstash/remote hosts, clears external API credentials, sets mock providers (`DEMO_MODE=true`), and flushes stale `rl:*` keys in local/CI Redis at session start.
 - `backend/tests/test_health.py`: Fixed `test_default_settings_match_addendum_and_adapters` using `monkeypatch.delenv` so mock CI env vars do not break default Settings verification, and added `test_tests_isolated_from_hosted_supabase_and_upstash`.
@@ -51,7 +51,7 @@ The GitHub CI "backend" job fails in the pytest step. Many tests (for example te
 - Pending GitHub CI run verification after commit and push.
 
 ## 6. Decisions and assumptions
-- Used `postgis/postgis:16-3.4` + `docker exec ... apt-get install -y --no-install-recommends postgresql-16-pgvector` in `.github/workflows/ci.yml` (matching `backend/docker/postgres.Dockerfile`) rather than relying on an unofficial third-party Docker Hub image.
+- Used `pgvector/pgvector:pg16` + `docker exec ... apt-get install -y --no-install-recommends postgresql-16-postgis-3` in `.github/workflows/ci.yml` because `postgis/postgis:16-3.4` targets archived Debian Bullseye (`bullseye-pgdg` returned 404 in run `49860547302`), whereas `pgvector/pgvector:pg16` targets active Debian Bookworm.
 - Local Windows environment has no Docker and no local Postgres/Redis daemon (`make infra` targets hosted Postgres/Redis in `.env` during dev); therefore the full seeded `pytest` run against clean Postgres+PostGIS+pgvector+Redis service containers executes in GitHub Actions `backend`, while local `pytest` strictly enforces non-hosted URLs and passes all 23 unit/contract tests cleanly.
 
 ## 7. Problems, risks, TODOs

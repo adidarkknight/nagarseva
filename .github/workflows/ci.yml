@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: postgis/postgis:16-3.4
+        image: pgvector/pgvector:pg16
         env:
           POSTGRES_USER: nagarseva
           POSTGRES_PASSWORD: nagarseva_dev
@@ -76,11 +76,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Install pgvector and enable Postgres extensions
+      - name: Install PostGIS and enable Postgres extensions
         run: |
-          PG_CID=$(docker ps --format "{{.ID}} {{.Image}}" | awk '/postgis/{print $1; exit}')
+          PG_CID=$(docker ps --format "{{.ID}} {{.Image}}" | awk '/pgvector/{print $1; exit}')
           test -n "$PG_CID"
-          docker exec "$PG_CID" bash -c "apt-get update && apt-get install -y --no-install-recommends postgresql-16-pgvector && rm -rf /var/lib/apt/lists/*"
+          docker exec "$PG_CID" bash -c "apt-get update && apt-get install -y --no-install-recommends postgresql-16-postgis-3 && rm -rf /var/lib/apt/lists/*"
           docker exec "$PG_CID" psql -U nagarseva -d nagarseva_test -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
           docker exec "$PG_CID" psql -U nagarseva -d nagarseva_test -tAc "SELECT extname || ':' || extversion FROM pg_extension WHERE extname IN ('postgis', 'vector') ORDER BY extname;"
       - name: Install backend dependencies
