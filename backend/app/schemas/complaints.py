@@ -8,6 +8,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.proofs import WorkProofItem
 from app.schemas.sla import EscalationItem
 
 ComplaintSort = Literal["priority", "most_supported", "newest", "oldest_pending"]
@@ -158,6 +159,7 @@ class ComplaintDetailResponse(ComplaintSummary):
     media: list[ComplaintMediaItem] = Field(default_factory=list)
     links: list[ComplaintLinkItem] = Field(default_factory=list)
     escalations: list[EscalationItem] = Field(default_factory=list)
+    proofs: list[WorkProofItem] = Field(default_factory=list)
 
 
 class UpdateComplaintStatusPayload(BaseModel):

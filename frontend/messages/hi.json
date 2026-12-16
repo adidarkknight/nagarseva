@@ -556,7 +556,11 @@
     "slaPauseBtn": "SLA रोकें",
     "slaResumeBtn": "SLA शुरू करें",
     "slaPausedNotice": "SLA घड़ी रोक दी गई।",
-    "slaResumedNotice": "SLA घड़ी पुनः शुरू और समयसीमा समायोजित की गई।"
+    "slaResumedNotice": "SLA घड़ी पुनः शुरू और समयसीमा समायोजित की गई।",
+    "proofsTitle": "जियो-टैग समापन प्रमाण (कार्य पश्चात)",
+    "proofDistance": "स्थल से {meters} मी",
+    "proofCameraTag": "कैमरा कैप्चर",
+    "proofAdvisory": "सलाहकार जांच: {note}"
   },
   "ops": {
     "title": "अधिकारी डिस्पैच कंसोल",
@@ -687,6 +691,28 @@
     "openTicketBtn": "खोलें व प्रमाण जोड़ें",
     "startedSuccess": "टिकट {ticketId} पर कार्य शुरू दर्ज किया गया।",
     "availabilitySaved": "शिफ्ट स्थिति अपडेट हो गई।",
-    "addressMissing": "टिकट पर स्थान निर्देशांक सहेजे गए"
+    "addressMissing": "टिकट पर स्थान निर्देशांक सहेजे गए",
+    "uploadProofBtn": "कैमरा प्रमाण",
+    "proofSuccess": "{ticketId} का कार्य-पश्चात प्रमाण अपलोड हुआ। नागरिक सत्यापन के लिए भेजा गया।",
+    "slaOverdueShort": "{hours} घंटे विलंबित",
+    "proof": {
+      "title": "जियो-टैग कैमरा प्रमाण",
+      "subtitle": "शिकायत स्थल के 75 मीटर के भीतर लाइव इन-ऐप फोटो लें।",
+      "gpsHeading": "लाइव स्थल GPS",
+      "gpsRefreshBtn": "GPS रीफ्रेश करें",
+      "gpsReading": "GPS पढ़ा जा रहा है...",
+      "gpsMissing": "लोकेशन अनुमति आवश्यक है।",
+      "distanceLabel": "शिकायत स्थल से {meters} मी दूर",
+      "distanceOk": "75 मी सीमा के भीतर",
+      "distanceTooFar": "बहुत दूर ({meters} मी > 75 मी सीमा)",
+      "cameraStartBtn": "लाइव कैमरा खोलें",
+      "cameraSnapBtn": "फोटो लें",
+      "cameraFallbackLabel": "या डिवाइस कैमरा से कैप्चर करें",
+      "photoReady": "फोटो तैयार ({sizeKb} KB)",
+      "notesLabel": "कार्य विवरण नोट (वैकल्पिक)",
+      "notesPlaceholder": "की गई मरम्मत या बदले गए पुर्जों का विवरण...",
+      "submitBtn": "समापन प्रमाण जमा करें",
+      "submittingBtn": "प्रमाण अपलोड जारी..."
+    }
   }
 }

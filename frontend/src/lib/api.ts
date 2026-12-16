@@ -944,6 +944,7 @@ export interface ComplaintDetailResponse extends ComplaintSummary {
   media: ComplaintMediaItem[];
   links?: ComplaintLinkItem[];
   escalations?: EscalationItem[];
+  proofs?: WorkProofItem[];
 }
 
 export interface UpdateComplaintStatusPayload {
@@ -1634,6 +1635,53 @@ export async function triggerSlaSweep(
 ): Promise<SlaSweepResponse> {
   return apiFetch<SlaSweepResponse>("/sla/sweep", {
     method: "POST",
+    cityCode,
+    lang,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// T-019: Worker Camera Proof Upload
+// ---------------------------------------------------------------------------
+
+export interface WorkProofItem {
+  id: string;
+  complaint_id: string;
+  media_id?: string | null;
+  worker_user_id?: string | null;
+  worker_username?: string | null;
+  worker_full_name?: string | null;
+  photo_url: string;
+  captured_lat: number;
+  captured_lng: number;
+  accuracy_meters?: number | null;
+  distance_meters: number;
+  captured_at: string;
+  capture_source: string;
+  device_info?: string | null;
+  notes?: string | null;
+  vision_advisory_status: string;
+  vision_advisory_note?: string | null;
+  created_at: string;
+}
+
+export interface SubmitProofResponse {
+  proof: WorkProofItem;
+  complaint_status: ComplaintStage;
+  priority_score: number;
+  priority_band: string;
+  message: string;
+}
+
+export async function submitWorkerProof(
+  complaintId: string,
+  formData: FormData,
+  cityCode?: string,
+  lang?: string
+): Promise<SubmitProofResponse> {
+  return apiFetch<SubmitProofResponse>(`/workers/tasks/${complaintId}/proof`, {
+    method: "POST",
+    body: formData,
     cityCode,
     lang,
   });

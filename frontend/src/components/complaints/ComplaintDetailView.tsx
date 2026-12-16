@@ -4,6 +4,7 @@ import * as React from "react";
 import {
   AlertTriangle,
   ArrowLeft,
+  Camera,
   CheckCircle2,
   Clock,
   Flame,
@@ -667,6 +668,48 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                       .map((aud) => (
                         <audio key={aud.id} controls className="w-full" src={aud.signed_url || ""} />
                       ))}
+                  </div>
+                )}
+
+                {detail.proofs && detail.proofs.length > 0 && (
+                  <div
+                    className="space-y-2 rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-3"
+                    data-testid="detail-proofs-card"
+                  >
+                    <p className="flex items-center gap-1.5 font-semibold text-foreground">
+                      <Camera className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
+                      {t("proofsTitle")}
+                    </p>
+                    <div className="space-y-2">
+                      {detail.proofs.map((pr) => (
+                        <div
+                          key={pr.id}
+                          className="space-y-1.5 rounded-lg border border-border bg-card p-2"
+                        >
+                          <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+                            <Badge variant="resolved">
+                              {t("proofDistance", { meters: Math.round(pr.distance_meters) })}
+                            </Badge>
+                            <Badge variant="outline">{t("proofCameraTag")}</Badge>
+                            {pr.worker_username && (
+                              <span className="text-muted-foreground">@{pr.worker_username}</span>
+                            )}
+                          </div>
+                          {/* eslint-disable-next-line @next/next/no-img-element */}
+                          <img
+                            src={pr.photo_url}
+                            alt={detail.title}
+                            className="max-h-48 w-full rounded-lg border border-border object-cover"
+                          />
+                          {pr.notes && <p className="text-xs text-foreground">{pr.notes}</p>}
+                          {pr.vision_advisory_note && (
+                            <p className="text-[11px] text-muted-foreground">
+                              {t("proofAdvisory", { note: pr.vision_advisory_note })}
+                            </p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 )}
 

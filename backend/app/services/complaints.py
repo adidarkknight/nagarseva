@@ -57,6 +57,7 @@ from app.services.priority import (
     recompute_complaint_priority,
 )
 from app.services.priority import priority_band_for_score as priority_band_for_score
+from app.services.proofs import list_complaint_proofs
 from app.services.sla import classify_breach_risk, compute_sla_elapsed_pct
 
 _TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
@@ -939,6 +940,8 @@ async def get_complaint_detail(
         for e in esc_rows
     ]
 
+    proofs = await list_complaint_proofs(db, complaint_id=complaint.id)
+
     return ComplaintDetailResponse(
         **summary.model_dump(),
         assigned_worker=assigned_worker,
@@ -946,6 +949,7 @@ async def get_complaint_detail(
         media=media,
         links=links,
         escalations=escalations,
+        proofs=proofs,
     )
 
 

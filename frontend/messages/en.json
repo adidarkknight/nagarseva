@@ -556,7 +556,11 @@
     "slaPauseBtn": "Pause SLA",
     "slaResumeBtn": "Resume SLA",
     "slaPausedNotice": "SLA paused cleanly.",
-    "slaResumedNotice": "SLA resumed and deadline adjusted."
+    "slaResumedNotice": "SLA resumed and deadline adjusted.",
+    "proofsTitle": "Geotagged Closure Proof (After)",
+    "proofDistance": "{meters} m from site",
+    "proofCameraTag": "Camera Capture",
+    "proofAdvisory": "Advisory: {note}"
   },
   "ops": {
     "title": "Officer Dispatch Console",
@@ -687,6 +691,28 @@
     "openTicketBtn": "Open & Upload Proof",
     "startedSuccess": "Marked ticket {ticketId} as In Progress.",
     "availabilitySaved": "Shift status updated.",
-    "addressMissing": "Location coordinates saved on ticket"
+    "addressMissing": "Location coordinates saved on ticket",
+    "uploadProofBtn": "Camera Proof",
+    "proofSuccess": "After-work proof submitted for {ticketId}. Sent to citizen verification.",
+    "slaOverdueShort": "Overdue {hours}h",
+    "proof": {
+      "title": "Geotagged Camera Proof",
+      "subtitle": "Capture a live in-app photo within 75 m of the complaint location.",
+      "gpsHeading": "Live Site GPS",
+      "gpsRefreshBtn": "Refresh GPS",
+      "gpsReading": "Reading GPS...",
+      "gpsMissing": "Location permission needed (or use site pin fallback in test mode).",
+      "distanceLabel": "{meters} m from complaint site",
+      "distanceOk": "Within 75 m limit",
+      "distanceTooFar": "Too far ({meters} m > 75 m limit)",
+      "cameraStartBtn": "Open Live Camera",
+      "cameraSnapBtn": "Capture Photo",
+      "cameraFallbackLabel": "Or capture via device camera",
+      "photoReady": "Photo captured ({sizeKb} KB)",
+      "notesLabel": "Work Summary Note (optional)",
+      "notesPlaceholder": "Describe completed repair or replaced parts...",
+      "submitBtn": "Submit Closure Proof",
+      "submittingBtn": "Uploading Proof..."
+    }
   }
 }

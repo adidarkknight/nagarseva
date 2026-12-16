@@ -2,22 +2,37 @@
 
 from __future__ import annotations
 
+import mimetypes
 import uuid
+from datetime import UTC, datetime
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from fastapi import (
+    APIRouter,
+    Depends,
+    File,
+    Form,
+    HTTPException,
+    Query,
+    Request,
+    UploadFile,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.city import extract_city_code
 from app.core.deps import require_roles
 from app.core.i18n import resolve_language
-from app.db.models import User
+from app.db.models import Complaint, User
 from app.db.session import get_db
 from app.schemas.operations import (
     WorkerAvailabilityPayload,
     WorkerRosterItem,
     WorkerTasksResponse,
 )
+from app.schemas.proofs import SubmitProofResponse, WorkProofItem
+from app.services.proofs import list_complaint_proofs, submit_work_proof
 from app.services.routing import (
     _assert_staff_for_city,
     list_city_workers,
@@ -111,4 +126,75 @@ async def patch_my_availability(
         worker_user=worker,
         payload=payload,
         lang=_lang(request, worker, extracted),
+    )
+
+
+@router.get(
+    "/tasks/{complaint_id}/proofs",
+    response_model=list[WorkProofItem],
+    summary="List uploaded after-work camera proofs for a complaint",
+)
+async def get_task_proofs(
+    complaint_id: uuid.UUID,
+    actor: User = Depends(require_roles("worker", "dept_officer", "admin", "super_admin")),
+    db: AsyncSession = Depends(get_db),
+) -> list[WorkProofItem]:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    role = actor.role.name if actor.role else "citizen"
+    if role != "super_admin" and actor.city_id != comp.city_id:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="City access denied")
+    return await list_complaint_proofs(db, complaint_id=comp.id)
+
+
+@router.post(
+    "/tasks/{complaint_id}/proof",
+    response_model=SubmitProofResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Upload geotagged camera-only after-photo closure proof and request verification",
+)
+async def upload_task_proof(
+    complaint_id: uuid.UUID,
+    request: Request,
+    file: UploadFile = File(...),
+    captured_lat: Annotated[float, Form(..., ge=-90.0, le=90.0)] = 0.0,
+    captured_lng: Annotated[float, Form(..., ge=-180.0, le=180.0)] = 0.0,
+    captured_at: Annotated[datetime | None, Form()] = None,
+    capture_source: Annotated[str, Form()] = "camera",
+    accuracy_meters: Annotated[float | None, Form()] = None,
+    device_info: Annotated[str | None, Form()] = None,
+    notes: Annotated[str | None, Form()] = None,
+    actor: User = Depends(require_roles("worker", "dept_officer", "admin", "super_admin")),
+    db: AsyncSession = Depends(get_db),
+) -> SubmitProofResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+
+    raw_bytes = await file.read()
+    raw_mime = (file.content_type or "").split(";", 1)[0].strip().lower()
+    if not raw_mime and file.filename:
+        guessed, _ = mimetypes.guess_type(file.filename)
+        raw_mime = (guessed or "").lower()
+
+    extracted, _ = extract_city_code(request, allow_all=False)
+    return await submit_work_proof(
+        db,
+        complaint=comp,
+        actor=actor,
+        raw_bytes=raw_bytes,
+        mime_type=raw_mime,
+        captured_lat=captured_lat,
+        captured_lng=captured_lng,
+        captured_at=captured_at or datetime.now(UTC),
+        capture_source=capture_source,
+        accuracy_meters=accuracy_meters,
+        device_info=device_info or request.headers.get("User-Agent"),
+        notes=notes,
+        lang=_lang(request, actor, extracted),
     )

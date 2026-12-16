@@ -181,3 +181,47 @@ class Escalation(Base, UUIDPrimaryKeyMixin):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )
+
+
+class WorkProof(Base, UUIDPrimaryKeyMixin):
+    """Geotagged camera 'after' photo proof uploaded by assigned field worker (F13)."""
+
+    __tablename__ = "proofs"
+    __table_args__ = (Index("ix_proofs_location_gist", "location", postgresql_using="gist"),)
+
+    complaint_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("complaints.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("cities.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    worker_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    media_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("complaint_media.id", ondelete="SET NULL"),
+        nullable=True,
+    )
+    photo_url: Mapped[str] = mapped_column(String(512), nullable=False)
+    captured_lat: Mapped[float] = mapped_column(Float, nullable=False)
+    captured_lng: Mapped[float] = mapped_column(Float, nullable=False)
+    accuracy_meters: Mapped[float | None] = mapped_column(Float, nullable=True)
+    distance_meters: Mapped[float] = mapped_column(Float, nullable=False)
+    location: Mapped[object] = mapped_column(
+        Geometry("POINT", srid=4326, spatial_index=False), nullable=True
+    )
+    captured_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    capture_source: Mapped[str] = mapped_column(String(24), nullable=False, default="camera")
+    device_info: Mapped[str | None] = mapped_column(String(256), nullable=True)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    vision_advisory_status: Mapped[str] = mapped_column(
+        String(32), nullable=False, default="mock_ok"
+    )
+    vision_advisory_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )

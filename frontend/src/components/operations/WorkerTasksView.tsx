@@ -2,8 +2,10 @@
 
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Clock, ExternalLink, MapPin, Play, RefreshCw, Shield, Wrench } from "lucide-react";
+import { Camera, Clock, ExternalLink, MapPin, Play, RefreshCw, Shield, Wrench } from "lucide-react";
 import { useLocale, useTranslations } from "next-intl";
+
+import { CameraProofSheet } from "@/components/operations/CameraProofSheet";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -32,14 +34,29 @@ const STAGE_BADGE_MAP: Record<ComplaintStage, "pending" | "default" | "resolved"
   escalated: "danger",
 };
 
-function formatSlaCountdown(iso?: string | null): string {
-  if (!iso) return "-";
+function formatSlaCountdown(
+  iso?: string | null,
+  nowMs: number = Date.now(),
+  overdueFmt?: (h: number) => string
+): { label: string; overdue: boolean } {
+  if (!iso) return { label: "-", overdue: false };
   const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "-";
-  const diffHours = Math.round((d.getTime() - Date.now()) / 3600000);
-  if (diffHours <= 0) return "0h";
-  if (diffHours < 48) return `${diffHours}h`;
-  return `${Math.round(diffHours / 24)}d`;
+  if (Number.isNaN(d.getTime())) return { label: "-", overdue: false };
+  const diffSec = Math.floor((d.getTime() - nowMs) / 1000);
+  if (diffSec <= 0) {
+    const overdueH = Math.max(1, Math.round(Math.abs(diffSec) / 3600));
+    return {
+      label: overdueFmt ? overdueFmt(overdueH) : `-${overdueH}h`,
+      overdue: true,
+    };
+  }
+  const hrs = Math.floor(diffSec / 3600);
+  const mins = Math.floor((diffSec % 3600) / 60);
+  const secs = diffSec % 60;
+  return {
+    label: `${hrs}h ${String(mins).padStart(2, "0")}m ${String(secs).padStart(2, "0")}s`,
+    overdue: false,
+  };
 }
 
 export function WorkerTasksView() {
@@ -77,8 +94,15 @@ export function WorkerTasksView() {
   const [includeClosed, setIncludeClosed] = React.useState(false);
   const [togglingShift, setTogglingShift] = React.useState(false);
   const [startingId, setStartingId] = React.useState<string | null>(null);
+  const [proofTask, setProofTask] = React.useState<WorkerTaskItem | null>(null);
+  const [nowMs, setNowMs] = React.useState<number>(() => Date.now());
   const [noticeMsg, setNoticeMsg] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  React.useEffect(() => {
+    const id = window.setInterval(() => setNowMs(Date.now()), 1000);
+    return () => window.clearInterval(id);
+  }, []);
 
   const { data, isLoading, refetch } = useQuery({
     queryKey: ["worker-tasks", user?.id, includeClosed, effectiveCity, locale],
@@ -244,6 +268,14 @@ export function WorkerTasksView() {
                 task.status === "submitted" ||
                 task.status === "verified" ||
                 task.status === "assigned";
+              const canUploadProof =
+                task.status === "assigned" ||
+                task.status === "in_progress" ||
+                task.status === "escalated" ||
+                task.status === "reopened";
+              const slaInfo = formatSlaCountdown(task.sla_due_at, nowMs, (hours) =>
+                tW("slaOverdueShort", { hours })
+              );
               const isStarting = startingId === task.complaint_id;
               return (
                 <Card key={task.complaint_id} data-testid={`worker-task-${task.ticket_id}`}>
@@ -266,9 +298,16 @@ export function WorkerTasksView() {
                           P{Math.round(task.priority_score)}
                         </Badge>
                       </div>
-                      <span className="inline-flex items-center gap-1 text-[11px] font-medium text-muted-foreground">
+                      <span
+                        className={
+                          slaInfo.overdue
+                            ? "inline-flex items-center gap-1 font-mono text-[11px] font-semibold text-civic-danger"
+                            : "inline-flex items-center gap-1 font-mono text-[11px] font-medium text-muted-foreground"
+                        }
+                        data-testid={`worker-sla-${task.ticket_id}`}
+                      >
                         <Clock className="h-3 w-3" />
-                        {tW("slaLabel", { value: formatSlaCountdown(task.sla_due_at) })}
+                        {tW("slaLabel", { value: slaInfo.label })}
                       </span>
                     </div>
 
@@ -303,6 +342,19 @@ export function WorkerTasksView() {
                           {isStarting ? tW("startingBtn") : tW("startWorkBtn")}
                         </Button>
                       )}
+                      {canUploadProof && (
+                        <Button
+                          type="button"
+                          size="sm"
+                          variant={task.status === "in_progress" ? "default" : "secondary"}
+                          onClick={() => setProofTask(task)}
+                          data-testid={`worker-proof-btn-${task.ticket_id}`}
+                          className="min-h-[38px]"
+                        >
+                          <Camera className="h-3.5 w-3.5" />
+                          {tW("uploadProofBtn")}
+                        </Button>
+                      )}
                       <Link href={`/complaints/${task.complaint_id}`}>
                         <Button
                           type="button"
@@ -323,6 +375,17 @@ export function WorkerTasksView() {
           </div>
         )}
       </div>
+
+      <CameraProofSheet
+        task={proofTask}
+        cityCode={effectiveCity}
+        onClose={() => setProofTask(null)}
+        onSubmitted={async (ticketId) => {
+          setNoticeMsg(tW("proofSuccess", { ticketId }));
+          await refetch();
+          await queryClient.invalidateQueries({ queryKey: ["complaints-feed"] });
+        }}
+      />
     </div>
   );
 }
