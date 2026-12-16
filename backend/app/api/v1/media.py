@@ -364,12 +364,16 @@ async def get_signed_media_url(
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media item not found")
 
     role_name = user.role.name if user.role else "citizen"
-    is_authorized = rec.uploader_id == user.id or role_name in _STAFF_ROLES
+    is_authorized = rec.uploader_id == user.id or role_name == "super_admin"
     if not is_authorized and rec.complaint_id is not None:
-        comp_owner = await db.scalar(
-            select(Complaint.user_id).where(Complaint.id == rec.complaint_id)
-        )
-        is_authorized = comp_owner == user.id
+        comp_row = await db.scalar(select(Complaint).where(Complaint.id == rec.complaint_id))
+        if comp_row is not None:
+            is_authorized = comp_row.user_id == user.id or (
+                role_name in _STAFF_ROLES and user.city_id == comp_row.city_id
+            )
+    elif not is_authorized and role_name in _STAFF_ROLES:
+        uploader_city = await db.scalar(select(User.city_id).where(User.id == rec.uploader_id))
+        is_authorized = uploader_city == user.city_id
 
     if not is_authorized:
         raise HTTPException(
@@ -404,7 +408,17 @@ async def delete_media(
     if rec is None:
         raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Media item not found")
     role_name = user.role.name if user.role else "citizen"
-    if rec.uploader_id != user.id and role_name not in _STAFF_ROLES:
+    can_delete = rec.uploader_id == user.id or role_name == "super_admin"
+    if not can_delete and role_name in _STAFF_ROLES:
+        if rec.complaint_id is not None:
+            comp_city = await db.scalar(
+                select(Complaint.city_id).where(Complaint.id == rec.complaint_id)
+            )
+            can_delete = comp_city == user.city_id
+        else:
+            uploader_city = await db.scalar(select(User.city_id).where(User.id == rec.uploader_id))
+            can_delete = uploader_city == user.city_id
+    if not can_delete:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Only uploader or staff can delete this media item.",

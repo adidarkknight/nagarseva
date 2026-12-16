@@ -584,7 +584,10 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                         ))}
                     </div>
                     {detail.media
-                      .filter((m) => m.media_type === "audio" && m.signed_url)
+                      .filter(
+                        (m) =>
+                          (m.media_type === "voice" || m.media_type === "audio") && m.signed_url
+                      )
                       .map((aud) => (
                         <audio key={aud.id} controls className="w-full" src={aud.signed_url || ""} />
                       ))}

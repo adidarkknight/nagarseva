@@ -69,10 +69,10 @@
     "updatesBadge2": "8 Languages Active"
   },
   "pages": {
-    "complaintsDesc": "Priority-sorted civic feed, +1 support & live timelines arrive in Phase 2.",
-    "complaintsBadge1": "Priority Engine (T-014)",
-    "complaintsBadge2": "Duplicate Detection (T-015)",
-    "fileDesc": "Multi-step complaint wizard with offline drafts & voice filing arrives in T-013.",
+    "complaintsDesc": "Priority-sorted civic feed, +1 support & live timelines.",
+    "complaintsBadge1": "Priority Engine",
+    "complaintsBadge2": "Duplicate Detection",
+    "fileDesc": "File a grievance in 5 guided steps with photos, voice note, GPS pin & offline drafts.",
     "fileBadge1": "Voice + Photo Optional",
     "fileBadge2": "Offline Draft Sync",
     "waterDesc": "Tanker ordering, smart batching, live tracking & Water Crisis Index arrive in Phase 4.",

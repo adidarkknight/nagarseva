@@ -440,7 +440,7 @@ export function ComplaintFeed() {
         <div
           className={
             filtersOpen
-              ? "grid grid-cols-2 gap-1.5 sm:grid-cols-3"
+              ? "grid grid-cols-1 gap-1.5 sm:grid-cols-2 md:grid-cols-3"
               : "hidden md:grid md:grid-cols-3 md:gap-1.5"
           }
           data-testid="feed-filters-panel"
@@ -453,7 +453,7 @@ export function ComplaintFeed() {
             }}
             aria-label={t("filterCategory")}
             data-testid="feed-filter-category"
-            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background px-2 text-xs leading-normal"
+            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background pl-2 pr-6 text-xs leading-normal"
           >
             <option value="">{t("allCategories")}</option>
             {categories.map((cat) => (
@@ -472,7 +472,7 @@ export function ComplaintFeed() {
             }}
             aria-label={t("filterWard")}
             data-testid="feed-filter-ward"
-            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background px-2 text-xs leading-normal"
+            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background pl-2 pr-6 text-xs leading-normal"
           >
             <option value="">{t("allWards")}</option>
             {wards.map((w) => (
@@ -490,7 +490,7 @@ export function ComplaintFeed() {
             }}
             aria-label={t("filterStatus")}
             data-testid="feed-filter-status"
-            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background px-2 text-xs leading-normal"
+            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background pl-2 pr-6 text-xs leading-normal"
           >
             <option value="">{t("allStatuses")}</option>
             <option value="submitted">{t("statusSubmitted")}</option>
@@ -509,7 +509,7 @@ export function ComplaintFeed() {
             }}
             aria-label={t("filterPriority")}
             data-testid="feed-filter-priority"
-            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background px-2 text-xs leading-normal"
+            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background pl-2 pr-6 text-xs leading-normal"
           >
             <option value="">{t("allPriorities")}</option>
             <option value="critical">{t("bandCritical")}</option>
@@ -526,7 +526,7 @@ export function ComplaintFeed() {
             }}
             aria-label={t("filterDate")}
             data-testid="feed-filter-date"
-            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background px-2 text-xs leading-normal"
+            className="h-8 w-full min-w-0 truncate rounded-xl border border-input bg-background pl-2 pr-6 text-xs leading-normal"
           >
             <option value="all">{t("dateAll")}</option>
             <option value="24h">{t("date24h")}</option>
