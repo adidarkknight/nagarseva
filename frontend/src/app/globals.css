@@ -80,5 +80,8 @@ body {
 
   body {
     @apply bg-background text-foreground antialiased;
+    font-family: var(--font-noto-sans), var(--font-noto-devanagari), var(--font-noto-bengali),
+      var(--font-noto-tamil), var(--font-noto-telugu), var(--font-noto-gujarati),
+      var(--font-noto-gurmukhi), system-ui, -apple-system, sans-serif;
   }
 }

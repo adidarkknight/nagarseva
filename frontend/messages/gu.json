@@ -1,0 +1,93 @@
+{
+  "_reviewed": false,
+  "app": {
+    "name": "નગરસેવા",
+    "tagline": "નાગરિક સેવાઓ અને જળ સંકટ મંચ",
+    "offlineBanner": "તમે ઑફલાઇન છો. ડ્રાફ્ટ સ્થાનિક રીતે સાચવેલા છે અને ઓનલાઇન થતાં સિંક થશે.",
+    "demoBadge": "ડેમો મોડ"
+  },
+  "nav": {
+    "home": "હોમ",
+    "complaints": "ફરિયાદો",
+    "file": "નોંધાવો",
+    "water": "પાણી",
+    "profile": "પ્રોફાઇલ",
+    "primaryAria": "મુખ્ય નેવિગેશન",
+    "mobileAria": "મોબાઇલ નેવિગેશન"
+  },
+  "actions": {
+    "sos": "SOS",
+    "sosLabel": "કટોકટી SOS હેલ્પલાઇન ખોલો",
+    "ai": "AI મદદ",
+    "aiLabel": "AI નાગરિક સહાયક ખોલો",
+    "languageLabel": "ભાષા બદલો",
+    "themeLight": "લાઇટ થીમ પસંદ કરો",
+    "themeDark": "ડાર્ક થીમ પસંદ કરો",
+    "toggleSkeleton": "લોડિંગ સ્કેલેટન જુઓ",
+    "close": "બંધ કરો"
+  },
+  "shell": {
+    "cityLabel": "ઇન્દોર (IND)",
+    "languageTitle": "તમારી ભાષા પસંદ કરો",
+    "languageSubtitle": "UI, AI ચેટ, વૉઇસ, સૂચનાઓ અને IVR પર લાગુ થાય છે.",
+    "languageSavedNote": "તમારા બ્રાઉઝર અને પ્રોફાઇલમાં સાચવવામાં આવે છે.",
+    "sosTitle": "કટોકટી SOS હેલ્પલાઇન",
+    "sosSubtitle": "એક-ટૅપ કટોકટી મદદ (લૉગિન વિના અને ઑફલાઇન ચાલે છે).",
+    "sosEmergencyLabel": "એકીકૃત કટોકટી",
+    "sosFireAmbulanceLabel": "ફાયર / એમ્બ્યુલન્સ",
+    "sosNote": "સંપૂર્ણ હેલ્પલાઇન સૂચિ અને લાઇવ લોકેશન શેરિંગ T-035 માં શરૂ થશે.",
+    "aiTitle": "નગરસેવા AI સહાયક",
+    "aiSubtitle": "વૉઇસ અને બહુભાષી નાગરિક મદદનીશ.",
+    "aiNote": "AI ફરિયાદ ડ્રાફ્ટ, યોજના માહિતી અને ટેન્કર બુકિંગ T-027 માં.",
+    "rightPanelTitle": "શહેરની સ્થિતિ",
+    "rightPanelWater": "પાણી ટેન્કર વિતરણ",
+    "rightPanelWaterDesc": "સ્માર્ટ બેચિંગ અને જળ સંકટ સૂચકાંક તબક્કા 4 માં.",
+    "rightPanelWaterBadge1": "1000–10000 લિ.",
+    "rightPanelWaterBadge2": "સ્માર્ટ બેચ",
+    "rightPanelCivic": "પારદર્શક SLA",
+    "rightPanelCivicDesc": "પુરાવા-આધારિત ઉકેલ અને લાઇવ ટાઇમલાઇન તબક્કા 2–3 માં.",
+    "rightPanelCivicBadge1": "SLA ટ્રેક",
+    "rightPanelCivicBadge2": "પુરાવો જરૂરી"
+  },
+  "home": {
+    "tabsAria": "હોમ વિભાગો",
+    "tabOverview": "સારાંશ",
+    "tabMetrics": "શહેર આંકડા",
+    "tabUpdates": "અપડેટ્સ",
+    "heroTitle": "નાગરિક-પ્રથમ સેવા મંચ",
+    "heroDesc": "ફરિયાદો નોંધાવો, પુરાવા સાથે ઉકેલ ટ્રેક કરો અને સંયુક્ત પાણીના ટેન્કર મંગાવો.",
+    "statResolved": "ઉકેલાયેલ",
+    "statPending": "બાકી",
+    "statTankers": "લિટર બચત",
+    "quickFile": "+ ફરિયાદ નોંધાવો",
+    "quickWater": "પાણીનું ટેન્કર મંગાવો",
+    "metricsDesc": "લાઇવ પારદર્શિતા ચાર્ટ T-038 માં શરૂ થશે.",
+    "metricsSlaBadge": "SLA પાલન: 91%",
+    "metricsWardsBadge": "સક્રિય વોર્ડ: 4",
+    "updatesDesc": "યોજનાઓ, મ્યુનિસિપલ નોટિસ અને દૈનિક બ્રીફિંગ T-037 માં.",
+    "updatesBadge1": "ગ્લાન્સ ફીડ તૈયાર",
+    "updatesBadge2": "8 ભાષાઓ સક્રિય"
+  },
+  "pages": {
+    "complaintsDesc": "પ્રાથમિકતા ફીડ, +1 સમર્થન અને લાઇવ ટાઇમલાઇન તબક્કા 2 માં.",
+    "complaintsBadge1": "પ્રાથમિકતા એન્જિન (T-014)",
+    "complaintsBadge2": "ડુપ્લિકેટ તપાસ (T-015)",
+    "fileDesc": "ઑફલાઇન ડ્રાફ્ટ અને વૉઇસ ફરિયાદ વિઝાર્ડ T-013 માં.",
+    "fileBadge1": "વૉઇસ + ફોટો વૈકલ્પિક",
+    "fileBadge2": "ઑફલાઇન સિંક",
+    "waterDesc": "ટેન્કર ઓર્ડર, સ્માર્ટ બેચિંગ અને લાઇવ ટ્રેકિંગ તબક્કા 4 માં.",
+    "waterBadge1": "ટેન્કર ઓર્ડર (T-022)",
+    "waterBadge2": "સંકટ સૂચકાંક (T-025)",
+    "profileDesc": "લૉગિન, KYC ચકાસણી, @username પ્રોફાઇલ અને ગેમિફિકેશન તબક્કા 1 અને 8 માં.",
+    "profileBadge1": "OTP + KYC (T-007/T-008)",
+    "profileBadge2": "બેજ અને સ્ટ્રીક (T-040)"
+  },
+  "titles": {
+    "townGuard": "નગર રક્ષક",
+    "nayak": "નાયક",
+    "nagarRakshak": "નગર સંરક્ષક",
+    "workerProblemSolver": "સમસ્યા નિવારક",
+    "workerClean": "સ્વચ્છ યોદ્ધા",
+    "workerFixer": "સુધારક"
+  }
+}

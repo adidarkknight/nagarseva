@@ -1,0 +1,93 @@
+{
+  "_reviewed": false,
+  "app": {
+    "name": "ਨਗਰਸੇਵਾ",
+    "tagline": "ਨਾਗਰਿਕ ਸੇਵਾਵਾਂ ਅਤੇ ਜਲ ਸੰਕਟ ਪਲੇਟਫਾਰਮ",
+    "offlineBanner": "ਤੁਸੀਂ ਔਫਲਾਈਨ ਹੋ। ਡਰਾਫਟ ਸਥਾਨਕ ਤੌਰ 'ਤੇ ਸੁਰੱਖਿਅਤ ਹਨ ਅਤੇ ਔਨਲਾਈਨ ਹੋਣ 'ਤੇ ਸਿੰਕ ਹੋਣਗੇ।",
+    "demoBadge": "ਡੈਮੋ ਮੋਡ"
+  },
+  "nav": {
+    "home": "ਹੋਮ",
+    "complaints": "ਸ਼ਿਕਾਇਤਾਂ",
+    "file": "ਦਰਜ ਕਰੋ",
+    "water": "ਪਾਣੀ",
+    "profile": "ਪ੍ਰੋਫਾਈਲ",
+    "primaryAria": "ਮੁੱਖ ਨੈਵੀਗੇਸ਼ਨ",
+    "mobileAria": "ਮੋਬਾਈਲ ਨੈਵੀਗੇਸ਼ਨ"
+  },
+  "actions": {
+    "sos": "SOS",
+    "sosLabel": "ਐਮਰਜੈਂਸੀ SOS ਹੈਲਪਲਾਈਨਾਂ ਖੋਲ੍ਹੋ",
+    "ai": "AI ਮਦਦ",
+    "aiLabel": "AI ਨਾਗਰਿਕ ਸਹਾਇਕ ਖੋਲ੍ਹੋ",
+    "languageLabel": "ਭਾਸ਼ਾ ਬਦਲੋ",
+    "themeLight": "ਲਾਈਟ ਥੀਮ ਚੁਣੋ",
+    "themeDark": "ਡਾਰਕ ਥੀਮ ਚੁਣੋ",
+    "toggleSkeleton": "ਲੋਡਿੰਗ ਸਕੈਲੇਟਨ ਵੇਖੋ",
+    "close": "ਬੰਦ ਕਰੋ"
+  },
+  "shell": {
+    "cityLabel": "ਇੰਦੌਰ (IND)",
+    "languageTitle": "ਆਪਣੀ ਭਾਸ਼ਾ ਚੁਣੋ",
+    "languageSubtitle": "UI, AI ਚੈਟ, ਆਵਾਜ਼, ਸੂਚਨਾਵਾਂ ਅਤੇ IVR 'ਤੇ ਲਾਗੂ ਹੁੰਦਾ ਹੈ।",
+    "languageSavedNote": "ਤੁਹਾਡੇ ਬ੍ਰਾਊਜ਼ਰ ਅਤੇ ਪ੍ਰੋਫਾਈਲ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਹੁੰਦਾ ਹੈ।",
+    "sosTitle": "ਐਮਰਜੈਂਸੀ SOS ਹੈਲਪਲਾਈਨਾਂ",
+    "sosSubtitle": "ਇੱਕ-ਟੈਪ ਐਮਰਜੈਂਸੀ ਸੇਵਾ (ਬਿਨਾਂ ਲੌਗਇਨ ਅਤੇ ਔਫਲਾਈਨ ਕੰਮ ਕਰਦੀ ਹੈ)।",
+    "sosEmergencyLabel": "ਏਕੀਕ੍ਰਿਤ ਐਮਰਜੈਂਸੀ",
+    "sosFireAmbulanceLabel": "ਫਾਇਰ / ਐਂਬੂਲੈਂਸ",
+    "sosNote": "ਪੂਰੀ ਹੈਲਪਲਾਈਨ ਸੂਚੀ ਅਤੇ ਲਾਈਵ ਲੋਕੇਸ਼ਨ ਸਾਂਝਾ ਕਰਨਾ T-035 ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਵੇਗਾ।",
+    "aiTitle": "ਨਗਰਸੇਵਾ AI ਸਹਾਇਕ",
+    "aiSubtitle": "ਆਵਾਜ਼ ਅਤੇ ਬਹੁ-ਭਾਸ਼ਾਈ ਨਾਗਰਿਕ ਸਹਾਇਕ।",
+    "aiNote": "AI ਸ਼ਿਕਾਇਤ ਡਰਾਫਟ, ਸਕੀਮ ਜਾਣਕਾਰੀ ਅਤੇ ਟੈਂਕਰ ਬੁਕਿੰਗ T-027 ਵਿੱਚ।",
+    "rightPanelTitle": "ਸ਼ਹਿਰ ਦੀ ਸਥਿਤੀ",
+    "rightPanelWater": "ਪਾਣੀ ਟੈਂਕਰ ਸਪਲਾਈ",
+    "rightPanelWaterDesc": "ਸਮਾਰਟ ਬੈਚਿੰਗ ਅਤੇ ਜਲ ਸੰਕਟ ਸੂਚਕ ਪੜਾਅ 4 ਵਿੱਚ।",
+    "rightPanelWaterBadge1": "1000–10000 ਲੀ.",
+    "rightPanelWaterBadge2": "ਸਮਾਰਟ ਬੈਚ",
+    "rightPanelCivic": "ਪਾਰਦਰਸ਼ੀ SLA",
+    "rightPanelCivicDesc": "ਸਬੂਤ-ਅਧਾਰਤ ਹੱਲ ਅਤੇ ਲਾਈਵ ਟਾਈਮਲਾਈਨ ਪੜਾਅ 2–3 ਵਿੱਚ।",
+    "rightPanelCivicBadge1": "SLA ਟਰੈਕ",
+    "rightPanelCivicBadge2": "ਸਬੂਤ ਲਾਜ਼ਮੀ"
+  },
+  "home": {
+    "tabsAria": "ਹੋਮ ਭਾਗ",
+    "tabOverview": "ਸੰਖੇਪ",
+    "tabMetrics": "ਸ਼ਹਿਰ ਅੰਕੜੇ",
+    "tabUpdates": "ਅੱਪਡੇਟ",
+    "heroTitle": "ਨਾਗਰਿਕ-ਪਹਿਲ ਸੇਵਾ ਮੰਚ",
+    "heroDesc": "ਸ਼ਿਕਾਇਤਾਂ ਦਰਜ ਕਰੋ, ਸਬੂਤ ਸਮੇਤ ਹੱਲ ਟਰੈਕ ਕਰੋ ਅਤੇ ਸਾਂਝੇ ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਮੰਗਵਾਓ।",
+    "statResolved": "ਹੱਲ ਹੋਈਆਂ",
+    "statPending": "ਬਕਾਇਆ",
+    "statTankers": "ਲੀਟਰ ਬਚਤ",
+    "quickFile": "+ ਸ਼ਿਕਾਇਤ ਦਰਜ ਕਰੋ",
+    "quickWater": "ਪਾਣੀ ਦਾ ਟੈਂਕਰ ਮੰਗਵਾਓ",
+    "metricsDesc": "ਲਾਈਵ ਪਾਰਦਰਸ਼ਤਾ ਚਾਰਟ T-038 ਵਿੱਚ ਸ਼ੁਰੂ ਹੋਣਗੇ।",
+    "metricsSlaBadge": "SLA ਪਾਲਣਾ: 91%",
+    "metricsWardsBadge": "ਸਰਗਰਮ ਵਾਰਡ: 4",
+    "updatesDesc": "ਸਕੀਮਾਂ, ਨਗਰ ਨੋਟਿਸ ਅਤੇ ਰੋਜ਼ਾਨਾ ਸ਼ਹਿਰ ਬ੍ਰੀਫਿੰਗ T-037 ਵਿੱਚ।",
+    "updatesBadge1": "ਗਲਾਂਸ ਫੀਡ ਤਿਆਰ",
+    "updatesBadge2": "8 ਭਾਸ਼ਾਵਾਂ ਸਰਗਰਮ"
+  },
+  "pages": {
+    "complaintsDesc": "ਤਰਜੀਹ-ਅਧਾਰਤ ਫੀਡ, +1 ਸਮਰਥਨ ਅਤੇ ਲਾਈਵ ਟਾਈਮਲਾਈਨ ਪੜਾਅ 2 ਵਿੱਚ।",
+    "complaintsBadge1": "ਤਰਜੀਹ ਇੰਜਣ (T-014)",
+    "complaintsBadge2": "ਡੁਪਲੀਕੇਟ ਜਾਂਚ (T-015)",
+    "fileDesc": "ਔਫਲਾਈન ਡਰਾਫਟ ਅਤੇ ਆਵਾਜ਼ ਸ਼ਿਕਾਇਤ ਵਿਜ਼ਾਰਡ T-013 ਵਿੱਚ।",
+    "fileBadge1": "ਆਵਾਜ਼ + ਫੋਟੋ ਵਿਕਲਪਿਕ",
+    "fileBadge2": "ਔਫਲਾਈਨ ਸਿੰਕ",
+    "waterDesc": "ਟੈਂਕਰ ਆਰਡਰ, ਸਮਾਰਟ ਬੈਚਿੰਗ ਅਤੇ ਲਾਈਵ ਟਰੈਕਿੰਗ ਪੜਾਅ 4 ਵਿੱਚ।",
+    "waterBadge1": "ਟੈਂਕਰ ਆਰਡਰ (T-022)",
+    "waterBadge2": "ਸੰਕਟ ਸੂਚਕ (T-025)",
+    "profileDesc": "ਲੌਗਇਨ, KYC ਤਸਦੀਕ, @username ਪ੍ਰੋਫਾਈਲ ਅਤੇ ਗੇਮੀਫਿਕੇਸ਼ਨ ਪੜਾਅ 1 ਅਤੇ 8 ਵਿੱਚ।",
+    "profileBadge1": "OTP + KYC (T-007/T-008)",
+    "profileBadge2": "ਬੈਜ ਅਤੇ ਸਟ੍ਰੀਕ (T-040)"
+  },
+  "titles": {
+    "townGuard": "ਨਗਰ ਰੱਖਿਅਕ",
+    "nayak": "ਨਾਇਕ",
+    "nagarRakshak": "ਨਗਰ ਸੰਰੱਖਿਅਕ",
+    "workerProblemSolver": "ਸਮੱਸਿਆ ਹੱਲਕਰਤਾ",
+    "workerClean": "ਸਵੱਛ ਯੋਧਾ",
+    "workerFixer": "ਸੁਧਾਰਕ"
+  }
+}

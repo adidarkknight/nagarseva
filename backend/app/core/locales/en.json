@@ -1,0 +1,31 @@
+{
+  "_reviewed": true,
+  "common": {
+    "ok": "Success",
+    "error": "An unexpected error occurred",
+    "unauthorized": "Authentication required",
+    "forbidden": "You do not have permission to perform this action",
+    "not_found": "{resource} was not found",
+    "validation_error": "Please check your input fields"
+  },
+  "otp": {
+    "sent": "Your {app_name} verification code is {code}. Valid for {minutes} minutes.",
+    "invalid": "Invalid or expired verification code."
+  },
+  "complaint": {
+    "created": "Complaint {ticket_id} submitted successfully.",
+    "status_updated": "Complaint {ticket_id} status changed to {status}."
+  },
+  "tanker": {
+    "created": "Water tanker order {order_id} placed successfully.",
+    "batched": "Your order {order_id} was combined with {neighbours} neighbours. ETA: {eta}."
+  },
+  "titles": {
+    "town_guard": "Town Guard",
+    "nayak": "Nayak",
+    "nagar_rakshak": "City Protector",
+    "worker_problem_solver": "The Problem Solver",
+    "worker_clean": "The Clean",
+    "worker_fixer": "The Fixer"
+  }
+}

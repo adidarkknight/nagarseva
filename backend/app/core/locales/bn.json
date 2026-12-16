@@ -1,0 +1,31 @@
+{
+  "_reviewed": false,
+  "common": {
+    "ok": "সফল",
+    "error": "একটি অপ্রত্যাশিত ত্রুটি ঘটেছে",
+    "unauthorized": "প্রমাণীকরণ প্রয়োজন",
+    "forbidden": "এই কাজটি করার অনুমতি আপনার নেই",
+    "not_found": "{resource} পাওয়া যায়নি",
+    "validation_error": "অনুগ্রহ করে আপনার তথ্য পরীক্ষা করুন"
+  },
+  "otp": {
+    "sent": "আপনার {app_name} যাচাইকরণ কোড {code}। এটি {minutes} মিনিটের জন্য বৈধ।",
+    "invalid": "অবৈধ বা মেয়াদোত্তীর্ণ যাচাইকরণ কোড।"
+  },
+  "complaint": {
+    "created": "অভিযোগ {ticket_id} সফলভাবে দায়ের করা হয়েছে।",
+    "status_updated": "অভিযোগ {ticket_id}-এর অবস্থা পরিবর্তিত হয়ে {status} হয়েছে।"
+  },
+  "tanker": {
+    "created": "জলের ট্যাঙ্কার অর্ডার {order_id} সফলভাবে গৃহীত হয়েছে।",
+    "batched": "আপনার অর্ডার {order_id} {neighbours} জন প্রতিবেশীর সাথে যুক্ত হয়েছে। আনুমানিক সময়: {eta}।"
+  },
+  "titles": {
+    "town_guard": "নগর রক্ষী",
+    "nayak": "নায়ক",
+    "nagar_rakshak": "নগর সংরক্ষক",
+    "worker_problem_solver": "সমস্যা সমাধানকারী",
+    "worker_clean": "স্বচ্ছ যোদ্ধা",
+    "worker_fixer": "সংস্কারক"
+  }
+}

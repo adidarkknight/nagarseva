@@ -1,0 +1,31 @@
+{
+  "_reviewed": false,
+  "common": {
+    "ok": "విజయం",
+    "error": "ఊహించని లోపం సంభవించింది",
+    "unauthorized": "ప్రమాణీకరణ అవసరం",
+    "forbidden": "ఈ చర్య చేయడానికి మీకు అనుమతి లేదు",
+    "not_found": "{resource} కనుగొనబడలేదు",
+    "validation_error": "దయచేసి మీ ఇన్‌పుట్ వివరాలను తనిఖీ చేయండి"
+  },
+  "otp": {
+    "sent": "మీ {app_name} ధృవీకరణ కోడ్ {code}. {minutes} నిమిషాల పాటు చెల్లుతుంది.",
+    "invalid": "చెల్లని లేదా గడువు ముగిసిన ధృవీకరణ కోడ్."
+  },
+  "complaint": {
+    "created": "ఫిర్యాదు {ticket_id} విజయవంతంగా నమోదు చేయబడింది.",
+    "status_updated": "ఫిర్యాదు {ticket_id} స్థితి {status} గా మార్చబడింది."
+  },
+  "tanker": {
+    "created": "వాటర్ ట్యాంకర్ ఆర్డర్ {order_id} విజయవంతంగా నమోదైంది.",
+    "batched": "మీ ఆర్డర్ {order_id} {neighbours} పొరుగువారితో జతచేయబడింది. అంచనా సమయం: {eta}."
+  },
+  "titles": {
+    "town_guard": "నగర రక్షకుడు",
+    "nayak": "నాయక్",
+    "nagar_rakshak": "పుర సంరక్షకుడు",
+    "worker_problem_solver": "సమస్య పరిష్కర్త",
+    "worker_clean": "స్వచ్ఛ యోధుడు",
+    "worker_fixer": "మరమ్మత్తు నిపుణుడు"
+  }
+}

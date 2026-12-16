@@ -4,9 +4,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "npm run check:i18n",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "check:i18n": "node scripts/check-i18n.mjs",
+    "lint": "npm run check:i18n && next lint",
     "test": "vitest run --passWithNoTests"
   },
   "dependencies": {

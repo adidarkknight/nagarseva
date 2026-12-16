@@ -1,0 +1,93 @@
+{
+  "_reviewed": false,
+  "app": {
+    "name": "नगरसेवा",
+    "tagline": "नागरी सेवा आणि जलसंकट व्यासपीठ",
+    "offlineBanner": "तुम्ही ऑफलाइन आहात. मसुदे स्थानिकरीत्या जतन केले आहेत आणि ऑनलाइन आल्यावर सिंक होतील.",
+    "demoBadge": "डेमो मोड"
+  },
+  "nav": {
+    "home": "मुख्यपृष्ठ",
+    "complaints": "तक्रारी",
+    "file": "नोंदवा",
+    "water": "पाणी",
+    "profile": "प्रोफाइल",
+    "primaryAria": "मुख्य नेव्हिगेशन",
+    "mobileAria": "मोबाईल नेव्हिगेशन"
+  },
+  "actions": {
+    "sos": "SOS",
+    "sosLabel": "आपत्कालीन SOS हेल्पलाइन उघडा",
+    "ai": "AI मदत",
+    "aiLabel": "AI नागरी सहाय्यक उघडा",
+    "languageLabel": "भाषा बदला",
+    "themeLight": "लाइट थीम निवडा",
+    "themeDark": "डार्क थीम निवडा",
+    "toggleSkeleton": "लोडिंग स्केलेटन पहा",
+    "close": "बंद करा"
+  },
+  "shell": {
+    "cityLabel": "इंदूर (IND)",
+    "languageTitle": "तुमची भाषा निवडा",
+    "languageSubtitle": "UI, AI चॅट, आवाज, सूचना आणि IVR साठी लागू होते.",
+    "languageSavedNote": "तुमची निवड ब्राउझर आणि प्रोफाइलमध्ये जतन केली जाते.",
+    "sosTitle": "आपत्कालीन SOS हेल्पलाइन",
+    "sosSubtitle": "एक-टॅप आपत्कालीन मदत (लॉगिनशिवाय आणि ऑफलाइन कार्य करते).",
+    "sosEmergencyLabel": "एकत्रित आपत्कालीन",
+    "sosFireAmbulanceLabel": "अग्निशमन / रुग्णवाहिका",
+    "sosNote": "संपूर्ण हेल्पलाइन यादी आणि थेट लोकेशन शेअरिंग T-035 मध्ये सुरू होईल.",
+    "aiTitle": "नगरसेवा AI सहाय्यक",
+    "aiSubtitle": "आवाज आणि बहुभाषिक नागरी मदतनीस.",
+    "aiNote": "AI तक्रार मसुदा, योजना माहिती आणि टँकर बुकिंग T-027 मध्ये सुरू होतील.",
+    "rightPanelTitle": "शहर स्थिती",
+    "rightPanelWater": "पाणी टँकर वितरण",
+    "rightPanelWaterDesc": "स्मार्ट बॅचिंग आणि जलसंकट निर्देशांक टप्पा 4 मध्ये.",
+    "rightPanelWaterBadge1": "1000–10000 लि.",
+    "rightPanelWaterBadge2": "स्मार्ट बॅच",
+    "rightPanelCivic": "पारदर्शक SLA",
+    "rightPanelCivicDesc": "पुराव्यासह तक्रार निवारण आणि थेट टाइमलाइन टप्पा 2–3 मध्ये.",
+    "rightPanelCivicBadge1": "SLA ट्रॅक",
+    "rightPanelCivicBadge2": "पुरावा आवश्यक"
+  },
+  "home": {
+    "tabsAria": "मुख्यपृष्ठ विभाग",
+    "tabOverview": "आढावा",
+    "tabMetrics": "शहर आकडेवारी",
+    "tabUpdates": "अपडेट्स",
+    "heroTitle": "नागरिक-प्रथम नागरी व्यासपीठ",
+    "heroDesc": "नागरी तक्रारी नोंदवा, पुराव्यासह निवारण पहा आणि एकत्रित पाण्याचे टँकर मागवा.",
+    "statResolved": "सोडवलेल्या",
+    "statPending": "प्रलंबित",
+    "statTankers": "लिटर बचत",
+    "quickFile": "+ तक्रार नोंदवा",
+    "quickWater": "पाण्याचा टँकर मागवा",
+    "metricsDesc": "थेट पारदर्शकता तक्ते T-038 मध्ये सुरू होतील.",
+    "metricsSlaBadge": "SLA पालन: 91%",
+    "metricsWardsBadge": "सक्रिय जल प्रभाग: 4",
+    "updatesDesc": "योजना, महापालिका सूचना आणि दैनंदिन आढावा T-037 मध्ये.",
+    "updatesBadge1": "ग्लांस फीड तयार",
+    "updatesBadge2": "8 भाषा सक्रिय"
+  },
+  "pages": {
+    "complaintsDesc": "प्राधान्यक्रम फीड, +1 समर्थन आणि थेट टाइमलाइन टप्पा 2 मध्ये.",
+    "complaintsBadge1": "प्राधान्य इंजिन (T-014)",
+    "complaintsBadge2": "डुप्लिकेट तपासणी (T-015)",
+    "fileDesc": "ऑफलाइन मसुदा आणि आवाज तक्रार विझार्ड T-013 मध्ये.",
+    "fileBadge1": "आवाज + फोटो ऐच्छिक",
+    "fileBadge2": "ऑफलाइन सिंक",
+    "waterDesc": "टँकर ऑर्डर, स्मार्ट बॅचिंग, थेट ट्रॅकिंग आणि संकट नकाशा टप्पा 4 मध्ये.",
+    "waterBadge1": "टँकर ऑर्डर (T-022)",
+    "waterBadge2": "संकट निर्देशांक (T-025)",
+    "profileDesc": "लॉगिन, KYC पडताळणी, @username प्रोफाइल आणि गेमिफिकेशन टप्पा 1 व 8 मध्ये.",
+    "profileBadge1": "OTP + KYC (T-007/T-008)",
+    "profileBadge2": "बॅज व स्ट्रीक (T-040)"
+  },
+  "titles": {
+    "townGuard": "नगर रक्षक",
+    "nayak": "नायक",
+    "nagarRakshak": "नगर संरक्षक",
+    "workerProblemSolver": "समस्या निवारक",
+    "workerClean": "स्वच्छ योद्धा",
+    "workerFixer": "दुरुस्तकर्ता"
+  }
+}

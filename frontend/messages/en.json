@@ -1,16 +1,19 @@
 {
+  "_reviewed": true,
   "app": {
     "name": "NagarSeva",
     "tagline": "Civic Services & Water Crisis Platform",
     "offlineBanner": "You are offline. Drafts are saved locally and will sync when back online.",
-    "demoBadge": "Demo shell"
+    "demoBadge": "Demo mode"
   },
   "nav": {
     "home": "Home",
     "complaints": "Complaints",
     "file": "File",
     "water": "Water",
-    "profile": "Profile"
+    "profile": "Profile",
+    "primaryAria": "Primary navigation",
+    "mobileAria": "Mobile navigation"
   },
   "actions": {
     "sos": "SOS",
@@ -25,10 +28,13 @@
   },
   "shell": {
     "cityLabel": "Indore (IND)",
-    "languageStubTitle": "Language Switcher",
-    "languageStubBody": "8 Indian languages (en, hi, mr, ta, te, bn, gu, pa) will be wired in T-004.",
+    "languageTitle": "Choose your language",
+    "languageSubtitle": "Applies to UI, AI chat, voice prompts, notifications & IVR.",
+    "languageSavedNote": "Saved to your browser and profile preference.",
     "sosTitle": "Emergency SOS Helplines",
     "sosSubtitle": "One-tap emergency access (works offline without login).",
+    "sosEmergencyLabel": "Unified Emergency",
+    "sosFireAmbulanceLabel": "Fire / Ambulance",
     "sosNote": "Full helpline catalog & live location sharing activate in T-035.",
     "aiTitle": "NagarSeva AI Assistant",
     "aiSubtitle": "Voice & multilingual civic helper.",
@@ -36,10 +42,15 @@
     "rightPanelTitle": "City Pulse",
     "rightPanelWater": "Water Tanker Dispatch",
     "rightPanelWaterDesc": "Smart batching & crisis index ready in Phase 4.",
+    "rightPanelWaterBadge1": "1000–10000 L",
+    "rightPanelWaterBadge2": "Smart Batch",
     "rightPanelCivic": "Transparent SLA",
-    "rightPanelCivicDesc": "Proof-based closures & live timelines in Phase 2–3."
+    "rightPanelCivicDesc": "Proof-based closures & live timelines in Phase 2–3.",
+    "rightPanelCivicBadge1": "SLA Tracked",
+    "rightPanelCivicBadge2": "Proof Required"
   },
   "home": {
+    "tabsAria": "Home sections",
     "tabOverview": "Overview",
     "tabMetrics": "City Stats",
     "tabUpdates": "Updates",
@@ -49,6 +60,34 @@
     "statPending": "Pending",
     "statTankers": "Litres Saved",
     "quickFile": "+ File Complaint",
-    "quickWater": "Order Water Tanker"
+    "quickWater": "Order Water Tanker",
+    "metricsDesc": "Live aggregated transparency charts activate in T-038.",
+    "metricsSlaBadge": "SLA Compliance: 91%",
+    "metricsWardsBadge": "Active Water Wards: 4",
+    "updatesDesc": "Schemes, municipal notices & daily city briefings activate in T-037.",
+    "updatesBadge1": "Glance Feed Ready",
+    "updatesBadge2": "8 Languages Active"
+  },
+  "pages": {
+    "complaintsDesc": "Priority-sorted civic feed, +1 support & live timelines arrive in Phase 2.",
+    "complaintsBadge1": "Priority Engine (T-014)",
+    "complaintsBadge2": "Duplicate Detection (T-015)",
+    "fileDesc": "Multi-step complaint wizard with offline drafts & voice filing arrives in T-013.",
+    "fileBadge1": "Voice + Photo Optional",
+    "fileBadge2": "Offline Draft Sync",
+    "waterDesc": "Tanker ordering, smart batching, live tracking & Water Crisis Index arrive in Phase 4.",
+    "waterBadge1": "Order Tanker (T-022)",
+    "waterBadge2": "Crisis Index (T-025)",
+    "profileDesc": "Auth, KYC verification, public @username profiles & gamification arrive in Phase 1 & 8.",
+    "profileBadge1": "OTP + KYC (T-007/T-008)",
+    "profileBadge2": "Badges & Streaks (T-040)"
+  },
+  "titles": {
+    "townGuard": "Town Guard",
+    "nayak": "Nayak",
+    "nagarRakshak": "City Protector",
+    "workerProblemSolver": "The Problem Solver",
+    "workerClean": "The Clean",
+    "workerFixer": "The Fixer"
   }
 }

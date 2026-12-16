@@ -1,0 +1,93 @@
+{
+  "_reviewed": false,
+  "app": {
+    "name": "নগরসেবা",
+    "tagline": "নাগরিক পরিষেবা ও জল সংকট প্ল্যাটফর্ম",
+    "offlineBanner": "আপনি অফলাইনে আছেন। খসড়া স্থানীয়ভাবে সংরক্ষিত হয়েছে এবং অনলাইন হলে সিঙ্ক হবে।",
+    "demoBadge": "ডেমো মোড"
+  },
+  "nav": {
+    "home": "হোম",
+    "complaints": "অভিযোগ",
+    "file": "দায়ের",
+    "water": "জল",
+    "profile": "প্রোফাইল",
+    "primaryAria": "প্রাথমিক নেভিগেশন",
+    "mobileAria": "মোবাইল নেভিগেশন"
+  },
+  "actions": {
+    "sos": "SOS",
+    "sosLabel": "জরুরি SOS হেল্পলাইন খুলুন",
+    "ai": "AI সাহায্য",
+    "aiLabel": "AI নাগরিক সহায়ক খুলুন",
+    "languageLabel": "ভাষা পরিবর্তন করুন",
+    "themeLight": "লাইট থিমে যান",
+    "themeDark": "ডার্ক থিমে যান",
+    "toggleSkeleton": "লোডিং স্কেলেটন দেখুন",
+    "close": "বন্ধ করুন"
+  },
+  "shell": {
+    "cityLabel": "ইন্দোর (IND)",
+    "languageTitle": "আপনার ভাষা বেছে নিন",
+    "languageSubtitle": "UI, AI চ্যাট, ভয়েস, বিজ্ঞপ্তি ও IVR-এ প্রযোজ্য।",
+    "languageSavedNote": "আপনার ব্রাউজার ও প্রোফাইলে সংরক্ষিত হয়।",
+    "sosTitle": "জরুরি SOS হেল্পলাইন",
+    "sosSubtitle": "এক-ট্যাপ জরুরি পরিষেবা (লগইন ছাড়াই অফলাইনে কাজ করে)।",
+    "sosEmergencyLabel": "একীভূত জরুরি",
+    "sosFireAmbulanceLabel": "দমকল / অ্যাম্বুলেন্স",
+    "sosNote": "সম্পূর্ণ হেল্পলাইন তালিকা ও লাইভ লোকেশন শেয়ারিং T-035-এ চালু হবে।",
+    "aiTitle": "নগরসেবা AI সহায়ক",
+    "aiSubtitle": "ভয়েস ও বহুভাষিক নাগরিক সহায়ক।",
+    "aiNote": "AI অভিযোগ খসড়া, প্রকল্প তথ্য ও ট্যাঙ্কার বুকিং T-027-এ চালু হবে।",
+    "rightPanelTitle": "শহরের চিত্র",
+    "rightPanelWater": "জলের ট্যাঙ্কার পরিষেবা",
+    "rightPanelWaterDesc": "স্মার্ট ব্যাচিং ও জল সংকট সূচক ধাপ ৪-এ।",
+    "rightPanelWaterBadge1": "1000–10000 লি.",
+    "rightPanelWaterBadge2": "স্মার্ট ব্যাচ",
+    "rightPanelCivic": "স্বচ্ছ SLA",
+    "rightPanelCivicDesc": "প্রমাণ-ভিত্তিক সমাধান ও লাইভ টাইমলাইন ধাপ ২–৩-এ।",
+    "rightPanelCivicBadge1": "SLA ট্র্যাকড",
+    "rightPanelCivicBadge2": "প্রমাণ আবশ্যক"
+  },
+  "home": {
+    "tabsAria": "হোম বিভাগসমূহ",
+    "tabOverview": "সারসংক্ষেপ",
+    "tabMetrics": "শহর পরিসংখ্যান",
+    "tabUpdates": "আপডেট",
+    "heroTitle": "নাগরিক-প্রথম পরিষেবা মঞ্চ",
+    "heroDesc": "সমস্যা জানান, প্রমাণসহ সমাধান ট্র্যাক করুন এবং সমন্বিত জলের ট্যাঙ্কার অর্ডার করুন।",
+    "statResolved": "সমাধান",
+    "statPending": "বাকি",
+    "statTankers": "লিটার সাশ্রয়",
+    "quickFile": "+ অভিযোগ জানান",
+    "quickWater": "জলের ট্যাঙ্কার অর্ডার",
+    "metricsDesc": "লাইভ স্বচ্ছতা চার্ট T-038-এ চালু হবে।",
+    "metricsSlaBadge": "SLA পালন: 91%",
+    "metricsWardsBadge": "সক্রিয় জল ওয়ার্ড: 4",
+    "updatesDesc": "প্রকল্প, পুরসভার নোটিশ ও দৈনিক শহর ব্রিফিং T-037-এ।",
+    "updatesBadge1": "গ্ল্যান্স ফিড প্রস্তুত",
+    "updatesBadge2": "৮টি ভাষা সক্রিয়"
+  },
+  "pages": {
+    "complaintsDesc": "অগ্রাধিকার-ভিত্তিক ফিড, +1 সমর্থন ও লাইভ টাইমলাইন ধাপ ২-এ।",
+    "complaintsBadge1": "প্রায়োরিটি ইঞ্জিন (T-014)",
+    "complaintsBadge2": "ডুপ্লিকেট যাচাই (T-015)",
+    "fileDesc": "অফলাইন খসড়া ও ভয়েস অভিযোগ উইজার্ড T-013-এ।",
+    "fileBadge1": "ভয়েস + ছবি ঐচ্ছিক",
+    "fileBadge2": "অফলাইন সিঙ্ক",
+    "waterDesc": "ট্যাঙ্কার অর্ডার, স্মার্ট ব্যাচিং ও লাইভ ট্র্যাকিং ধাপ ৪-এ।",
+    "waterBadge1": "ট্যাঙ্কার অর্ডার (T-022)",
+    "waterBadge2": "সংকট সূচক (T-025)",
+    "profileDesc": "লগইন, KYC যাচাই, @username প্রোফাইল ও গেমিফিকেশন ধাপ ১ ও ৮-এ।",
+    "profileBadge1": "OTP + KYC (T-007/T-008)",
+    "profileBadge2": "ব্যাজ ও স্ট্রিক (T-040)"
+  },
+  "titles": {
+    "townGuard": "নগর রক্ষী",
+    "nayak": "নায়ক",
+    "nagarRakshak": "নগর সংরক্ষক",
+    "workerProblemSolver": "সমস্যা সমাধানকারী",
+    "workerClean": "স্বচ্ছ যোদ্ধা",
+    "workerFixer": "সংস্কারক"
+  }
+}

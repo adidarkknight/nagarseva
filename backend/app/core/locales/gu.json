@@ -1,0 +1,31 @@
+{
+  "_reviewed": false,
+  "common": {
+    "ok": "સફળ",
+    "error": "અણધારી ભૂલ આવી",
+    "unauthorized": "પ્રમાણીકરણ જરૂરી છે",
+    "forbidden": "તમને આ ક્રિયા કરવાની પરવાનગી નથી",
+    "not_found": "{resource} મળ્યું નથી",
+    "validation_error": "કૃપા કરીને તમારી વિગતો તપાસો"
+  },
+  "otp": {
+    "sent": "તમારો {app_name} ચકાસણી કોડ {code} છે. {minutes} મિનિટ માટે માન્ય.",
+    "invalid": "અમાન્ય અથવા સમયસીમા સમાપ્ત ચકાસણી કોડ."
+  },
+  "complaint": {
+    "created": "ફરિયાદ {ticket_id} સફળતાપૂર્વક નોંધાઈ.",
+    "status_updated": "ફરિયાદ {ticket_id} ની સ્થિતિ બદલીને {status} થઈ છે."
+  },
+  "tanker": {
+    "created": "પાણીના ટેન્કર ઓર્ડર {order_id} સફળતાપૂર્વક નોંધાયો.",
+    "batched": "તમારો ઓર્ડર {order_id} {neighbours} પડોશીઓ સાથે જોડાયો છે. અંદાજિત સમય: {eta}."
+  },
+  "titles": {
+    "town_guard": "નગર રક્ષક",
+    "nayak": "નાયક",
+    "nagar_rakshak": "નગર સંરક્ષક",
+    "worker_problem_solver": "સમસ્યા નિવારક",
+    "worker_clean": "સ્વચ્છ યોદ્ધા",
+    "worker_fixer": "સુધારક"
+  }
+}

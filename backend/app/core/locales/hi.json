@@ -1,0 +1,31 @@
+{
+  "_reviewed": false,
+  "common": {
+    "ok": "सफल",
+    "error": "एक अप्रत्याशित त्रुटि हुई",
+    "unauthorized": "प्रमाणीकरण आवश्यक है",
+    "forbidden": "आपको यह कार्य करने की अनुमति नहीं है",
+    "not_found": "{resource} नहीं मिला",
+    "validation_error": "कृपया अपने इनपुट फ़ील्ड जांचें"
+  },
+  "otp": {
+    "sent": "आपका {app_name} सत्यापन कोड {code} है। यह {minutes} मिनट तक मान्य है।",
+    "invalid": "अमान्य या समाप्त सत्यापन कोड।"
+  },
+  "complaint": {
+    "created": "शिकायत {ticket_id} सफलतापूर्वक दर्ज की गई।",
+    "status_updated": "शिकायत {ticket_id} की स्थिति बदलकर {status} हो गई है।"
+  },
+  "tanker": {
+    "created": "जल टैंकर ऑर्डर {order_id} सफलतापूर्वक दर्ज किया गया।",
+    "batched": "आपका ऑर्डर {order_id} {neighbours} पड़ोसियों के साथ जोड़ा गया है। अनुमानित समय: {eta}।"
+  },
+  "titles": {
+    "town_guard": "नगर रक्षक",
+    "nayak": "नायक",
+    "nagar_rakshak": "नगर संरक्षक",
+    "worker_problem_solver": "समस्या समाधानकर्ता",
+    "worker_clean": "स्वच्छ योद्धा",
+    "worker_fixer": "सुधारक"
+  }
+}

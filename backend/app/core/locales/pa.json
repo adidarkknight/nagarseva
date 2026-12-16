@@ -1,0 +1,31 @@
+{
+  "_reviewed": false,
+  "common": {
+    "ok": "ਸਫਲ",
+    "error": "ਇੱਕ ਅਣਕਿਆਸੀ ਗਲਤੀ ਆਈ",
+    "unauthorized": "ਪ੍ਰਮਾਣਿਕਤਾ ਲੋੜੀਂਦੀ ਹੈ",
+    "forbidden": "ਤੁਹਾਨੂੰ ਇਹ ਕਾਰਵਾਈ ਕਰਨ ਦੀ ਇਜਾਜ਼ਤ ਨਹੀਂ ਹੈ",
+    "not_found": "{resource} ਨਹੀਂ ਮਿਲਿਆ",
+    "validation_error": "ਕਿਰਪਾ ਕਰਕੇ ਆਪਣੀ ਜਾਣਕਾਰੀ ਦੀ ਜਾਂਚ ਕਰੋ"
+  },
+  "otp": {
+    "sent": "ਤੁਹਾਡਾ {app_name} ਤਸਦੀਕ ਕੋਡ {code} ਹੈ। {minutes} ਮਿੰਟਾਂ ਲਈ ਵੈਧ।",
+    "invalid": "ਅਵੈਧ ਜਾਂ ਮਿਆਦ ਪੁੱਗ ਚੁੱਕਾ ਤਸਦੀਕ ਕੋਡ।"
+  },
+  "complaint": {
+    "created": "ਸ਼ਿਕਾਇਤ {ticket_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਕੀਤੀ ਗਈ।",
+    "status_updated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੀ ਸਥਿਤੀ ਬਦਲ ਕੇ {status} ਹੋ ਗਈ ਹੈ।"
+  },
+  "tanker": {
+    "created": "ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਆਰਡਰ {order_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋਇਆ।",
+    "batched": "ਤੁਹਾਡਾ ਆਰਡਰ {order_id} {neighbours} ਗੁਆਂਢੀਆਂ ਨਾਲ ਜੋੜਿਆ ਗਿਆ ਹੈ। ਅੰਦਾਜ਼ਨ ਸਮਾਂ: {eta}।"
+  },
+  "titles": {
+    "town_guard": "ਨਗਰ ਰੱਖਿਅਕ",
+    "nayak": "ਨਾਇਕ",
+    "nagar_rakshak": "ਨਗਰ ਸੰਰੱਖਿਅਕ",
+    "worker_problem_solver": "ਸਮੱਸਿਆ ਹੱਲਕਰਤਾ",
+    "worker_clean": "ਸਵੱਛ ਯੋਧਾ",
+    "worker_fixer": "ਸੁਧਾਰਕ"
+  }
+}
