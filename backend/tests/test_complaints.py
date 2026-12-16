@@ -65,7 +65,7 @@ async def _cleanup_complaints_by_ids(
                         Notification.metadata_json["complaint_id"].astext == cid_str
                     )
                 )
-            await db.execute(delete(AuditLog).where(AuditLog.target_id == cid_str))
+            await db.execute(delete(AuditLog).where(AuditLog.target_id == cid))
             await db.execute(delete(ComplaintSupport).where(ComplaintSupport.complaint_id == cid))
             await db.execute(
                 delete(ComplaintLink).where(
@@ -74,6 +74,9 @@ async def _cleanup_complaints_by_ids(
                 )
             )
             await db.execute(delete(ComplaintEvent).where(ComplaintEvent.complaint_id == cid))
+            if comp and comp.master_complaint_id is not None:
+                comp.master_complaint_id = None
+                await db.flush()
             await db.execute(delete(Complaint).where(Complaint.id == cid))
         if user_ids:
             for uid_str in user_ids:
@@ -769,14 +772,14 @@ async def test_staff_merge_duplicate_transfers_supporters_and_blocks_citizens(
             )
             audit = await db.scalar(
                 select(AuditLog).where(
-                    AuditLog.target_id == dup_id,
-                    AuditLog.action == "complaint.merge",
+                    AuditLog.target_id == uuid.UUID(dup_id),
+                    AuditLog.action == "complaint_merged",
                 )
             )
             notif = await db.scalar(
                 select(Notification).where(
                     Notification.user_id == uid2,
-                    Notification.kind == "complaint.merged",
+                    Notification.event_type == "complaint_merged",
                 )
             )
             assert link is not None
