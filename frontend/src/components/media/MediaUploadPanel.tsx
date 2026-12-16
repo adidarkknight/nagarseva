@@ -29,7 +29,7 @@ import {
   validateImageFile,
 } from "@/lib/media-utils";
 
-interface UploadedPhotoEntry {
+export interface UploadedPhotoEntry {
   media: MediaUploadResponse;
   originalBytes: number;
   compressedBytes: number;
@@ -38,18 +38,55 @@ interface UploadedPhotoEntry {
 export function MediaUploadPanel({
   complaintId,
   onMediaChange,
+  photos: controlledPhotos,
+  onPhotosChange,
+  voice: controlledVoice,
+  onVoiceChange,
+  showVoice = true,
+  embedded = false,
 }: {
   complaintId?: string;
   onMediaChange?: (mediaIds: string[]) => void;
+  photos?: UploadedPhotoEntry[];
+  onPhotosChange?: (next: UploadedPhotoEntry[]) => void;
+  voice?: MediaUploadResponse | null;
+  onVoiceChange?: (next: MediaUploadResponse | null) => void;
+  showVoice?: boolean;
+  embedded?: boolean;
 }) {
   const t = useTranslations("media");
   const tAuth = useTranslations("auth");
   const user = useAuthStore((s) => s.user);
 
-  const [photos, setPhotos] = React.useState<UploadedPhotoEntry[]>([]);
-  const [voice, setVoice] = React.useState<MediaUploadResponse | null>(null);
+  const [internalPhotos, setInternalPhotos] = React.useState<UploadedPhotoEntry[]>([]);
+  const [internalVoice, setInternalVoice] = React.useState<MediaUploadResponse | null>(null);
   const [busyText, setBusyText] = React.useState<string | null>(null);
   const [errorMsg, setErrorMsg] = React.useState<string | null>(null);
+
+  const photos = controlledPhotos ?? internalPhotos;
+  const setPhotos = React.useCallback(
+    (updater: UploadedPhotoEntry[] | ((prev: UploadedPhotoEntry[]) => UploadedPhotoEntry[])) => {
+      if (onPhotosChange) {
+        const next = typeof updater === "function" ? updater(controlledPhotos ?? []) : updater;
+        onPhotosChange(next);
+      } else {
+        setInternalPhotos(updater);
+      }
+    },
+    [controlledPhotos, onPhotosChange]
+  );
+
+  const voice = controlledVoice !== undefined ? controlledVoice : internalVoice;
+  const setVoice = React.useCallback(
+    (next: MediaUploadResponse | null) => {
+      if (onVoiceChange) {
+        onVoiceChange(next);
+      } else {
+        setInternalVoice(next);
+      }
+    },
+    [onVoiceChange]
+  );
 
   React.useEffect(() => {
     if (!onMediaChange) return;
@@ -140,24 +177,26 @@ export function MediaUploadPanel({
 
   return (
     <div className="flex h-full flex-col gap-3 overflow-hidden">
-      <Card className="shrink-0">
-        <CardHeader className="pb-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle className="text-base">{t("title")}</CardTitle>
-              <CardDescription className="text-xs">{t("subtitle")}</CardDescription>
+      {!embedded && (
+        <Card className="shrink-0">
+          <CardHeader className="pb-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <CardTitle className="text-base">{t("title")}</CardTitle>
+                <CardDescription className="text-xs">{t("subtitle")}</CardDescription>
+              </div>
+              <Badge variant="outline" data-testid="media-draft-summary">
+                {t("draftSavedInfo", {
+                  images: photos.length,
+                  voices: voice ? 1 : 0,
+                })}
+              </Badge>
             </div>
-            <Badge variant="outline" data-testid="media-draft-summary">
-              {t("draftSavedInfo", {
-                images: photos.length,
-                voices: voice ? 1 : 0,
-              })}
-            </Badge>
-          </div>
-        </CardHeader>
-      </Card>
+          </CardHeader>
+        </Card>
+      )}
 
-      <div className="min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
+      <div className={embedded ? "space-y-3" : "min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5"}>
         <Card>
           <CardHeader className="pb-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
@@ -249,7 +288,9 @@ export function MediaUploadPanel({
           </CardContent>
         </Card>
 
-        <VoiceRecorder complaintId={complaintId} value={voice} onChange={setVoice} />
+        {showVoice && (
+          <VoiceRecorder complaintId={complaintId} value={voice} onChange={setVoice} />
+        )}
       </div>
     </div>
   );

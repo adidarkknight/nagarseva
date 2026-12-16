@@ -804,3 +804,173 @@ export async function deleteMediaItem(mediaId: string): Promise<{ deleted: boole
     method: "DELETE",
   });
 }
+
+export interface SubcategoryItem {
+  id: string;
+  code: string;
+  name: string;
+  sla_hours_override: number | null;
+  severity_flag: boolean;
+}
+
+export interface CategoryItem {
+  id: string;
+  code: string;
+  name: string;
+  default_department_code: string;
+  priority_weight: number;
+  sla_hours: number;
+  base_points: number;
+  subcategories: SubcategoryItem[];
+}
+
+export interface ComplaintEventItem {
+  id: string;
+  stage: string;
+  message_key: string;
+  actor_username: string | null;
+  details: Record<string, unknown>;
+  created_at: string;
+}
+
+export interface ComplaintMediaItem {
+  id: string;
+  bucket: string;
+  media_type: string;
+  public_url: string | null;
+  signed_url: string | null;
+  mime_type: string;
+  size_bytes: number;
+  duration_seconds: number | null;
+  exif_stripped: boolean;
+  is_before: boolean;
+  created_at: string;
+}
+
+export interface ComplaintSummary {
+  id: string;
+  ticket_id: string;
+  city_code: string;
+  city_name: string;
+  ward_number: number | null;
+  ward_name: string | null;
+  department_code: string | null;
+  department_name: string | null;
+  category_code: string;
+  category_name: string;
+  subcategory_code: string | null;
+  subcategory_name: string | null;
+  title: string;
+  description: string;
+  source: string;
+  source_lang: string;
+  is_anonymous: boolean;
+  reporter_username: string | null;
+  reporter_full_name: string | null;
+  status: string;
+  severity_flag: boolean;
+  vulnerable_area_flag: boolean;
+  priority_score: number;
+  priority_band: string;
+  supporter_count: number;
+  sla_hours: number;
+  sla_due_at: string | null;
+  delay_reason: string | null;
+  lat: number | null;
+  lng: number | null;
+  address_text: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ComplaintDetailResponse extends ComplaintSummary {
+  events: ComplaintEventItem[];
+  media: ComplaintMediaItem[];
+}
+
+export interface CreateComplaintPayload {
+  title: string;
+  description: string;
+  category_code: string;
+  subcategory_code?: string | null;
+  city_code?: string | null;
+  lat?: number | null;
+  lng?: number | null;
+  ward_number?: number | null;
+  address_text?: string | null;
+  is_anonymous?: boolean;
+  severity_flag?: boolean;
+  vulnerable_area_flag?: boolean;
+  source?: "web" | "voice" | "ivr" | "sms" | "ai";
+  source_lang?: string | null;
+  idempotency_key?: string | null;
+  media_ids?: string[];
+}
+
+export interface NominatimSearchResult {
+  place_id: string | number;
+  display_name: string;
+  lat: number;
+  lng: number;
+}
+
+export async function fetchComplaintCategories(
+  cityCode?: string,
+  lang?: string
+): Promise<CategoryItem[]> {
+  return apiFetch<CategoryItem[]>("/complaints/categories", {
+    cityCode,
+    lang,
+    skipAuth: true,
+  });
+}
+
+export async function createComplaint(
+  payload: CreateComplaintPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<ComplaintDetailResponse> {
+  return apiFetch<ComplaintDetailResponse>("/complaints", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function searchNominatimPlaces(
+  query: string,
+  cityName?: string
+): Promise<NominatimSearchResult[]> {
+  const q = query.trim();
+  if (q.length < 2) return [];
+  const fullQuery = cityName ? `${q}, ${cityName}, India` : `${q}, India`;
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 5000);
+  try {
+    const url = `https://nominatim.openstreetmap.org/search?format=jsonv2&limit=5&q=${encodeURIComponent(fullQuery)}`;
+    const res = await fetch(url, {
+      signal: ctrl.signal,
+      headers: { Accept: "application/json" },
+    });
+    if (!res.ok) return [];
+    const raw = (await res.json()) as Array<{
+      place_id: string | number;
+      display_name: string;
+      lat: string;
+      lon: string;
+    }>;
+    return raw
+      .map((item) => ({
+        place_id: item.place_id,
+        display_name: item.display_name,
+        lat: Number.parseFloat(item.lat),
+        lng: Number.parseFloat(item.lon),
+      }))
+      .filter((item) => Number.isFinite(item.lat) && Number.isFinite(item.lng));
+  } catch {
+    return [];
+  } finally {
+    clearTimeout(timer);
+  }
+}
