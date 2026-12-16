@@ -105,6 +105,7 @@ async def build_user_me_response(user: User, db: AsyncSession) -> UserMeResponse
         ward_id=user.ward_id,
         department_id=user.department_id,
         employee_id=user.employee_id,
+        avatar_url=profile.avatar_url if profile else None,
         bio=profile.bio if profile else "",
         title_key=profile.title_key if profile else None,
         total_points=profile.total_points if profile else 0,

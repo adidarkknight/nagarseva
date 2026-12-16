@@ -3,8 +3,10 @@
 import * as React from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  ExternalLink,
   LogOut,
   MonitorSmartphone,
+  Pencil,
   Shield,
   ShieldCheck,
   Trash2,
@@ -14,6 +16,8 @@ import { useTranslations } from "next-intl";
 
 import { DpdpPrivacyCard } from "@/components/kyc/DpdpPrivacyCard";
 import { KycVerificationCard } from "@/components/kyc/KycVerificationCard";
+import { AvatarCircle } from "@/components/profile/AvatarCircle";
+import { ProfileEditCard } from "@/components/profile/ProfileEditCard";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -26,13 +30,16 @@ export default function ProfilePage() {
   const tAuth = useTranslations("auth");
   const tKyc = useTranslations("kyc");
   const tAdmin = useTranslations("admin");
+  const tPub = useTranslations("publicProfile");
   const tPages = useTranslations("pages");
   const queryClient = useQueryClient();
 
   const user = useAuthStore((s) => s.user);
   const accessToken = useAuthStore((s) => s.accessToken);
   const clearAuth = useAuthStore((s) => s.clearAuth);
-  const [activeTab, setActiveTab] = React.useState<"sessions" | "kyc" | "privacy">("sessions");
+  const [activeTab, setActiveTab] = React.useState<"sessions" | "edit" | "kyc" | "privacy">(
+    "sessions"
+  );
 
   const { data: sessions = [], refetch: refetchSessions } = useQuery({
     queryKey: ["auth-sessions", user?.id],
@@ -88,11 +95,14 @@ export default function ProfilePage() {
       <Card className="shrink-0">
         <CardHeader className="pb-2">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <CardTitle data-testid="profile-fullname">{user.full_name}</CardTitle>
-              <CardDescription data-testid="profile-username">
-                @{user.username} · {user.city_code || "ALL"} · {user.phone_masked || user.email}
-              </CardDescription>
+            <div className="flex min-w-0 items-center gap-2.5">
+              <AvatarCircle fullName={user.full_name} avatarUrl={user.avatar_url} size="sm" />
+              <div className="min-w-0">
+                <CardTitle data-testid="profile-fullname">{user.full_name}</CardTitle>
+                <CardDescription data-testid="profile-username">
+                  @{user.username} · {user.city_code || "ALL"} · {user.phone_masked || user.email}
+                </CardDescription>
+              </div>
             </div>
             <div className="flex flex-wrap items-center gap-1.5">
               <Badge variant="secondary" data-testid="profile-role">
@@ -114,6 +124,12 @@ export default function ProfilePage() {
                   </Button>
                 </Link>
               )}
+              <Link href={`/u/${user.username}`}>
+                <Button size="sm" variant="outline" data-testid="profile-public-link">
+                  <ExternalLink className="h-3.5 w-3.5" />
+                  {tPub("viewPublicCta")}
+                </Button>
+              </Link>
               <Button
                 variant="outline"
                 size="sm"
@@ -148,6 +164,16 @@ export default function ProfilePage() {
             >
               <MonitorSmartphone className="h-3.5 w-3.5" />
               {tKyc("profileTabSessions")}
+            </Button>
+            <Button
+              type="button"
+              size="sm"
+              variant={activeTab === "edit" ? "default" : "outline"}
+              onClick={() => setActiveTab("edit")}
+              data-testid="profile-tab-edit"
+            >
+              <Pencil className="h-3.5 w-3.5" />
+              {tPub("tabEdit")}
             </Button>
             <Button
               type="button"
@@ -213,6 +239,10 @@ export default function ProfilePage() {
             ))}
           </CardContent>
         </Card>
+      ) : activeTab === "edit" ? (
+        <div className="min-h-0 flex-1 overflow-y-auto">
+          <ProfileEditCard />
+        </div>
       ) : activeTab === "kyc" ? (
         <div className="min-h-0 flex-1 overflow-hidden">
           <KycVerificationCard />

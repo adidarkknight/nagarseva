@@ -7,6 +7,7 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from app.adapters.kyc import delete_encrypted_kyc_document
 from app.api.v1.auth import build_user_me_response, mask_phone, validate_username_format
@@ -14,10 +15,24 @@ from app.api.v1.kyc import to_kyc_summary
 from app.core.config import settings
 from app.core.deps import get_current_user, require_approved_account, require_roles
 from app.core.i18n import normalize_lang_code, resolve_language, translate_key
-from app.db.models import KycRecord, Session, User, UserProfile
+from app.db.models import (
+    City,
+    Department,
+    KycRecord,
+    Session,
+    User,
+    UserProfile,
+    Ward,
+)
 from app.db.session import get_db
 from app.schemas.auth import (
+    PrivateProfileDetail,
+    PublicProfileBadge,
+    PublicProfileResponse,
+    PublicProfileStats,
+    SavedAddressItem,
     UpdateLanguagePayload,
+    UpdateProfilePayload,
     UserMeResponse,
     UsernameAvailableResponse,
 )
@@ -216,4 +231,178 @@ async def delete_my_data(
         purged_kyc_documents=purged_docs,
         revoked_sessions=revoked_sessions,
         message=translate_key("kyc.data_deleted", lang),
+    )
+
+
+@router.get(
+    "/profile/{username}",
+    response_model=PublicProfileResponse,
+    summary="Get public @username profile without private contact PII",
+)
+async def get_public_profile(
+    username: str,
+    request: Request,
+    db: AsyncSession = Depends(get_db),
+) -> PublicProfileResponse:
+    cleaned = username.strip().lstrip("@").lower()
+    if not cleaned:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found")
+
+    target = await db.scalar(
+        select(User)
+        .options(selectinload(User.role), selectinload(User.profile))
+        .where(
+            User.username == cleaned,
+            User.deleted_at.is_(None),
+            User.account_state != "deactivated",
+        )
+    )
+    if target is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Profile not found")
+
+    city = (
+        await db.scalar(select(City).where(City.id == target.city_id)) if target.city_id else None
+    )
+    ward = (
+        await db.scalar(select(Ward).where(Ward.id == target.ward_id)) if target.ward_id else None
+    )
+    dept = (
+        await db.scalar(select(Department).where(Department.id == target.department_id))
+        if target.department_id
+        else None
+    )
+
+    lang = resolve_language(
+        explicit_lang=request.query_params.get("lang") or request.headers.get("X-Lang"),
+        accept_language=request.headers.get("Accept-Language"),
+        city_code=city.code if city else None,
+    ).lang
+
+    profile = target.profile
+    title_key = profile.title_key if profile else None
+    title_label = translate_key(f"titles.{title_key}", lang) if title_key else None
+    if title_label and title_label.startswith("titles."):
+        title_label = None
+
+    return PublicProfileResponse(
+        username=target.username,
+        full_name=target.full_name,
+        role=target.role.name if target.role else "citizen",
+        is_verified=target.is_verified,
+        city_code=city.code if city else None,
+        city_name=city.name if city else None,
+        ward_number=ward.ward_number if ward else None,
+        ward_name=ward.name if ward else None,
+        department_name=dept.name if dept else None,
+        avatar_url=profile.avatar_url if profile else None,
+        bio=profile.bio if profile else "",
+        title_key=title_key,
+        title_label=title_label,
+        total_points=profile.total_points if profile else 0,
+        current_streak=profile.current_streak if profile else 0,
+        badges=[
+            PublicProfileBadge(code="reporter", tier="locked", progress=0, target=5),
+            PublicProfileBadge(code="supporter", tier="locked", progress=0, target=5),
+            PublicProfileBadge(code="streak", tier="locked", progress=0, target=7),
+            PublicProfileBadge(code="water_warrior", tier="locked", progress=0, target=3),
+        ],
+        stats=PublicProfileStats(
+            complaints_filed=0,
+            complaints_resolved=0,
+            supports_given=0,
+            verifications_given=0,
+        ),
+        joined_at=target.created_at,
+    )
+
+
+@router.get(
+    "/me/profile",
+    response_model=PrivateProfileDetail,
+    summary="Get authenticated user editable profile and private contact settings",
+)
+async def get_my_private_profile(
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PrivateProfileDetail:
+    profile = await db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    user_summary = await build_user_me_response(user, db)
+    raw_addresses = profile.saved_addresses if profile and profile.saved_addresses else []
+    saved = [
+        SavedAddressItem.model_validate(item)
+        for item in raw_addresses
+        if isinstance(item, dict) and item.get("label") and item.get("address")
+    ]
+    return PrivateProfileDetail(
+        user=user_summary,
+        emergency_contact_name=profile.emergency_contact_name if profile else None,
+        emergency_contact_phone=profile.emergency_contact_phone if profile else None,
+        saved_addresses=saved,
+    )
+
+
+@router.patch(
+    "/me/profile",
+    response_model=PrivateProfileDetail,
+    summary="Update authenticated user's bio, avatar, display name, and emergency contact",
+)
+async def update_my_profile(
+    payload: UpdateProfilePayload,
+    user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+) -> PrivateProfileDetail:
+    profile = await db.scalar(select(UserProfile).where(UserProfile.user_id == user.id))
+    if profile is None:
+        profile = UserProfile(user_id=user.id)
+        db.add(profile)
+
+    fields_set = payload.model_fields_set
+    if "full_name" in fields_set and payload.full_name is not None:
+        user.full_name = payload.full_name.strip()
+    if "ward_number" in fields_set:
+        if payload.ward_number is None:
+            user.ward_id = None
+        elif user.city_id:
+            ward = await db.scalar(
+                select(Ward).where(
+                    Ward.city_id == user.city_id,
+                    Ward.ward_number == payload.ward_number,
+                )
+            )
+            if ward is None:
+                raise HTTPException(
+                    status_code=status.HTTP_404_NOT_FOUND,
+                    detail="Ward not found in your city.",
+                )
+            user.ward_id = ward.id
+
+    if "bio" in fields_set and payload.bio is not None:
+        profile.bio = payload.bio.strip()
+    if "avatar_url" in fields_set:
+        profile.avatar_url = payload.avatar_url
+    if "emergency_contact_name" in fields_set:
+        profile.emergency_contact_name = (
+            payload.emergency_contact_name.strip() if payload.emergency_contact_name else None
+        )
+    if "emergency_contact_phone" in fields_set:
+        profile.emergency_contact_phone = (
+            payload.emergency_contact_phone.strip() if payload.emergency_contact_phone else None
+        )
+    if "saved_addresses" in fields_set and payload.saved_addresses is not None:
+        profile.saved_addresses = [item.model_dump() for item in payload.saved_addresses]
+
+    await db.commit()
+    await db.refresh(user)
+    await db.refresh(profile)
+    user_summary = await build_user_me_response(user, db)
+    saved = [
+        SavedAddressItem.model_validate(item)
+        for item in (profile.saved_addresses or [])
+        if isinstance(item, dict) and item.get("label") and item.get("address")
+    ]
+    return PrivateProfileDetail(
+        user=user_summary,
+        emergency_contact_name=profile.emergency_contact_name,
+        emergency_contact_phone=profile.emergency_contact_phone,
+        saved_addresses=saved,
     )

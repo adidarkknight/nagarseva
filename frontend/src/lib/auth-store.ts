@@ -17,6 +17,7 @@ export interface UserMe {
   ward_id: string | null;
   department_id: string | null;
   employee_id: string | null;
+  avatar_url?: string | null;
   bio: string;
   title_key: string | null;
   total_points: number;

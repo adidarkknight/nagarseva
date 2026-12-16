@@ -6,7 +6,7 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class OtpRequestPayload(BaseModel):
@@ -71,6 +71,7 @@ class UserMeResponse(BaseModel):
     ward_id: uuid.UUID | None = None
     department_id: uuid.UUID | None = None
     employee_id: str | None = None
+    avatar_url: str | None = None
     bio: str = ""
     title_key: str | None = None
     total_points: int = 0
@@ -104,3 +105,86 @@ class UsernameAvailableResponse(BaseModel):
 
 class UpdateLanguagePayload(BaseModel):
     preferred_language: str = Field(..., min_length=2, max_length=10)
+
+
+class PublicProfileStats(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    complaints_filed: int = 0
+    complaints_resolved: int = 0
+    supports_given: int = 0
+    verifications_given: int = 0
+
+
+class PublicProfileBadge(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    code: str
+    tier: str = "locked"
+    progress: int = 0
+    target: int = 1
+
+
+class PublicProfileResponse(BaseModel):
+    """Strictly public non-PII profile payload for `/[locale]/u/[username]`."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    username: str
+    full_name: str
+    role: str
+    is_verified: bool
+    city_code: str | None = None
+    city_name: str | None = None
+    ward_number: int | None = None
+    ward_name: str | None = None
+    department_name: str | None = None
+    avatar_url: str | None = None
+    bio: str = ""
+    title_key: str | None = None
+    title_label: str | None = None
+    total_points: int = 0
+    current_streak: int = 0
+    badges: list[PublicProfileBadge] = Field(default_factory=list)
+    stats: PublicProfileStats = Field(default_factory=PublicProfileStats)
+    joined_at: datetime
+
+
+class SavedAddressItem(BaseModel):
+    label: str = Field(..., min_length=1, max_length=64)
+    address: str = Field(..., min_length=2, max_length=240)
+    ward_number: int | None = Field(default=None, ge=1)
+
+
+class PrivateProfileDetail(BaseModel):
+    """Authenticated user's editable profile + private fields (never exposed publicly)."""
+
+    user: UserMeResponse
+    emergency_contact_name: str | None = None
+    emergency_contact_phone: str | None = None
+    saved_addresses: list[SavedAddressItem] = Field(default_factory=list)
+
+
+class UpdateProfilePayload(BaseModel):
+    full_name: str | None = Field(default=None, min_length=2, max_length=160)
+    bio: str | None = Field(default=None, max_length=400)
+    avatar_url: str | None = Field(default=None, max_length=512)
+    ward_number: int | None = Field(default=None, ge=1)
+    emergency_contact_name: str | None = Field(default=None, max_length=120)
+    emergency_contact_phone: str | None = Field(default=None, max_length=24)
+    saved_addresses: list[SavedAddressItem] | None = None
+
+    @field_validator("avatar_url")
+    @classmethod
+    def _validate_safe_avatar(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        cleaned = value.strip()
+        if not cleaned:
+            return None
+        allowed_prefixes = ("https://", "http://", "/", "preset:")
+        if not cleaned.startswith(allowed_prefixes):
+            raise ValueError(
+                "Avatar URL must start with https://, http://, /, or preset:."
+            )
+        return cleaned

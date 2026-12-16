@@ -653,3 +653,73 @@ export async function fetchAdminAuditLogs(cityCode?: string): Promise<{
   const qs = cityCode ? `?city_code=${encodeURIComponent(cityCode)}` : "";
   return apiFetch<{ total: number; items: AuditLogItem[] }>(`/admin/audit-logs${qs}`);
 }
+
+export interface PublicProfileStats {
+  complaints_filed: number;
+  complaints_resolved: number;
+  supports_given: number;
+  verifications_given: number;
+}
+
+export interface PublicProfileBadge {
+  code: string;
+  tier: string;
+  progress: number;
+  target: number;
+}
+
+export interface PublicProfileResponse {
+  username: string;
+  full_name: string;
+  role: string;
+  is_verified: boolean;
+  city_code: string | null;
+  city_name: string | null;
+  ward_number: number | null;
+  ward_name: string | null;
+  department_name: string | null;
+  avatar_url: string | null;
+  bio: string;
+  title_key: string | null;
+  title_label: string | null;
+  total_points: number;
+  current_streak: number;
+  badges: PublicProfileBadge[];
+  stats: PublicProfileStats;
+  joined_at: string;
+}
+
+export interface PrivateProfileDetail {
+  user: UserMe;
+  emergency_contact_name: string | null;
+  emergency_contact_phone: string | null;
+  saved_addresses: Array<{ label: string; address: string; ward_number?: number | null }>;
+}
+
+export async function fetchPublicProfile(
+  username: string,
+  lang?: string
+): Promise<PublicProfileResponse> {
+  const clean = username.trim().replace(/^@/, "");
+  return apiFetch<PublicProfileResponse>(`/users/profile/${encodeURIComponent(clean)}`, {
+    skipAuth: true,
+    lang,
+  });
+}
+
+export async function fetchMyPrivateProfile(): Promise<PrivateProfileDetail> {
+  return apiFetch<PrivateProfileDetail>("/users/me/profile");
+}
+
+export async function updateMyProfile(payload: {
+  full_name?: string;
+  bio?: string;
+  avatar_url?: string | null;
+  emergency_contact_name?: string | null;
+  emergency_contact_phone?: string | null;
+}): Promise<PrivateProfileDetail> {
+  return apiFetch<PrivateProfileDetail>("/users/me/profile", {
+    method: "PATCH",
+    body: JSON.stringify(payload),
+  });
+}
