@@ -153,8 +153,8 @@ async def test_auto_routing_manual_reassign_teams_and_worker_tasks(
                 "category_code": "water_drainage",
                 "title": "Main pipeline leak near Rajwada Chowk",
                 "description": "Clean drinking water flowing onto main road since morning.",
-                "lat": 22.7196,
-                "lng": 75.8577,
+                "lat": 22.7496,
+                "lng": 75.8277,
             },
         )
         assert create_res.status_code == 201, create_res.text
