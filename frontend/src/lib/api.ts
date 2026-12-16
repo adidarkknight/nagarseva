@@ -723,3 +723,84 @@ export async function updateMyProfile(payload: {
     body: JSON.stringify(payload),
   });
 }
+
+export type MediaPurpose = "complaint_image" | "avatar" | "voice_note";
+
+export interface MediaUploadResponse {
+  id: string;
+  complaint_id: string | null;
+  bucket: string;
+  purpose: string;
+  media_type: string;
+  mime_type: string;
+  size_bytes: number;
+  duration_seconds: number | null;
+  exif_stripped: boolean;
+  has_exif_gps: boolean;
+  public_url: string | null;
+  signed_url: string | null;
+  signed_url_expires_in: number | null;
+  provider: string;
+  fallback_used: boolean;
+  created_at: string;
+}
+
+export interface PresignUploadResponse {
+  bucket: string;
+  is_public: boolean;
+  storage_key: string;
+  upload_url: string;
+  method: string;
+  expires_in: number;
+  provider: string;
+  fallback_used: boolean;
+}
+
+export interface SignedMediaUrlResponse {
+  media_id: string;
+  bucket: string;
+  signed_url: string;
+  expires_in: number;
+}
+
+export async function presignMediaUpload(payload: {
+  purpose: MediaPurpose;
+  mime_type: string;
+  size_bytes: number;
+  duration_seconds?: number;
+  complaint_id?: string;
+}): Promise<PresignUploadResponse> {
+  return apiFetch<PresignUploadResponse>("/media/presign", {
+    method: "POST",
+    body: JSON.stringify(payload),
+  });
+}
+
+export async function uploadMediaFile(params: {
+  purpose: MediaPurpose;
+  file: File;
+  complaintId?: string;
+  durationSeconds?: number;
+}): Promise<MediaUploadResponse> {
+  const fd = new FormData();
+  fd.append("purpose", params.purpose);
+  if (params.complaintId) fd.append("complaint_id", params.complaintId);
+  if (params.durationSeconds !== undefined) {
+    fd.append("duration_seconds", String(params.durationSeconds));
+  }
+  fd.append("file", params.file);
+  return apiFetch<MediaUploadResponse>("/media/upload", {
+    method: "POST",
+    body: fd,
+  });
+}
+
+export async function getSignedMediaUrl(mediaId: string): Promise<SignedMediaUrlResponse> {
+  return apiFetch<SignedMediaUrlResponse>(`/media/${encodeURIComponent(mediaId)}/signed-url`);
+}
+
+export async function deleteMediaItem(mediaId: string): Promise<{ deleted: boolean }> {
+  return apiFetch<{ deleted: boolean }>(`/media/${encodeURIComponent(mediaId)}`, {
+    method: "DELETE",
+  });
+}

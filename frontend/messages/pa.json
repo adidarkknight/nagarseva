@@ -320,5 +320,30 @@
     "sec4Title": "4. DPDP ਐਕਟ 2023 ਅਧਿਕਾਰ",
     "sec4Body": "ਪ੍ਰੋਫਾਈਲ -> DPDP ਡੇਟਾ ਤੋਂ ਤੁਸੀਂ ਆਪਣਾ ਡੇਟਾ JSON ਵਜੋਂ ਡਾਊਨਲੋਡ ਜਾਂ ਸਥਾਈ ਤੌਰ ਤੇ ਮਿਟਾ ਸਕਦੇ ਹੋ।",
     "manageBtn": "ਮੇਰੇ ਡੇਟਾ ਅਧਿਕਾਰ ਪ੍ਰਬੰਧਿਤ ਕਰੋ"
+  },
+  "media": {
+    "title": "ਫੋਟੋਆਂ ਅਤੇ ਵੌਇਸ ਨੋਟ",
+    "subtitle": "ਵੱਧ ਤੋਂ ਵੱਧ 5 ਕੰਪ੍ਰੈੱਸ ਕੀਤੀਆਂ ਫੋਟੋਆਂ (EXIF ਹਟਾਇਆ) ਅਤੇ 2 ਮਿੰਟ ਤੱਕ ਦਾ ਨਿੱਜੀ ਵੌਇਸ ਨੋਟ ਜੋੜੋ।",
+    "imagesTitle": "ਫੋਟੋਆਂ ({count}/5)",
+    "addPhotosBtn": "ਫੋਟੋਆਂ ਜੋੜੋ",
+    "compressing": "ਕੰਪ੍ਰੈੱਸ ਅਤੇ EXIF ਹਟਾਇਆ ਜਾ ਰਿਹਾ ਹੈ…",
+    "uploading": "ਅੱਪਲੋਡ ਹੋ ਰਿਹਾ ਹੈ…",
+    "maxImagesError": "ਪ੍ਰਤੀ ਸ਼ਿਕਾਇਤ ਵੱਧ ਤੋਂ ਵੱਧ 5 ਫੋਟੋਆਂ ਦੀ ਇਜਾਜ਼ਤ ਹੈ।",
+    "invalidImageType": "ਸਿਰਫ਼ JPEG, PNG ਅਤੇ WebP ਫੋਟੋਆਂ ਹੀ ਸਮਰਥਿਤ ਹਨ।",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF ਹਟਾਇਆ",
+    "publicBucketBadge": "nagarseva-media (ਜਨਤਕ)",
+    "privateSignedBadge": "nagarseva-private (ਸਾਈਨਡ URL)",
+    "removeMedia": "ਹਟਾਓ",
+    "voiceTitle": "ਵੌਇਸ ਨੋਟ (ਵੱਧ ਤੋਂ ਵੱਧ 2:00)",
+    "startRecordBtn": "ਵੌਇਸ ਰਿਕਾਰਡ ਕਰੋ",
+    "stopRecordBtn": "ਰਿਕਾਰਡਿੰਗ ਰੋਕੋ",
+    "uploadAudioBtn": "ਆਡੀਓ ਫਾਈਲ ਜੋੜੋ",
+    "recordingStatus": "ਰਿਕਾਰਡਿੰਗ… {elapsed} / 02:00",
+    "voiceMaxReached": "2 ਮਿੰਟ ਦੀ ਸੀਮਾ ਪੂਰੀ ਹੋਈ — ਆਪਣੇ-ਆਪ ਰੁਕ ਗਿਆ।",
+    "voiceMicDenied": "ਮਾਈਕ੍ਰੋਫ਼ੋਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਇਸ ਦੀ ਬਜਾਏ ਆਡੀਓ ਫਾਈਲ ਜੋੜੋ।",
+    "voiceTooLong": "ਵੌਇਸ ਰਿਕਾਰਡਿੰਗ 2 ਮਿੰਟ (120 ਸਕਿੰਟ) ਤੋਂ ਵੱਧ ਨਹੀਂ ਹੋ ਸਕਦੀ।",
+    "signInRequired": "ਫੋਟੋਆਂ ਅਤੇ ਵੌਇਸ ਨੋਟ ਅੱਪਲੋਡ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।",
+    "draftSavedInfo": "ਤਿਆਰ: {images} ਫੋਟੋ(ਆਂ), {voices} ਵੌਇਸ ਨੋਟ।"
   }
 }

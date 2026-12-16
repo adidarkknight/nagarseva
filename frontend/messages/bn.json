@@ -320,5 +320,30 @@
     "sec4Title": "৪. DPDP আইন ২০২৩ অধিকার",
     "sec4Body": "প্রোফাইল -> DPDP ডেটা থেকে যেকোনো সময় JSON রপ্তানি বা স্থায়ীভাবে ডেটা মুছতে পারেন।",
     "manageBtn": "আমার ডেটা অধিকার পরিচালনা করুন"
+  },
+  "media": {
+    "title": "ছবি ও ভয়েস নোট",
+    "subtitle": "সর্বোচ্চ ৫টি সংকুচিত ছবি (EXIF মুক্ত) এবং ২ মিনিট পর্যন্ত একটি ব্যক্তিগত ভয়েস নোট যোগ করুন।",
+    "imagesTitle": "ছবি ({count}/5)",
+    "addPhotosBtn": "ছবি যোগ করুন",
+    "compressing": "সংকোচন ও EXIF অপসারণ হচ্ছে…",
+    "uploading": "আপলোড হচ্ছে…",
+    "maxImagesError": "প্রতি অভিযোগে সর্বোচ্চ ৫টি ছবি অনুমোদিত।",
+    "invalidImageType": "শুধুমাত্র JPEG, PNG এবং WebP ছবি সমর্থিত।",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF মুক্ত",
+    "publicBucketBadge": "nagarseva-media (পাবলিক)",
+    "privateSignedBadge": "nagarseva-private (সাইনড URL)",
+    "removeMedia": "মুছুন",
+    "voiceTitle": "ভয়েস নোট (সর্বোচ্চ ২:০০)",
+    "startRecordBtn": "ভয়েস রেকর্ড করুন",
+    "stopRecordBtn": "রেকর্ডিং থামান",
+    "uploadAudioBtn": "অডিও ফাইল যোগ করুন",
+    "recordingStatus": "রেকর্ডিং… {elapsed} / 02:00",
+    "voiceMaxReached": "২ মিনিটের সীমা পূর্ণ হয়েছে — স্বয়ংক্রিয়ভাবে থেমে গেছে।",
+    "voiceMicDenied": "মাইক্রোফোন অনুপলব্ধ। পরিবর্তে একটি অডিও ফাইল যোগ করুন।",
+    "voiceTooLong": "ভয়েস রেকর্ডিং ২ মিনিটের (১২০ সেকেন্ড) বেশি হতে পারে না।",
+    "signInRequired": "ছবি ও ভয়েস নোট আপলোড করতে সাইন ইন করুন।",
+    "draftSavedInfo": "প্রস্তুত: {images}টি ছবি, {voices}টি ভয়েস নোট।"
   }
 }

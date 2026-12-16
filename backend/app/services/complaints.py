@@ -10,6 +10,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.storage import get_storage_provider
 from app.core.config import settings
 from app.core.i18n import normalize_lang_code, translate_key
 from app.db.models import (
@@ -401,6 +402,39 @@ async def create_complaint(
     db.add(complaint)
     await db.flush()
 
+    if payload.media_ids:
+        draft_media = list(
+            (
+                await db.execute(
+                    select(ComplaintMedia).where(
+                        ComplaintMedia.id.in_(payload.media_ids),
+                        ComplaintMedia.uploader_id == user.id,
+                    )
+                )
+            )
+            .scalars()
+            .all()
+        )
+        if len(draft_media) != len(set(payload.media_ids)):
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="One or more attached media IDs were not found or belong to another user.",
+            )
+        img_count = sum(1 for m in draft_media if m.media_type == "image")
+        if img_count > settings.MEDIA_MAX_IMAGES_PER_COMPLAINT:
+            raise HTTPException(
+                status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,
+                detail=(
+                    f"Maximum {settings.MEDIA_MAX_IMAGES_PER_COMPLAINT} "
+                    "images allowed per complaint."
+                ),
+            )
+        for m in draft_media:
+            m.complaint_id = complaint.id
+            if m.exif_lat is not None and complaint.exif_lat is None:
+                complaint.exif_lat = m.exif_lat
+                complaint.exif_lng = m.exif_lng
+
     event = ComplaintEvent(
         complaint_id=complaint.id,
         actor_id=user.id,
@@ -588,19 +622,35 @@ async def get_complaint_detail(
             .order_by(ComplaintMedia.created_at.asc())
         )
     ).scalars().all()
-    media = [
-        ComplaintMediaItem(
-            id=m.id,
-            media_type=m.media_type,
-            public_url=m.public_url,
-            mime_type=m.mime_type,
-            size_bytes=m.size_bytes,
-            duration_seconds=m.duration_seconds,
-            is_before=m.is_before,
-            created_at=m.created_at,
+    can_access_private_media = viewer_is_staff or (
+        viewer is not None and viewer.id == complaint.user_id
+    )
+    storage = get_storage_provider()
+    media: list[ComplaintMediaItem] = []
+    for m in media_rows:
+        signed_url: str | None = None
+        if m.public_url is None and can_access_private_media:
+            signed_url = await storage.create_signed_download_url(
+                bucket=m.bucket,
+                key=m.storage_key,
+                expires_in=settings.MEDIA_SIGNED_URL_TTL_SECONDS,
+                lang=lang,
+            )
+        media.append(
+            ComplaintMediaItem(
+                id=m.id,
+                bucket=m.bucket,
+                media_type=m.media_type,
+                public_url=m.public_url,
+                signed_url=signed_url,
+                mime_type=m.mime_type,
+                size_bytes=m.size_bytes,
+                duration_seconds=m.duration_seconds,
+                exif_stripped=m.exif_stripped,
+                is_before=m.is_before,
+                created_at=m.created_at,
+            )
         )
-        for m in media_rows
-    ]
 
     links_rows = (
         await db.execute(

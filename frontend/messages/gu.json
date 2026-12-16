@@ -320,5 +320,30 @@
     "sec4Title": "4. DPDP અધિનિયમ 2023 અધિકારો",
     "sec4Body": "પ્રોફાઇલ -> DPDP ડેટામાંથી તમે તમારો ડેટા JSON તરીકે નિકાસ કરી શકો છો અથવા કાયમ માટે કાઢી શકો છો.",
     "manageBtn": "મારા ડેટા અધિકારો મેનેજ કરો"
+  },
+  "media": {
+    "title": "ફોટા અને વૉઇસ નોટ",
+    "subtitle": "વધુમાં વધુ 5 કમ્પ્રેસ્ડ ફોટા (EXIF દૂર કરેલ) અને 2 મિનિટ સુધીની ખાનગી વૉઇસ નોટ જોડો.",
+    "imagesTitle": "ફોટા ({count}/5)",
+    "addPhotosBtn": "ફોટા ઉમેરો",
+    "compressing": "કમ્પ્રેસ અને EXIF દૂર થઈ રહ્યું છે…",
+    "uploading": "અપલોડ થઈ રહ્યું છે…",
+    "maxImagesError": "ફરિયાદ દીઠ વધુમાં વધુ 5 ફોટા માન્ય છે.",
+    "invalidImageType": "માત્ર JPEG, PNG અને WebP છબીઓ સમર્થિત છે.",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF દૂર કરેલ",
+    "publicBucketBadge": "nagarseva-media (જાહેર)",
+    "privateSignedBadge": "nagarseva-private (સાઈન્ડ URL)",
+    "removeMedia": "દૂર કરો",
+    "voiceTitle": "વૉઇસ નોટ (મહત્તમ 2:00)",
+    "startRecordBtn": "વૉઇસ રેકોર્ડ કરો",
+    "stopRecordBtn": "રેકોર્ડિંગ રોકો",
+    "uploadAudioBtn": "ઑડિયો ફાઇલ જોડો",
+    "recordingStatus": "રેકોર્ડિંગ… {elapsed} / 02:00",
+    "voiceMaxReached": "2 મિનિટની મર્યાદા પૂરી — આપમેળે અટકી ગયું.",
+    "voiceMicDenied": "માઇક્રોફોન ઉપલબ્ધ નથી. તેના બદલે ઑડિયો ફાઇલ જોડો.",
+    "voiceTooLong": "વૉઇસ રેકોર્ડિંગ 2 મિનિટ (120 સેકન્ડ) થી વધુ ન હોઈ શકે.",
+    "signInRequired": "ફોટા અને વૉઇસ નોટ અપલોડ કરવા સાઇન ઇન કરો.",
+    "draftSavedInfo": "તૈયાર: {images} ફોટા, {voices} વૉઇસ નોટ."
   }
 }

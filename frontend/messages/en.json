@@ -320,5 +320,30 @@
     "sec4Title": "4. Your DPDP Act 2023 Rights",
     "sec4Body": "You may export your profile & KYC history as JSON or irreversibly anonymize and delete your personal data at any time from Profile -> DPDP Data.",
     "manageBtn": "Manage My Data Rights"
+  },
+  "media": {
+    "title": "Photos & Voice Note",
+    "subtitle": "Attach up to 5 compressed images (EXIF-stripped) and an optional 2-minute private voice note.",
+    "imagesTitle": "Photos ({count}/5)",
+    "addPhotosBtn": "Add Photos",
+    "compressing": "Compressing & stripping EXIF…",
+    "uploading": "Uploading…",
+    "maxImagesError": "Maximum 5 images allowed per complaint.",
+    "invalidImageType": "Only JPEG, PNG, and WebP images are supported.",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF stripped",
+    "publicBucketBadge": "nagarseva-media (public)",
+    "privateSignedBadge": "nagarseva-private (signed URL)",
+    "removeMedia": "Remove",
+    "voiceTitle": "Voice Note (max 2:00)",
+    "startRecordBtn": "Record Voice Note",
+    "stopRecordBtn": "Stop Recording",
+    "uploadAudioBtn": "Attach Audio File",
+    "recordingStatus": "Recording… {elapsed} / 02:00",
+    "voiceMaxReached": "2-minute voice limit reached — stopped automatically.",
+    "voiceMicDenied": "Microphone unavailable or blocked. Attach an audio file instead.",
+    "voiceTooLong": "Voice recording cannot exceed 2 minutes (120s).",
+    "signInRequired": "Sign in to upload complaint photos and voice notes.",
+    "draftSavedInfo": "Ready: {images} photo(s), {voices} voice note(s)."
   }
 }

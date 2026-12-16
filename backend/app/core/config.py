@@ -90,6 +90,14 @@ class Settings(BaseSettings):
     SUPABASE_URL: str = ""
     SUPABASE_SERVICE_ROLE_KEY: str = ""
     SUPABASE_STORAGE_BUCKET: str = "nagarseva-media"
+    STORAGE_PUBLIC_BUCKET: str = "nagarseva-media"
+    STORAGE_PRIVATE_BUCKET: str = "nagarseva-private"
+    MEDIA_STORE_DIR: str = ".media_store"
+    MEDIA_SIGNED_URL_TTL_SECONDS: int = 300
+    MEDIA_MAX_IMAGES_PER_COMPLAINT: int = 5
+    MEDIA_MAX_IMAGE_BYTES: int = 5 * 1024 * 1024
+    MEDIA_MAX_VOICE_BYTES: int = 10 * 1024 * 1024
+    MEDIA_MAX_VOICE_SECONDS: int = 120
 
     # --- Adapter Switches ---
     LLM_PROVIDER: str = "gemini"

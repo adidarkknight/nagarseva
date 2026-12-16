@@ -320,5 +320,30 @@
     "sec4Title": "4. DPDP చట్టం 2023 హక్కులు",
     "sec4Body": "ప్రొఫైల్ -> DPDP డేటా నుండి మీ డేటాను JSON గా డౌన్‌లోడ్ చేయవచ్చు లేదా శాశ్వతంగా తొలగించవచ్చు.",
     "manageBtn": "నా డేటా హక్కులను నిర్వహించండి"
+  },
+  "media": {
+    "title": "ఫోటోలు & వాయిస్ నోట్",
+    "subtitle": "గరిష్టంగా 5 కంప్రెస్ చేసిన ఫోటోలు (EXIF తొలగించబడింది) మరియు 2 నిమిషాల ప్రైవేట్ వాయిస్ నోట్‌ను జతచేయండి.",
+    "imagesTitle": "ఫోటోలు ({count}/5)",
+    "addPhotosBtn": "ఫోటోలు జోడించండి",
+    "compressing": "కంప్రెస్ & EXIF తొలగిస్తోంది…",
+    "uploading": "అప్‌లోడ్ అవుతోంది…",
+    "maxImagesError": "ఒక ఫిర్యాదుకు గరిష్టంగా 5 ఫోటోలు మాత్రమే అనుమతించబడతాయి.",
+    "invalidImageType": "JPEG, PNG మరియు WebP చిత్రాలు మాత్రమే అనుమతించబడతాయి.",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF తొలగించబడింది",
+    "publicBucketBadge": "nagarseva-media (పబ్లిక్)",
+    "privateSignedBadge": "nagarseva-private (సంతకం URL)",
+    "removeMedia": "తొలగించు",
+    "voiceTitle": "వాయిస్ నోట్ (గరిష్టంగా 2:00)",
+    "startRecordBtn": "వాయిస్ రికార్డ్ చేయి",
+    "stopRecordBtn": "రికార్డింగ్ ఆపు",
+    "uploadAudioBtn": "ఆడియో ఫైల్ జతచేయి",
+    "recordingStatus": "రికార్డింగ్… {elapsed} / 02:00",
+    "voiceMaxReached": "2 నిమిషాల పరిమితి పూర్తయింది — స్వయంచాలకంగా ఆగింది.",
+    "voiceMicDenied": "మైక్రోఫోన్ అందుబాటులో లేదు. దానికి బదులుగా ఆడియో ఫైల్ జతచేయండి.",
+    "voiceTooLong": "వాయిస్ రికార్డింగ్ 2 నిమిషాలు (120 సెకన్లు) మించకూడదు.",
+    "signInRequired": "ఫోటోలు మరియు వాయిస్ నోట్స్ అప్‌లోడ్ చేయడానికి సైన్ ఇన్ చేయండి.",
+    "draftSavedInfo": "సిద్ధం: {images} ఫోటో(లు), {voices} వాయిస్ నోట్."
   }
 }

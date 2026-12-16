@@ -320,5 +320,30 @@
     "sec4Title": "4. DPDP कायदा 2023 अंतर्गत हक्क",
     "sec4Body": "प्रोफाइल -> DPDP डेटा मधून तुम्ही तुमचा डेटा JSON स्वरूपात निर्यात करू शकता किंवा कायमचा हटवू शकता.",
     "manageBtn": "माझे डेटा हक्क व्यवस्थापित करा"
+  },
+  "media": {
+    "title": "फोटो आणि व्हॉइस नोट",
+    "subtitle": "कमाल 5 कॉम्प्रेस केलेले फोटो (EXIF काढलेले) आणि 2 मिनिटांपर्यंतची खाजगी व्हॉइस नोट जोडा.",
+    "imagesTitle": "फोटो ({count}/5)",
+    "addPhotosBtn": "फोटो जोडा",
+    "compressing": "कॉम्प्रेस आणि EXIF काढत आहे…",
+    "uploading": "अपलोड होत आहे…",
+    "maxImagesError": "प्रत्येक तक्रारीसाठी कमाल 5 फोटो अनुमत आहेत.",
+    "invalidImageType": "फक्त JPEG, PNG आणि WebP फोटो समर्थित आहेत.",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF काढले",
+    "publicBucketBadge": "nagarseva-media (सार्वजनिक)",
+    "privateSignedBadge": "nagarseva-private (स्वाक्षरी URL)",
+    "removeMedia": "काढा",
+    "voiceTitle": "व्हॉइस नोट (कमाल 2:00)",
+    "startRecordBtn": "व्हॉइस रेकॉर्ड करा",
+    "stopRecordBtn": "रेकॉर्डिंग थांबवा",
+    "uploadAudioBtn": "ऑडिओ फाइल जोडा",
+    "recordingStatus": "रेकॉर्डिंग… {elapsed} / 02:00",
+    "voiceMaxReached": "2 मिनिटांची मर्यादा पूर्ण — रेकॉर्डिंग आपोआप थांबले.",
+    "voiceMicDenied": "मायक्रोफोन उपलब्ध नाही. त्याऐवजी ऑडिओ फाइल जोडा.",
+    "voiceTooLong": "व्हॉइस रेकॉर्डिंग 2 मिनिटांपेक्षा (120 सेकंद) जास्त असू शकत नाही.",
+    "signInRequired": "फोटो आणि व्हॉइस नोट अपलोड करण्यासाठी साइन इन करा.",
+    "draftSavedInfo": "तयार: {images} फोटो, {voices} व्हॉइस नोट."
   }
 }

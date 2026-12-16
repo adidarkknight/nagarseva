@@ -47,6 +47,7 @@ class CreateComplaintPayload(BaseModel):
     source: ComplaintSource = "web"
     source_lang: str | None = Field(default=None, max_length=10)
     idempotency_key: str | None = Field(default=None, min_length=4, max_length=128)
+    media_ids: list[uuid.UUID] = Field(default_factory=list)
 
 
 class ComplaintEventItem(BaseModel):
@@ -60,11 +61,14 @@ class ComplaintEventItem(BaseModel):
 
 class ComplaintMediaItem(BaseModel):
     id: uuid.UUID
+    bucket: str = "nagarseva-media"
     media_type: str
     public_url: str | None = None
+    signed_url: str | None = None
     mime_type: str
     size_bytes: int
     duration_seconds: int | None = None
+    exif_stripped: bool = True
     is_before: bool = True
     created_at: datetime
 

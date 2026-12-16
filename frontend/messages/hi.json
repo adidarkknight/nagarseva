@@ -320,5 +320,30 @@
     "sec4Title": "4. DPDP अधिनियम 2023 के तहत अधिकार",
     "sec4Body": "आप प्रोफ़ाइल -> DPDP डेटा से किसी भी समय अपना डेटा JSON के रूप में डाउनलोड या स्थायी रूप से हटा सकते हैं।",
     "manageBtn": "मेरे डेटा अधिकार प्रबंधित करें"
+  },
+  "media": {
+    "title": "फ़ोटो और वॉयस नोट",
+    "subtitle": "अधिकतम 5 संपीड़ित फ़ोटो (EXIF हटाया गया) और 2 मिनट तक का निजी वॉयस नोट जोड़ें।",
+    "imagesTitle": "फ़ोटो ({count}/5)",
+    "addPhotosBtn": "फ़ोटो जोड़ें",
+    "compressing": "संपीड़न व EXIF हटाया जा रहा है…",
+    "uploading": "अपलोड हो रहा है…",
+    "maxImagesError": "प्रति शिकायत अधिकतम 5 फ़ोटो की अनुमति है।",
+    "invalidImageType": "केवल JPEG, PNG और WebP फ़ोटो समर्थित हैं।",
+    "sizeReduced": "{before} KB -> {after} KB",
+    "exifStrippedBadge": "EXIF हटाया गया",
+    "publicBucketBadge": "nagarseva-media (सार्वजनिक)",
+    "privateSignedBadge": "nagarseva-private (हस्ताक्षरित URL)",
+    "removeMedia": "हटाएं",
+    "voiceTitle": "वॉयस नोट (अधिकतम 2:00)",
+    "startRecordBtn": "वॉयस रिकॉर्ड करें",
+    "stopRecordBtn": "रिकॉर्डिंग रोकें",
+    "uploadAudioBtn": "ऑडियो फ़ाइल जोड़ें",
+    "recordingStatus": "रिकॉर्डिंग… {elapsed} / 02:00",
+    "voiceMaxReached": "2 मिनट की सीमा पूरी हुई — रिकॉर्डिंग स्वतः रुक गई।",
+    "voiceMicDenied": "माइक्रोफ़ोन उपलब्ध नहीं है। इसके बजाय ऑडियो फ़ाइल जोड़ें।",
+    "voiceTooLong": "वॉयस रिकॉर्डिंग 2 मिनट (120 सेकंड) से अधिक नहीं हो सकती।",
+    "signInRequired": "फ़ोटो और वॉयस नोट अपलोड करने के लिए साइन इन करें।",
+    "draftSavedInfo": "तैयार: {images} फ़ोटो, {voices} वॉयस नोट।"
   }
 }

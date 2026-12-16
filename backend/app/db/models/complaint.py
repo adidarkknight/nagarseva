@@ -145,15 +145,17 @@ class ComplaintMedia(Base, UUIDPrimaryKeyMixin, TimestampMixin):
 
     __tablename__ = "complaint_media"
 
-    complaint_id: Mapped[uuid.UUID] = mapped_column(
+    complaint_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True),
         ForeignKey("complaints.id", ondelete="CASCADE"),
-        nullable=False,
+        nullable=True,
         index=True,
     )
     uploader_id: Mapped[uuid.UUID | None] = mapped_column(
         UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
     )
+    bucket: Mapped[str] = mapped_column(String(64), nullable=False, default="nagarseva-media")
+    purpose: Mapped[str] = mapped_column(String(32), nullable=False, default="complaint_image")
     media_type: Mapped[str] = mapped_column(String(16), nullable=False, default="image")
     storage_key: Mapped[str] = mapped_column(String(512), nullable=False)
     public_url: Mapped[str | None] = mapped_column(String(512), nullable=True)
@@ -161,9 +163,11 @@ class ComplaintMedia(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     size_bytes: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     duration_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
     exif_stripped: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    exif_lat: Mapped[float | None] = mapped_column(Float, nullable=True)
+    exif_lng: Mapped[float | None] = mapped_column(Float, nullable=True)
     is_before: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
 
-    complaint: Mapped[Complaint] = relationship(back_populates="media")
+    complaint: Mapped[Complaint | None] = relationship(back_populates="media")
 
 
 class ComplaintEvent(Base, UUIDPrimaryKeyMixin):

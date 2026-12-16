@@ -34,6 +34,8 @@ yarn-error.log*
 .docker-data/
 .kyc_vault/
 backend/.kyc_vault/
+.media_store/
+backend/.media_store/
 
 # IDE & OS
 .vscode/

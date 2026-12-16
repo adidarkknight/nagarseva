@@ -30,8 +30,9 @@ from app.adapters.kyc import (
     get_kyc_provider,
     save_encrypted_kyc_document,
 )
+from app.adapters.storage import get_storage_provider, resolve_bucket_for_purpose
 from app.core.config import settings
-from app.core.crypto import encrypt_text
+from app.core.crypto import encrypt_bytes, encrypt_text, get_kyc_vault_root
 from app.core.deps import get_current_user
 from app.core.i18n import resolve_language, translate_key
 from app.db.models import KycRecord, User, UserProfile
@@ -318,10 +319,22 @@ async def upload_kyc_document(
     except ValueError as exc:
         raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc)) from exc
 
+    lang = _resolve_req_lang(request, user)
+    private_bucket, is_public = resolve_bucket_for_purpose("kyc_document")
+    enc_file = get_kyc_vault_root() / storage_key
+    enc_bytes = enc_file.read_bytes() if enc_file.exists() else encrypt_bytes(raw_bytes)
+    await get_storage_provider().upload_bytes(
+        bucket=private_bucket,
+        key=storage_key,
+        data=enc_bytes,
+        content_type="application/octet-stream",
+        public=is_public,
+        lang=lang,
+    )
+
     now = datetime.now(UTC)
     await _ensure_dpdp_consent(db, user, now)
 
-    lang = _resolve_req_lang(request, user)
     record = KycRecord(
         id=rec_id,
         user_id=user.id,
