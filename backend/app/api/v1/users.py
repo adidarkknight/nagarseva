@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import UTC, datetime
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
@@ -17,6 +17,7 @@ from app.core.deps import get_current_user, require_approved_account, require_ro
 from app.core.i18n import normalize_lang_code, resolve_language, translate_key
 from app.db.models import (
     City,
+    Complaint,
     Department,
     KycRecord,
     Session,
@@ -284,6 +285,32 @@ async def get_public_profile(
     if title_label and title_label.startswith("titles."):
         title_label = None
 
+    filed_count = int(
+        (
+            await db.scalar(
+                select(func.count(Complaint.id)).where(
+                    Complaint.user_id == target.id,
+                    Complaint.is_anonymous.is_(False),
+                    Complaint.deleted_at.is_(None),
+                )
+            )
+        )
+        or 0
+    )
+    resolved_count = int(
+        (
+            await db.scalar(
+                select(func.count(Complaint.id)).where(
+                    Complaint.user_id == target.id,
+                    Complaint.is_anonymous.is_(False),
+                    Complaint.status == "resolved",
+                    Complaint.deleted_at.is_(None),
+                )
+            )
+        )
+        or 0
+    )
+
     return PublicProfileResponse(
         username=target.username,
         full_name=target.full_name,
@@ -307,8 +334,8 @@ async def get_public_profile(
             PublicProfileBadge(code="water_warrior", tier="locked", progress=0, target=3),
         ],
         stats=PublicProfileStats(
-            complaints_filed=0,
-            complaints_resolved=0,
+            complaints_filed=filed_count,
+            complaints_resolved=resolved_count,
             supports_given=0,
             verifications_given=0,
         ),

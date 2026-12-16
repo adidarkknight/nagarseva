@@ -1,0 +1,632 @@
+"""Complaint creation, ticket ID generation, PostGIS ward resolution, and queries."""
+
+from __future__ import annotations
+
+import secrets
+import uuid
+from datetime import UTC, datetime, timedelta
+
+from fastapi import HTTPException, status
+from sqlalchemy import func, or_, select
+from sqlalchemy.ext.asyncio import AsyncSession
+
+from app.core.config import settings
+from app.core.i18n import normalize_lang_code, translate_key
+from app.db.models import (
+    Category,
+    City,
+    Complaint,
+    ComplaintEvent,
+    ComplaintLink,
+    ComplaintMedia,
+    Department,
+    Notification,
+    Subcategory,
+    User,
+    Ward,
+)
+from app.schemas.complaints import (
+    CategoryItem,
+    ComplaintDetailResponse,
+    ComplaintEventItem,
+    ComplaintLinkItem,
+    ComplaintListResponse,
+    ComplaintMediaItem,
+    ComplaintSort,
+    ComplaintSummary,
+    CreateComplaintPayload,
+    SubcategoryItem,
+)
+
+_TICKET_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+_STAFF_ROLES = {"admin", "super_admin", "dept_officer"}
+
+
+def priority_band_for_score(score: float) -> str:
+    if score >= 35.0:
+        return "critical"
+    if score >= 22.0:
+        return "high"
+    if score >= 12.0:
+        return "medium"
+    return "low"
+
+
+async def generate_unique_ticket_id(city_code: str, db: AsyncSession) -> str:
+    """Generate unique `NS-<CITYCODE>-<YYMM>-<6 chars>` ticket identifier."""
+    yymm = datetime.now(UTC).strftime("%y%m")
+    prefix = f"NS-{city_code.upper()}-{yymm}-"
+    for _ in range(12):
+        suffix = "".join(secrets.choice(_TICKET_ALPHABET) for _ in range(6))
+        candidate = f"{prefix}{suffix}"
+        exists = await db.scalar(select(Complaint.id).where(Complaint.ticket_id == candidate))
+        if exists is None:
+            return candidate
+    raise RuntimeError("Failed to allocate unique complaint ticket ID.")
+
+
+async def list_localized_categories(lang: str, db: AsyncSession) -> list[CategoryItem]:
+    cats = (
+        await db.execute(
+            select(Category).where(Category.is_active.is_(True)).order_by(Category.name.asc())
+        )
+    ).scalars().all()
+    subs = (
+        await db.execute(
+            select(Subcategory)
+            .where(Subcategory.is_active.is_(True))
+            .order_by(Subcategory.name.asc())
+        )
+    ).scalars().all()
+
+    subs_by_cat: dict[uuid.UUID, list[SubcategoryItem]] = {}
+    for s in subs:
+        label = (s.name_i18n or {}).get(lang) or (s.name_i18n or {}).get("en") or s.name
+        subs_by_cat.setdefault(s.category_id, []).append(
+            SubcategoryItem(
+                id=s.id,
+                code=s.code,
+                name=label,
+                sla_hours_override=s.sla_hours_override,
+                severity_flag=s.severity_flag,
+            )
+        )
+
+    out: list[CategoryItem] = []
+    for c in cats:
+        label = (c.name_i18n or {}).get(lang) or (c.name_i18n or {}).get("en") or c.name
+        out.append(
+            CategoryItem(
+                id=c.id,
+                code=c.code,
+                name=label,
+                default_department_code=c.default_department_code,
+                priority_weight=c.priority_weight,
+                sla_hours=c.sla_hours,
+                base_points=c.base_points,
+                subcategories=subs_by_cat.get(c.id, []),
+            )
+        )
+    return out
+
+
+async def resolve_ward_for_complaint(
+    db: AsyncSession,
+    *,
+    city_id: uuid.UUID,
+    lat: float | None,
+    lng: float | None,
+    ward_number: int | None,
+) -> Ward | None:
+    """Resolve ward by PostGIS ST_Contains first, falling back to explicit ward_number."""
+    if lat is not None and lng is not None:
+        pt = func.ST_SetSRID(func.ST_MakePoint(lng, lat), 4326)
+        matched = await db.scalar(
+            select(Ward).where(
+                Ward.city_id == city_id,
+                func.ST_Contains(Ward.boundary, pt),
+            )
+        )
+        if matched is not None:
+            return matched
+
+    if ward_number is not None:
+        return await db.scalar(
+            select(Ward).where(Ward.city_id == city_id, Ward.ward_number == ward_number)
+        )
+    return None
+
+
+async def _hydrate_complaints(
+    db: AsyncSession,
+    complaints: list[Complaint],
+    *,
+    viewer: User | None,
+    lang: str,
+) -> list[ComplaintSummary]:
+    if not complaints:
+        return []
+
+    city_ids = {c.city_id for c in complaints}
+    ward_ids = {c.ward_id for c in complaints if c.ward_id}
+    dept_ids = {c.department_id for c in complaints if c.department_id}
+    cat_ids = {c.category_id for c in complaints}
+    sub_ids = {c.subcategory_id for c in complaints if c.subcategory_id}
+    user_ids = {c.user_id for c in complaints if c.user_id}
+
+    cities = {
+        row.id: row
+        for row in (await db.execute(select(City).where(City.id.in_(city_ids)))).scalars().all()
+    }
+    wards = (
+        {
+            row.id: row
+            for row in (await db.execute(select(Ward).where(Ward.id.in_(ward_ids)))).scalars().all()
+        }
+        if ward_ids
+        else {}
+    )
+    depts = (
+        {
+            row.id: row
+            for row in (
+                await db.execute(select(Department).where(Department.id.in_(dept_ids)))
+            )
+            .scalars()
+            .all()
+        }
+        if dept_ids
+        else {}
+    )
+    cats = {
+        row.id: row
+        for row in (
+            await db.execute(select(Category).where(Category.id.in_(cat_ids)))
+        )
+        .scalars()
+        .all()
+    }
+    subs = (
+        {
+            row.id: row
+            for row in (
+                await db.execute(select(Subcategory).where(Subcategory.id.in_(sub_ids)))
+            )
+            .scalars()
+            .all()
+        }
+        if sub_ids
+        else {}
+    )
+    reporters = (
+        {
+            row.id: row
+            for row in (await db.execute(select(User).where(User.id.in_(user_ids)))).scalars().all()
+        }
+        if user_ids
+        else {}
+    )
+
+    viewer_role = viewer.role.name if viewer and viewer.role else None
+    viewer_is_staff = viewer_role in _STAFF_ROLES
+
+    items: list[ComplaintSummary] = []
+    for comp in complaints:
+        city = cities[comp.city_id]
+        ward = wards.get(comp.ward_id) if comp.ward_id else None
+        dept = depts.get(comp.department_id) if comp.department_id else None
+        cat = cats[comp.category_id]
+        sub = subs.get(comp.subcategory_id) if comp.subcategory_id else None
+        rep = reporters.get(comp.user_id) if comp.user_id else None
+
+        can_see_reporter = bool(
+            rep
+            and (
+                not comp.is_anonymous
+                or viewer_is_staff
+                or (viewer and viewer.id == comp.user_id)
+            )
+        )
+
+        cat_name = (cat.name_i18n or {}).get(lang) or (cat.name_i18n or {}).get("en") or cat.name
+        sub_name = (
+            ((sub.name_i18n or {}).get(lang) or (sub.name_i18n or {}).get("en") or sub.name)
+            if sub
+            else None
+        )
+        dept_name = (
+            ((dept.name_i18n or {}).get(lang) or dept.name)
+            if dept
+            else None
+        )
+
+        items.append(
+            ComplaintSummary(
+                id=comp.id,
+                ticket_id=comp.ticket_id,
+                city_code=city.code,
+                city_name=city.name,
+                ward_number=ward.ward_number if ward else None,
+                ward_name=ward.name if ward else None,
+                department_code=dept.code if dept else None,
+                department_name=dept_name,
+                category_code=cat.code,
+                category_name=cat_name,
+                subcategory_code=sub.code if sub else None,
+                subcategory_name=sub_name,
+                title=comp.title,
+                description=comp.description,
+                source=comp.source,
+                source_lang=comp.source_lang,
+                is_anonymous=comp.is_anonymous,
+                reporter_username=rep.username if can_see_reporter and rep else None,
+                reporter_full_name=rep.full_name if can_see_reporter and rep else None,
+                status=comp.status,
+                severity_flag=comp.severity_flag,
+                vulnerable_area_flag=comp.vulnerable_area_flag,
+                priority_score=round(comp.priority_score, 2),
+                priority_band=comp.priority_band,
+                supporter_count=comp.supporter_count,
+                sla_hours=comp.sla_hours,
+                sla_due_at=comp.sla_due_at,
+                delay_reason=comp.delay_reason,
+                lat=comp.lat,
+                lng=comp.lng,
+                address_text=comp.address_text,
+                created_at=comp.created_at,
+                updated_at=comp.updated_at,
+            )
+        )
+    return items
+
+
+async def create_complaint(
+    db: AsyncSession,
+    *,
+    user: User,
+    payload: CreateComplaintPayload,
+    city_code: str,
+    lang: str,
+) -> ComplaintDetailResponse:
+    """Create a city-scoped complaint with PostGIS ward, dept, SLA, and initial event."""
+    if payload.idempotency_key:
+        existing = await db.scalar(
+            select(Complaint).where(
+                Complaint.user_id == user.id,
+                Complaint.idempotency_key == payload.idempotency_key,
+                Complaint.deleted_at.is_(None),
+            )
+        )
+        if existing is not None:
+            return await get_complaint_detail(db, complaint=existing, viewer=user, lang=lang)
+
+    target_city_code = (payload.city_code or city_code or settings.DEFAULT_CITY).strip().upper()
+    city = await db.scalar(
+        select(City).where(City.code == target_city_code, City.is_active.is_(True))
+    )
+    if city is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Unknown city '{target_city_code}'",
+        )
+
+    cat = await db.scalar(
+        select(Category).where(
+            Category.code == payload.category_code.strip().lower(),
+            Category.is_active.is_(True),
+        )
+    )
+    if cat is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail=f"Unknown complaint category '{payload.category_code}'",
+        )
+
+    sub: Subcategory | None = None
+    if payload.subcategory_code:
+        sub = await db.scalar(
+            select(Subcategory).where(
+                Subcategory.category_id == cat.id,
+                Subcategory.code == payload.subcategory_code.strip().lower(),
+                Subcategory.is_active.is_(True),
+            )
+        )
+        if sub is None:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail=f"Unknown subcategory '{payload.subcategory_code}'",
+            )
+
+    ward = await resolve_ward_for_complaint(
+        db,
+        city_id=city.id,
+        lat=payload.lat,
+        lng=payload.lng,
+        ward_number=payload.ward_number,
+    )
+    dept = await db.scalar(
+        select(Department).where(
+            Department.city_id == city.id,
+            Department.code == cat.default_department_code,
+        )
+    )
+
+    sla_hours = sub.sla_hours_override if sub and sub.sla_hours_override else cat.sla_hours
+    now = datetime.now(UTC)
+    sla_due_at = now + timedelta(hours=sla_hours)
+
+    sev_flag = payload.severity_flag or bool(sub and sub.severity_flag)
+    priority_score = float(cat.priority_weight)
+    if sev_flag:
+        priority_score += float(settings.PRIORITY_W_SEVERITY)
+    if payload.vulnerable_area_flag:
+        priority_score += float(settings.PRIORITY_W_VULNERABLE)
+    priority_band = priority_band_for_score(priority_score)
+
+    ticket_id = await generate_unique_ticket_id(city.code, db)
+    point_geom = (
+        func.ST_SetSRID(func.ST_MakePoint(payload.lng, payload.lat), 4326)
+        if payload.lat is not None and payload.lng is not None
+        else None
+    )
+    src_lang = normalize_lang_code(payload.source_lang) or lang
+
+    complaint = Complaint(
+        city_id=city.id,
+        user_id=user.id,
+        ward_id=ward.id if ward else None,
+        department_id=dept.id if dept else None,
+        category_id=cat.id,
+        subcategory_id=sub.id if sub else None,
+        ticket_id=ticket_id,
+        idempotency_key=payload.idempotency_key,
+        title=payload.title.strip(),
+        description=payload.description.strip(),
+        source=payload.source,
+        source_lang=src_lang,
+        is_anonymous=payload.is_anonymous,
+        status="submitted",
+        severity_flag=sev_flag,
+        vulnerable_area_flag=payload.vulnerable_area_flag,
+        priority_score=priority_score,
+        priority_band=priority_band,
+        supporter_count=0,
+        sla_hours=sla_hours,
+        sla_due_at=sla_due_at,
+        lat=payload.lat,
+        lng=payload.lng,
+        location=point_geom,
+        address_text=payload.address_text.strip() if payload.address_text else None,
+    )
+    db.add(complaint)
+    await db.flush()
+
+    event = ComplaintEvent(
+        complaint_id=complaint.id,
+        actor_id=user.id,
+        stage="submitted",
+        message_key="complaint.created",
+        details={
+            "ticket_id": ticket_id,
+            "city_code": city.code,
+            "ward_number": ward.ward_number if ward else None,
+            "department_code": dept.code if dept else None,
+            "sla_hours": sla_hours,
+        },
+    )
+    db.add(event)
+
+    notif_lang = user.preferred_language or lang
+    notif_body = translate_key("complaint.created", notif_lang, ticket_id=ticket_id)
+    db.add(
+        Notification(
+            user_id=user.id,
+            city_id=city.id,
+            channel="in_app",
+            event_type="complaint_submitted",
+            lang=notif_lang,
+            title=ticket_id,
+            body=notif_body,
+            metadata_json={"complaint_id": str(complaint.id), "ticket_id": ticket_id},
+        )
+    )
+
+    await db.commit()
+    await db.refresh(complaint)
+    return await get_complaint_detail(db, complaint=complaint, viewer=user, lang=lang)
+
+
+async def list_complaints(
+    db: AsyncSession,
+    *,
+    city_code: str,
+    viewer: User | None,
+    lang: str,
+    category_code: str | None = None,
+    ward_number: int | None = None,
+    status_filter: str | None = None,
+    priority_band: str | None = None,
+    q: str | None = None,
+    mine: bool = False,
+    sort: ComplaintSort = "priority",
+    page: int = 1,
+    page_size: int = 20,
+) -> ComplaintListResponse:
+    city = await db.scalar(select(City).where(City.code == city_code.upper()))
+    if city is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Unknown city '{city_code}'"
+        )
+
+    stmt = select(Complaint).where(
+        Complaint.city_id == city.id,
+        Complaint.deleted_at.is_(None),
+    )
+
+    if category_code:
+        cat_id = await db.scalar(select(Category.id).where(Category.code == category_code.lower()))
+        if cat_id is None:
+            return ComplaintListResponse(
+                total=0, page=page, page_size=page_size, city_code=city.code, items=[]
+            )
+        stmt = stmt.where(Complaint.category_id == cat_id)
+
+    if ward_number is not None:
+        ward_id = await db.scalar(
+            select(Ward.id).where(Ward.city_id == city.id, Ward.ward_number == ward_number)
+        )
+        if ward_id is None:
+            return ComplaintListResponse(
+                total=0, page=page, page_size=page_size, city_code=city.code, items=[]
+            )
+        stmt = stmt.where(Complaint.ward_id == ward_id)
+
+    if status_filter:
+        stmt = stmt.where(Complaint.status == status_filter.strip().lower())
+    if priority_band:
+        stmt = stmt.where(Complaint.priority_band == priority_band.strip().lower())
+    if mine:
+        if viewer is None:
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Authentication required for mine=true",
+            )
+        stmt = stmt.where(Complaint.user_id == viewer.id)
+    if q and q.strip():
+        pat = f"%{q.strip()}%"
+        stmt = stmt.where(
+            or_(
+                Complaint.ticket_id.ilike(pat),
+                Complaint.title.ilike(pat),
+                Complaint.description.ilike(pat),
+                Complaint.address_text.ilike(pat),
+            )
+        )
+
+    total = int((await db.scalar(select(func.count()).select_from(stmt.subquery()))) or 0)
+
+    order_clause = (
+        (Complaint.supporter_count.desc(), Complaint.created_at.desc())
+        if sort == "most_supported"
+        else (Complaint.created_at.desc(),)
+        if sort == "newest"
+        else (Complaint.created_at.asc(),)
+        if sort == "oldest_pending"
+        else (Complaint.priority_score.desc(), Complaint.created_at.desc())
+    )
+
+    rows = list(
+        (
+            await db.execute(
+                stmt.order_by(*order_clause).offset((page - 1) * page_size).limit(page_size)
+            )
+        )
+        .scalars()
+        .all()
+    )
+    items = await _hydrate_complaints(db, rows, viewer=viewer, lang=lang)
+    return ComplaintListResponse(
+        total=total, page=page, page_size=page_size, city_code=city.code, items=items
+    )
+
+
+async def get_complaint_detail(
+    db: AsyncSession,
+    *,
+    complaint: Complaint,
+    viewer: User | None,
+    lang: str,
+) -> ComplaintDetailResponse:
+    summary = (await _hydrate_complaints(db, [complaint], viewer=viewer, lang=lang))[0]
+
+    events_rows = (
+        await db.execute(
+            select(ComplaintEvent)
+            .where(ComplaintEvent.complaint_id == complaint.id)
+            .order_by(ComplaintEvent.created_at.asc())
+        )
+    ).scalars().all()
+    actor_ids = {ev.actor_id for ev in events_rows if ev.actor_id}
+    actors = (
+        {
+            u.id: u.username
+            for u in (await db.execute(select(User).where(User.id.in_(actor_ids)))).scalars().all()
+        }
+        if actor_ids
+        else {}
+    )
+    viewer_role = viewer.role.name if viewer and viewer.role else None
+    viewer_is_staff = viewer_role in _STAFF_ROLES
+    can_see_reporter = (
+        not complaint.is_anonymous
+        or viewer_is_staff
+        or (viewer is not None and viewer.id == complaint.user_id)
+    )
+
+    events = [
+        ComplaintEventItem(
+            id=ev.id,
+            stage=ev.stage,
+            message_key=ev.message_key,
+            actor_username=(
+                None
+                if (ev.actor_id == complaint.user_id and not can_see_reporter)
+                else actors.get(ev.actor_id)
+                if ev.actor_id
+                else None
+            ),
+            details=ev.details,
+            created_at=ev.created_at,
+        )
+        for ev in events_rows
+    ]
+
+    media_rows = (
+        await db.execute(
+            select(ComplaintMedia)
+            .where(ComplaintMedia.complaint_id == complaint.id)
+            .order_by(ComplaintMedia.created_at.asc())
+        )
+    ).scalars().all()
+    media = [
+        ComplaintMediaItem(
+            id=m.id,
+            media_type=m.media_type,
+            public_url=m.public_url,
+            mime_type=m.mime_type,
+            size_bytes=m.size_bytes,
+            duration_seconds=m.duration_seconds,
+            is_before=m.is_before,
+            created_at=m.created_at,
+        )
+        for m in media_rows
+    ]
+
+    links_rows = (
+        await db.execute(
+            select(ComplaintLink).where(
+                or_(
+                    ComplaintLink.source_complaint_id == complaint.id,
+                    ComplaintLink.target_complaint_id == complaint.id,
+                )
+            )
+        )
+    ).scalars().all()
+    links = [
+        ComplaintLinkItem(
+            id=ln.id,
+            source_complaint_id=ln.source_complaint_id,
+            target_complaint_id=ln.target_complaint_id,
+            link_type=ln.link_type,
+            similarity_score=ln.similarity_score,
+            distance_meters=ln.distance_meters,
+        )
+        for ln in links_rows
+    ]
+
+    return ComplaintDetailResponse(
+        **summary.model_dump(),
+        events=events,
+        media=media,
+        links=links,
+    )

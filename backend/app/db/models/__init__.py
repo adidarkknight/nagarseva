@@ -2,6 +2,12 @@
 
 from app.db.models.admin import AuditLog, Notification
 from app.db.models.city import City, Department, Ward, Zone
+from app.db.models.complaint import (
+    Complaint,
+    ComplaintEvent,
+    ComplaintLink,
+    ComplaintMedia,
+)
 from app.db.models.kyc import KycRecord
 from app.db.models.taxonomy import AppConfig, Category, Subcategory
 from app.db.models.user import OtpCode, Role, Session, User, UserProfile
@@ -11,6 +17,10 @@ __all__ = [
     "AuditLog",
     "Category",
     "City",
+    "Complaint",
+    "ComplaintEvent",
+    "ComplaintLink",
+    "ComplaintMedia",
     "Department",
     "KycRecord",
     "Notification",
