@@ -2,20 +2,23 @@
 
 **Civic Services and Water Crisis Platform** for Indian Municipal Corporations (Nagar Nigam).
 
-> Single source of truth: [`context/PROJECT_CONTEXT.md`](context/PROJECT_CONTEXT.md)  
+> Single source of truth: [`context/PROJECT_CONTEXT.md`](context/PROJECT_CONTEXT.md) and [`context/ADDENDUM_01_CITIES_AND_TELEPHONY.md`](context/ADDENDUM_01_CITIES_AND_TELEPHONY.md).  
 > Application name is configurable via `APP_NAME` in `.env`.
 
 ## Highlights
+- **Multi-city from day one**: Indore (`IND`), Bhopal (`BPL`), Mumbai (`MUM`), Delhi (`DEL`).
 - **Proof-based complaint lifecycle**: Voice/text/photo filing, PostGIS ward routing, SLA escalation ladder, geotagged in-app closure proof, and citizen confirmation.
 - **Water Tanker USP**: Smart spatial-temporal batching (`TankerTrip`), live WebSocket tracking, OTP/QR delivery verification, and ward-level Water Crisis Index (WCI).
-- **Multilingual & Voice-first**: 8 Indian languages (`en`, `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa`) across web UI, AI assistant, TTS/STT, SMS, and IVR.
-- **Zero-key local dev mode**: Every external API sits behind an adapter with a mock/console fallback.
+- **Multilingual & Voice-first**: 8 Indian languages (`en`, `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa`) across web UI, AI assistant, STT/TTS (`gemini` / `webspeech` / `sarvam` / `bhashini`), SMS, and IVR simulators.
+- **Zero-Docker hosted infra**: Works directly against hosted PostgreSQL (with PostGIS + pgvector), hosted Redis, and S3-compatible / Supabase Storage (`docker-compose.yml` is kept strictly optional).
 
 ## Prerequisites
-- **Docker & Docker Compose** (PostgreSQL 16 + PostGIS + pgvector, Redis 7, MinIO)
+- **Hosted PostgreSQL 16+** with `postgis` and `vector` (`pgvector`) extensions enabled (e.g., Neon or Supabase)
+- **Hosted Redis** (e.g., Upstash)
+- **Object Storage** (`supabase` / `r2` / `minio` / `local` via `STORAGE_PROVIDER`)
 - **Python 3.11+**
 - **Node.js 20+** and **npm**
-- **GNU Make**
+- **GNU Make** (optional on Windows; all targets map directly to single commands below)
 
 ## 15-Minute Quickstart
 
@@ -23,24 +26,25 @@
    ```bash
    make setup
    ```
-   This copies `.env.example` to `.env`, creates `backend/.venv`, installs Python packages, and runs `npm install` in `frontend/`.
+   Copies `.env.example` to `.env`, creates `backend/.venv`, installs Python packages, and runs `npm install` in `frontend/`.
 
-2. **Start infrastructure services**:
+2. **Configure `.env`**:
+   Set `DATABASE_URL` (Postgres with PostGIS + pgvector), `REDIS_URL`, and `STORAGE_PROVIDER` (`supabase` or `r2` + S3/Supabase keys).
+
+3. **Verify hosted infrastructure**:
    ```bash
    make infra
    ```
-   Starts:
-   - PostgreSQL 16 + PostGIS + pgvector (`localhost:5432`)
-   - Redis 7 (`localhost:6379`)
-   - MinIO S3 API (`localhost:9000`) and Console (`localhost:9001`)
+   Runs `backend/scripts/check_infra.py` to verify Postgres (+ `postgis` & `vector`), Redis `PING`, and Storage configuration without printing secrets.
+   *(Optional: if you prefer local containers and have Docker installed, `docker compose up -d` uses the optional `docker-compose.yml`.)*
 
-3. **Run database migrations & seed demo data**:
+4. **Run database migrations & seed demo data**:
    ```bash
    make migrate
    make seed
    ```
 
-4. **Start backend & frontend** (independently or together):
+5. **Start backend & frontend** (independently or together):
    ```bash
    make backend    # FastAPI on http://localhost:8000 (/docs for OpenAPI)
    make frontend   # Next.js on http://localhost:3000
@@ -55,26 +59,26 @@
 ```text
 nagarseva/
 ├── Makefile
-├── docker-compose.yml
+├── docker-compose.yml   # Optional local container fallback (not required)
 ├── .env.example
-├── context/          # Project spec, PROGRESS.md, and per-task execution logs
-├── frontend/         # Next.js App Router PWA + next-intl (8 languages)
-├── backend/          # FastAPI async API, Celery workers, adapters, Alembic, seeds
-└── docs/             # Architecture, API, IVR flow, and operator runbooks
+├── context/             # Project spec, addenda, PROGRESS.md, and per-task logs
+├── frontend/            # Next.js App Router PWA + next-intl (8 languages)
+├── backend/             # FastAPI async API, Celery workers, adapters, Alembic, seeds
+└── docs/                # Architecture, API, IVR flow, demo accounts, go-live guides
 ```
 
 ## Makefile Targets
 | Target | Description |
 |---|---|
 | `make setup` | Copy `.env.example` to `.env` and install backend + frontend deps |
-| `make infra` | Start Postgres (PostGIS + pgvector), Redis, and MinIO via Docker Compose |
-| `make infra-down` | Stop local Docker infrastructure |
+| `make infra` | Verify connectivity to hosted Postgres (PostGIS + pgvector), Redis, and Storage |
 | `make backend` | Run FastAPI dev server with reload |
 | `make frontend` | Run Next.js dev server |
 | `make worker` | Run Celery worker + beat scheduler |
-| `make dev` | Start infra, backend, worker, and frontend together |
+| `make dev` | Verify infra and start backend, worker, and frontend together |
 | `make migrate` | Apply Alembic database migrations |
-| `make seed` | Load demo city, wards, departments, categories, schemes, helplines, and users |
+| `make seed` | Load 4 demo cities, wards, departments, categories, schemes, helplines, and accounts |
+| `make ivr-sim` | Run interactive CLI IVR call-flow simulator |
 | `make test` | Run backend pytest and frontend test suites |
 | `make lint` | Run ruff (backend) and eslint (frontend) |
 | `make build` | Build production frontend bundle |

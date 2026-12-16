@@ -1,3 +1,4 @@
+# Optional local container fallback (NOT required — NagarSeva uses hosted Postgres/Redis/Storage by default).
 services:
   postgres:
     build:

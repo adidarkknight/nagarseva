@@ -1,7 +1,7 @@
 # Environment & secrets
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 
 # Python / Backend
 backend/.venv/
@@ -20,7 +20,10 @@ frontend/node_modules/
 frontend/.next/
 frontend/out/
 frontend/dist/
+frontend/build/
 frontend/.swc/
+build/
+dist/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*

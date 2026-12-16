@@ -1,4 +1,4 @@
-.PHONY: setup infra infra-down backend frontend worker dev migrate seed test lint build clean
+.PHONY: setup infra backend frontend worker dev migrate seed test lint build clean ivr-sim
 
 VENV_DIR := backend/.venv
 ifeq ($(OS),Windows_NT)
@@ -20,15 +20,11 @@ endif
 setup:
 	$(COPY_ENV)
 	$(SYS_PYTHON) -m venv $(VENV_DIR)
-	$(PIP) install --upgrade pip
 	$(PIP) install -r backend/requirements.txt
 	cd frontend && npm install
 
 infra:
-	docker compose up -d
-
-infra-down:
-	docker compose down
+	$(PYTHON) backend/scripts/check_infra.py
 
 backend:
 	cd backend && $(VENV_PYTHON_FROM_BACKEND) -m uvicorn app.main:app --reload --host 0.0.0.0 --port 8000
@@ -48,6 +44,9 @@ migrate:
 
 seed:
 	cd backend && $(VENV_PYTHON_FROM_BACKEND) -m seed.run_seed
+
+ivr-sim:
+	cd backend && $(VENV_PYTHON_FROM_BACKEND) -m app.ivr.simulator
 
 test:
 	cd backend && $(VENV_PYTHON_FROM_BACKEND) -m pytest -q
