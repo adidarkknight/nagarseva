@@ -12,6 +12,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import { Link } from "@/i18n/routing";
 import {
   ApiError,
   deleteMyData,
@@ -22,6 +23,7 @@ import { useAuthStore } from "@/lib/auth-store";
 
 export function DpdpPrivacyCard() {
   const tKyc = useTranslations("kyc");
+  const tPrivacy = useTranslations("privacyPolicy");
   const clearAuth = useAuthStore((s) => s.clearAuth);
 
   const [exportData, setExportData] = React.useState<DpdpExportResponse | null>(null);
@@ -79,16 +81,23 @@ export function DpdpPrivacyCard() {
           <CardDescription className="text-xs">{tKyc("privacySubtitle")}</CardDescription>
         </CardHeader>
         <CardContent className="space-y-3">
-          <Button
-            type="button"
-            variant="outline"
-            disabled={busy}
-            onClick={handleExport}
-            data-testid="dpdp-export-btn"
-          >
-            <Download className="h-3.5 w-3.5" />
-            {tKyc("exportBtn")}
-          </Button>
+          <div className="flex flex-wrap gap-2">
+            <Button
+              type="button"
+              variant="outline"
+              disabled={busy}
+              onClick={handleExport}
+              data-testid="dpdp-export-btn"
+            >
+              <Download className="h-3.5 w-3.5" />
+              {tKyc("exportBtn")}
+            </Button>
+            <Link href="/privacy">
+              <Button type="button" variant="ghost" data-testid="dpdp-policy-link">
+                {tPrivacy("linkLabel")}
+              </Button>
+            </Link>
+          </div>
           {exportData && (
             <div className="space-y-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 p-3 text-xs">
               <p data-testid="dpdp-export-ready">

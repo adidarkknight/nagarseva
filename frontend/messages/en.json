@@ -306,5 +306,19 @@
     "saveProfileBtn": "Save Profile",
     "savingBtn": "Saving…",
     "savedFeedback": "Profile updated successfully!"
+  },
+  "privacyPolicy": {
+    "linkLabel": "DPDP Privacy Policy",
+    "title": "NagarSeva Privacy Policy & DPDP Act 2023 Notice",
+    "subtitle": "Purpose limitation, Aadhaar masking, encrypted document retention, and citizen data rights.",
+    "sec1Title": "1. Purpose Limitation",
+    "sec1Body": "Personal details (name, phone/email, ward, and masked ID verification metadata) are processed solely for civic grievance redressal, water tanker delivery, and emergency SOS coordination.",
+    "sec2Title": "2. Strict Aadhaar & PII Protection",
+    "sec2Body": "Full 12-digit Aadhaar numbers are strictly rejected and never stored. Only the last 4 digits and verification status are retained. Phone numbers are masked in public views and never shown on public @username profiles.",
+    "sec3Title": "3. Encrypted Retention & Auto-Purge",
+    "sec3Body": "Uploaded KYC documents are encrypted at rest and automatically purged 30 days after the administrative verification decision.",
+    "sec4Title": "4. Your DPDP Act 2023 Rights",
+    "sec4Body": "You may export your profile & KYC history as JSON or irreversibly anonymize and delete your personal data at any time from Profile -> DPDP Data.",
+    "manageBtn": "Manage My Data Rights"
   }
 }

@@ -230,10 +230,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className="flex flex-col items-center justify-center gap-0.5 rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 >
-                  <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
-                    <Icon className="h-5 w-5" />
+                  <span className="flex h-9 w-9 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+                    <Icon className="h-4 w-4" />
                   </span>
-                  <span className="text-[10px] font-semibold text-primary">{item.label}</span>
+                  <span className="truncate max-w-full px-0.5 text-[10px] font-semibold leading-tight text-primary">
+                    {item.label}
+                  </span>
                 </Link>
               );
             }

@@ -395,7 +395,7 @@ export function AdminDashboard() {
             data-testid="admin-role-filter"
             value={roleFilter}
             onChange={(e) => setRoleFilter(e.target.value)}
-            className="h-10 rounded-xl border border-input bg-background px-3 text-xs font-medium"
+            className="min-h-[40px] rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium leading-snug"
           >
             <option value="all">{tAdmin("filterRoleAll")}</option>
             <option value="citizen">{tAdmin("filterCitizen")}</option>
@@ -406,7 +406,7 @@ export function AdminDashboard() {
               data-testid="admin-state-filter"
               value={stateFilter}
               onChange={(e) => setStateFilter(e.target.value)}
-              className="h-10 rounded-xl border border-input bg-background px-3 text-xs font-medium"
+              className="min-h-[40px] rounded-xl border border-input bg-background px-3 py-2 text-xs font-medium leading-snug"
             >
               <option value="all">{tAdmin("filterStateAll")}</option>
               <option value="pending_verification">pending_verification</option>

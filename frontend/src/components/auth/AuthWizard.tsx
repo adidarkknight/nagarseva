@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { type AppLocale, LOCALE_METADATA, SUPPORTED_LOCALES } from "@/i18n/config";
-import { useRouter } from "@/i18n/routing";
+import { Link, useRouter } from "@/i18n/routing";
 import {
   ApiError,
   type DemoCityCode,
@@ -35,6 +35,7 @@ export function AuthWizard() {
   const activeLocale = useLocale() as AppLocale;
   const router = useRouter();
   const tAuth = useTranslations("auth");
+  const tPrivacy = useTranslations("privacyPolicy");
 
   const setAuth = useAuthStore((s) => s.setAuth);
   const storeCityCode = useShellStore((s) => s.cityCode);
@@ -282,14 +283,14 @@ export function AuthWizard() {
                 data-testid={`entry-${key}`}
                 onClick={() => handleEntryChange(key)}
                 className={cn(
-                  "flex min-h-[38px] items-center justify-center gap-1 rounded-lg px-2 text-xs font-medium transition-colors",
+                  "flex min-h-[42px] items-center justify-center gap-1 rounded-lg px-1.5 py-1 text-[11px] font-medium leading-tight transition-colors sm:text-xs",
                   entryRole === key
                     ? "bg-card text-foreground shadow-sm"
                     : "text-muted-foreground hover:text-foreground"
                 )}
               >
                 <Icon className="h-3.5 w-3.5 shrink-0" />
-                <span className="truncate">{label}</span>
+                <span className="break-words text-center">{label}</span>
               </button>
             ))}
           </div>
@@ -697,7 +698,12 @@ export function AuthWizard() {
 
                   <div className="rounded-xl border border-border bg-muted/50 p-3">
                     <p className="text-xs font-semibold">{tAuth("dpdpTitle")}</p>
-                    <p className="mt-1 text-[11px] text-muted-foreground">{tAuth("dpdpBody")}</p>
+                    <p className="mt-1 text-[11px] text-muted-foreground">
+                      {tAuth("dpdpBody")}{" "}
+                      <Link href="/privacy" className="underline text-primary">
+                        {tPrivacy("linkLabel")}
+                      </Link>
+                    </p>
                     <label className="mt-2.5 flex cursor-pointer items-center gap-2 text-xs font-medium">
                       <input
                         type="checkbox"
