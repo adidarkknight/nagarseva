@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import os
 import ssl
+import sys
 from functools import lru_cache
 from pathlib import Path
 from urllib.parse import parse_qs, quote, urlencode, urlparse, urlunparse
@@ -14,6 +16,15 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 _REPO_ROOT = Path(__file__).resolve().parents[3]
 _BACKEND_ROOT = Path(__file__).resolve().parents[2]
 _ENV_FILE = _REPO_ROOT / ".env"
+
+
+def _resolve_env_file() -> str | None:
+    """Skip loading `.env` during pytest runs so tests never hit hosted Supabase/Upstash."""
+    if os.getenv("NAGARSEVA_DISABLE_DOTENV", "").strip().lower() in ("1", "true", "yes"):
+        return None
+    if "pytest" in sys.modules:
+        return None
+    return str(_ENV_FILE) if _ENV_FILE.exists() else ".env"
 
 
 def _encode_userinfo_if_needed(raw_url: str) -> str:
@@ -36,7 +47,7 @@ class Settings(BaseSettings):
     """Typed application settings loaded from `.env` and environment variables."""
 
     model_config = SettingsConfigDict(
-        env_file=str(_ENV_FILE) if _ENV_FILE.exists() else ".env",
+        env_file=_resolve_env_file(),
         env_file_encoding="utf-8",
         extra="ignore",
         case_sensitive=False,
@@ -199,16 +210,23 @@ class Settings(BaseSettings):
         parsed = urlparse(dsn)
         qs = parse_qs(parsed.query, keep_blank_values=True)
         require_ssl = False
+        ssl_disabled = False
 
         for key in ("sslmode", "ssl"):
             if key in qs:
                 val = (qs[key][0] or "").lower()
                 if val in ("require", "verify-ca", "verify-full", "true", "1"):
                     require_ssl = True
+                elif val in ("disable", "false", "0"):
+                    ssl_disabled = True
                 del qs[key]
 
         # Hosted DBs (e.g., Supabase/Neon) outside localhost generally require TLS.
-        if parsed.hostname and parsed.hostname not in ("localhost", "127.0.0.1"):
+        if (
+            not ssl_disabled
+            and parsed.hostname
+            and parsed.hostname not in ("localhost", "127.0.0.1", "postgres")
+        ):
             require_ssl = True
 
         clean_query = urlencode(qs, doseq=True)

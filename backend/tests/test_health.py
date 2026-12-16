@@ -7,7 +7,8 @@ import ssl
 import pytest
 from httpx import AsyncClient
 
-from app.core.config import Settings, settings
+from app.core.config import Settings, _resolve_env_file, settings
+from tests.conftest import assert_non_hosted_test_url
 
 
 async def test_health_v1_returns_ok(client: AsyncClient) -> None:
@@ -22,13 +23,42 @@ async def test_health_v1_returns_ok(client: AsyncClient) -> None:
     assert "X-Request-ID" in resp.headers
 
 
-def test_default_settings_match_addendum_and_adapters() -> None:
+def test_default_settings_match_addendum_and_adapters(monkeypatch: pytest.MonkeyPatch) -> None:
+    for env_key in (
+        "DEFAULT_CITY",
+        "DEFAULT_LANG",
+        "STT_PROVIDER",
+        "TTS_PROVIDER",
+        "TRANSLATE_PROVIDER",
+    ):
+        monkeypatch.delenv(env_key, raising=False)
     fresh = Settings(_env_file=None)
     assert fresh.DEFAULT_CITY == "IND"
     assert fresh.DEFAULT_LANG == "hi"
     assert fresh.STT_PROVIDER == "gemini"
     assert fresh.TTS_PROVIDER == "webspeech"
     assert fresh.TRANSLATE_PROVIDER == "gemini"
+
+
+def test_tests_isolated_from_hosted_supabase_and_upstash() -> None:
+    assert _resolve_env_file() is None
+    with pytest.raises(RuntimeError, match="non-local"):
+        assert_non_hosted_test_url(
+            "postgresql+asyncpg://postgres:pw@aws-0-ap-south-1.pooler.supabase.com:5432/postgres",
+            "DATABASE_URL",
+        )
+    with pytest.raises(RuntimeError, match="non-local"):
+        assert_non_hosted_test_url("rediss://default:tok@example.upstash.io:6379/0", "REDIS_URL")
+    assert_non_hosted_test_url(
+        "postgresql+asyncpg://nagarseva:nagarseva_dev@localhost:5432/nagarseva_test",
+        "DATABASE_URL",
+    )
+    disable_ssl = Settings(
+        _env_file=None,
+        DATABASE_URL="postgresql+asyncpg://user:pass@postgres:5432/nagarseva_test?sslmode=disable",
+    )
+    _, req_ssl = disable_ssl.parse_database_url()
+    assert req_ssl is False
 
 
 async def test_health_root_alias_preserves_request_id(client: AsyncClient) -> None:
