@@ -1,21 +1,157 @@
+"use client";
+
+import * as React from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { LogOut, MonitorSmartphone, Trash2, UserCheck } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Link } from "@/i18n/routing";
+import { fetchSessions, logoutSession, revokeSession } from "@/lib/api";
+import { useAuthStore } from "@/lib/auth-store";
 
 export default function ProfilePage() {
   const tNav = useTranslations("nav");
+  const tAuth = useTranslations("auth");
   const tPages = useTranslations("pages");
+  const queryClient = useQueryClient();
+
+  const user = useAuthStore((s) => s.user);
+  const accessToken = useAuthStore((s) => s.accessToken);
+  const clearAuth = useAuthStore((s) => s.clearAuth);
+
+  const { data: sessions = [], refetch: refetchSessions } = useQuery({
+    queryKey: ["auth-sessions", user?.id],
+    queryFn: fetchSessions,
+    enabled: Boolean(accessToken),
+  });
+
+  const handleLogout = async () => {
+    await logoutSession();
+    clearAuth();
+    queryClient.removeQueries({ queryKey: ["auth-sessions"] });
+  };
+
+  const handleRevoke = async (sid: string, isCurrent: boolean) => {
+    await revokeSession(sid);
+    if (isCurrent) {
+      clearAuth();
+      queryClient.removeQueries({ queryKey: ["auth-sessions"] });
+    } else {
+      await refetchSessions();
+    }
+  };
+
+  if (!user) {
+    return (
+      <div className="flex h-full items-center justify-center overflow-hidden">
+        <Card className="w-full max-w-md">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <UserCheck className="h-5 w-5 text-primary" />
+              {tAuth("signedOutTitle")}
+            </CardTitle>
+            <CardDescription>{tAuth("signedOutDesc")}</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            <div className="flex flex-wrap gap-2">
+              <Badge variant="default">{tPages("profileBadge1")}</Badge>
+              <Badge variant="resolved">{tPages("profileBadge2")}</Badge>
+            </div>
+            <Link href="/auth" className="block">
+              <Button className="w-full" data-testid="profile-signin-cta">
+                {tAuth("signInCta")}
+              </Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
   return (
-    <div className="h-full overflow-hidden">
-      <Card className="h-full overflow-hidden">
-        <CardHeader>
-          <CardTitle>{tNav("profile")}</CardTitle>
-          <CardDescription>{tPages("profileDesc")}</CardDescription>
+    <div className="flex h-full flex-col gap-3 overflow-hidden">
+      <Card className="shrink-0">
+        <CardHeader className="pb-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <CardTitle data-testid="profile-fullname">{user.full_name}</CardTitle>
+              <CardDescription data-testid="profile-username">
+                @{user.username} · {user.city_code || "ALL"} · {user.phone_masked || user.email}
+              </CardDescription>
+            </div>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <Badge variant="secondary" data-testid="profile-role">
+                {user.role}
+              </Badge>
+              <Badge
+                variant={user.account_state === "approved" ? "resolved" : "pending"}
+                data-testid="profile-account-state"
+              >
+                {user.account_state === "approved"
+                  ? tAuth("statusApproved")
+                  : tAuth("statusPending")}
+              </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleLogout}
+                data-testid="profile-logout-btn"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                {tAuth("signOutBtn")}
+              </Button>
+            </div>
+          </div>
         </CardHeader>
-        <CardContent className="flex flex-wrap gap-2">
-          <Badge variant="default">{tPages("profileBadge1")}</Badge>
-          <Badge variant="resolved">{tPages("profileBadge2")}</Badge>
+        {user.account_state !== "approved" && (
+          <CardContent className="pt-0">
+            <p className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-3 py-2 text-xs text-amber-900 dark:text-amber-200">
+              {tAuth("pendingNotice")}
+            </p>
+          </CardContent>
+        )}
+      </Card>
+
+      <Card className="flex flex-1 min-h-0 flex-col overflow-hidden">
+        <CardHeader className="shrink-0 pb-2">
+          <CardTitle className="flex items-center gap-2 text-sm">
+            <MonitorSmartphone className="h-4 w-4 text-primary" />
+            {tNav("profile")} — {tAuth("sessionsTitle")}
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="flex-1 min-h-0 space-y-2 overflow-y-auto">
+          {sessions.map((s) => (
+            <div
+              key={s.id}
+              data-testid="session-row"
+              className="flex items-center justify-between gap-2 rounded-xl border border-border bg-muted/30 px-3 py-2"
+            >
+              <div className="min-w-0">
+                <div className="flex items-center gap-1.5">
+                  <p className="truncate text-xs font-semibold">{s.device_info}</p>
+                  {s.is_current && <Badge variant="default">{tAuth("currentSession")}</Badge>}
+                  {s.revoked_at && <Badge variant="danger">{tAuth("revokedSession")}</Badge>}
+                </div>
+                <p className="truncate text-[11px] text-muted-foreground">
+                  {new Date(s.created_at).toLocaleString()}
+                </p>
+              </div>
+              {!s.revoked_at && (
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => handleRevoke(s.id, s.is_current)}
+                  data-testid={`revoke-session-${s.id}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                  {tAuth("revokeBtn")}
+                </Button>
+              )}
+            </div>
+          ))}
         </CardContent>
       </Card>
     </div>

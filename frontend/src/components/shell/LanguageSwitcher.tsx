@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button";
 import { Sheet } from "@/components/ui/sheet";
 import { type AppLocale, LOCALE_METADATA, SUPPORTED_LOCALES } from "@/i18n/config";
 import { usePathname, useRouter } from "@/i18n/routing";
+import { updateUserLanguage } from "@/lib/api";
+import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -28,11 +30,13 @@ export function LanguageSwitcher() {
     document.cookie = `NEXT_LOCALE=${activeLocale}; path=/; max-age=31536000; SameSite=Lax`;
   }, [activeLocale, setLanguage]);
 
-  const handleSelectLocale = (nextLocale: AppLocale) => {
+  const handleSelectLocale = async (nextLocale: AppLocale) => {
     setLanguage(nextLocale);
     window.localStorage.setItem("nagarseva-lang", nextLocale);
     document.cookie = `NEXT_LOCALE=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
-    // TODO(T-006): when authenticated, also PATCH /api/v1/users/language
+    if (useAuthStore.getState().accessToken) {
+      updateUserLanguage(nextLocale).catch(() => {});
+    }
     setLangModalOpen(false);
     router.replace(pathname || "/", { locale: nextLocale });
   };

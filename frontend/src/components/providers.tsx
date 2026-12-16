@@ -3,6 +3,7 @@
 import * as React from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 
+import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
 
 export function Providers({ children }: { children: React.ReactNode }) {
@@ -21,6 +22,11 @@ export function Providers({ children }: { children: React.ReactNode }) {
   const theme = useShellStore((s) => s.theme);
   const setTheme = useShellStore((s) => s.setTheme);
   const setOffline = useShellStore((s) => s.setOffline);
+  const hydrateAuth = useAuthStore((s) => s.hydrate);
+
+  React.useEffect(() => {
+    hydrateAuth();
+  }, [hydrateAuth]);
 
   React.useEffect(() => {
     const saved = window.localStorage.getItem("nagarseva-theme");

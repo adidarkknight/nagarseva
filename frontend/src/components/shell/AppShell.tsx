@@ -23,6 +23,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Sheet } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/routing";
 import { getFallbackCity } from "@/lib/api";
+import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -39,6 +40,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const tNav = useTranslations("nav");
   const tActions = useTranslations("actions");
   const tShell = useTranslations("shell");
+  const tAuth = useTranslations("auth");
+  const authUser = useAuthStore((s) => s.user);
 
   const {
     theme,
@@ -103,7 +106,21 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           })}
         </nav>
 
-        <div className="border-t border-border p-3">
+        <div className="space-y-2 border-t border-border p-3">
+          {authUser ? (
+            <Link
+              href="/profile"
+              className="block truncate rounded-xl border border-border bg-background px-3 py-1.5 text-xs font-medium hover:bg-muted"
+            >
+              @{authUser.username} · {authUser.role}
+            </Link>
+          ) : (
+            <Link href="/auth" className="block">
+              <Button variant="outline" size="sm" className="w-full">
+                {tAuth("signInCta")}
+              </Button>
+            </Link>
+          )}
           <div className="flex items-center justify-between gap-2 rounded-xl bg-muted/60 px-3 py-2">
             <Badge variant="secondary">{tApp("demoBadge")}</Badge>
             <Button

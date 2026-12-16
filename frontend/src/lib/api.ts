@@ -1,4 +1,5 @@
 import { DEFAULT_CITY_CODE } from "@/i18n/config";
+import { type UserMe, useAuthStore } from "@/lib/auth-store";
 
 export const API_BASE_URL =
   process.env.NEXT_PUBLIC_API_URL || "http://localhost:8000/api/v1";
@@ -19,12 +20,81 @@ export interface CitySummary {
   department_count: number;
 }
 
+export interface WardSummary {
+  id: string;
+  ward_number: number;
+  name: string;
+  zone_code: string | null;
+  zone_name: string | null;
+  center_lat: number;
+  center_lng: number;
+  data_quality: string;
+}
+
+export interface DepartmentSummary {
+  id: string;
+  code: string;
+  name: string;
+  is_water_wing: boolean;
+}
+
+export interface CityDetailResponse {
+  city: CitySummary;
+  source: string;
+  wards: WardSummary[];
+  departments: DepartmentSummary[];
+}
+
 export interface CityResolveResult {
   matched: boolean;
   radius_km: number;
   distance_km: number | null;
   city: CitySummary | null;
   fallback_city: CitySummary;
+}
+
+export interface AuthTokenResponse {
+  access_token: string;
+  refresh_token: string;
+  token_type: string;
+  expires_in: number;
+  is_new_user: boolean;
+  user: UserMe;
+}
+
+export interface OtpRequestResponse {
+  sent: boolean;
+  channel: string;
+  expires_in_seconds: number;
+  message: string;
+  demo_hint: string | null;
+}
+
+export interface SessionSummary {
+  id: string;
+  device_info: string;
+  ip_address: string | null;
+  created_at: string;
+  expires_at: string;
+  revoked_at: string | null;
+  is_current: boolean;
+}
+
+export interface UsernameAvailableResponse {
+  username: string;
+  available: boolean;
+  reason: string | null;
+}
+
+export class ApiError extends Error {
+  status: number;
+  detail: string;
+
+  constructor(status: number, detail: string) {
+    super(detail);
+    this.status = status;
+    this.detail = detail;
+  }
 }
 
 export const FALLBACK_CITIES: CitySummary[] = [
@@ -95,32 +165,105 @@ export function getFallbackCity(code: string): CitySummary {
   return FALLBACK_CITIES.find((c) => c.code === code) ?? FALLBACK_CITIES[0];
 }
 
+let inFlightRefresh: Promise<boolean> | null = null;
+
+async function tryRefreshTokens(): Promise<boolean> {
+  if (inFlightRefresh) return inFlightRefresh;
+  const { refreshToken, setAuth, clearAuth } = useAuthStore.getState();
+  if (!refreshToken) return false;
+
+  inFlightRefresh = (async () => {
+    try {
+      const res = await fetch(`${API_BASE_URL}/auth/refresh`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({ refresh_token: refreshToken }),
+      });
+      if (!res.ok) {
+        clearAuth();
+        return false;
+      }
+      const data = (await res.json()) as AuthTokenResponse;
+      setAuth(data.access_token, data.refresh_token, data.user);
+      return true;
+    } catch {
+      return false;
+    } finally {
+      inFlightRefresh = null;
+    }
+  })();
+
+  return inFlightRefresh;
+}
+
 export async function apiFetch<T>(
   path: string,
-  options: RequestInit & { cityCode?: string; lang?: string } = {}
+  options: RequestInit & {
+    cityCode?: string;
+    lang?: string;
+    skipAuth?: boolean;
+    _retried?: boolean;
+  } = {}
 ): Promise<T> {
-  const { cityCode, lang, headers, ...rest } = options;
+  const { cityCode, lang, skipAuth, _retried, headers, ...rest } = options;
   const mergedHeaders = new Headers(headers);
   mergedHeaders.set("Accept", "application/json");
+  if (rest.body && !mergedHeaders.has("Content-Type")) {
+    mergedHeaders.set("Content-Type", "application/json");
+  }
   if (cityCode) mergedHeaders.set("X-City", cityCode);
   if (lang) mergedHeaders.set("X-Lang", lang);
+
+  if (!skipAuth) {
+    const token = useAuthStore.getState().accessToken;
+    if (token && !mergedHeaders.has("Authorization")) {
+      mergedHeaders.set("Authorization", `Bearer ${token}`);
+    }
+  }
 
   const res = await fetch(`${API_BASE_URL}${path}`, {
     ...rest,
     headers: mergedHeaders,
   });
-  if (!res.ok) {
-    throw new Error(`API ${res.status}`);
+
+  if (res.status === 401 && !skipAuth && !_retried && useAuthStore.getState().refreshToken) {
+    const refreshed = await tryRefreshTokens();
+    if (refreshed) {
+      return apiFetch<T>(path, { ...options, _retried: true });
+    }
   }
+
+  if (!res.ok) {
+    let detail = `Request failed (${res.status})`;
+    try {
+      const body = (await res.json()) as { detail?: string };
+      if (body?.detail) detail = body.detail;
+    } catch {
+      // keep fallback detail
+    }
+    throw new ApiError(res.status, detail);
+  }
+
   return (await res.json()) as T;
 }
 
 export async function fetchCities(cityCode?: string, lang?: string): Promise<CitySummary[]> {
   try {
-    return await apiFetch<CitySummary[]>("/cities", { cityCode, lang });
+    return await apiFetch<CitySummary[]>("/cities", { cityCode, lang, skipAuth: true });
   } catch {
     return FALLBACK_CITIES;
   }
+}
+
+export async function fetchCurrentCityDetail(
+  cityCode: string,
+  lang?: string
+): Promise<CityDetailResponse> {
+  return apiFetch<CityDetailResponse>(`/cities/current?city=${encodeURIComponent(cityCode)}`, {
+    cityCode,
+    lang,
+    skipAuth: true,
+  });
 }
 
 export async function resolveCityByGps(
@@ -130,6 +273,91 @@ export async function resolveCityByGps(
 ): Promise<CityResolveResult> {
   return apiFetch<CityResolveResult>(
     `/cities/resolve?lat=${encodeURIComponent(lat)}&lng=${encodeURIComponent(lng)}`,
-    { lang }
+    { lang, skipAuth: true }
   );
+}
+
+export async function checkUsernameAvailable(username: string): Promise<UsernameAvailableResponse> {
+  return apiFetch<UsernameAvailableResponse>(
+    `/users/username-available?username=${encodeURIComponent(username)}`,
+    { skipAuth: true }
+  );
+}
+
+export async function requestOtp(
+  target: string,
+  channel: "sms" | "email",
+  purpose: "login" | "signup",
+  cityCode?: string,
+  lang?: string
+): Promise<OtpRequestResponse> {
+  return apiFetch<OtpRequestResponse>("/auth/otp/request", {
+    method: "POST",
+    body: JSON.stringify({ target, channel, purpose }),
+    cityCode,
+    lang,
+    skipAuth: true,
+  });
+}
+
+export async function verifyOtp(
+  payload: Record<string, unknown>,
+  cityCode?: string,
+  lang?: string
+): Promise<AuthTokenResponse> {
+  return apiFetch<AuthTokenResponse>("/auth/otp/verify", {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+    skipAuth: true,
+  });
+}
+
+export async function passwordLogin(
+  identifier: string,
+  password: string,
+  cityCode?: string,
+  lang?: string
+): Promise<AuthTokenResponse> {
+  return apiFetch<AuthTokenResponse>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify({ identifier, password, device_info: "web" }),
+    cityCode,
+    lang,
+    skipAuth: true,
+  });
+}
+
+export async function fetchMe(): Promise<UserMe> {
+  return apiFetch<UserMe>("/users/me");
+}
+
+export async function updateUserLanguage(preferredLanguage: string): Promise<UserMe> {
+  return apiFetch<UserMe>("/users/language", {
+    method: "PATCH",
+    body: JSON.stringify({ preferred_language: preferredLanguage }),
+  });
+}
+
+export async function fetchSessions(): Promise<SessionSummary[]> {
+  return apiFetch<SessionSummary[]>("/auth/sessions");
+}
+
+export async function revokeSession(sessionId: string): Promise<{ revoked: boolean }> {
+  return apiFetch<{ revoked: boolean }>(`/auth/sessions/${encodeURIComponent(sessionId)}`, {
+    method: "DELETE",
+  });
+}
+
+export async function logoutSession(): Promise<void> {
+  const { refreshToken } = useAuthStore.getState();
+  try {
+    await apiFetch<{ logged_out: boolean }>("/auth/logout", {
+      method: "POST",
+      body: JSON.stringify({ refresh_token: refreshToken }),
+    });
+  } catch {
+    // always clear local auth state even if network call fails
+  }
 }
