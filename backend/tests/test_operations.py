@@ -150,7 +150,7 @@ async def test_auto_routing_manual_reassign_teams_and_worker_tasks(
             "/api/v1/complaints",
             headers={"Authorization": f"Bearer {citizen_token}", "X-City": "IND"},
             json={
-                "category_code": "water_supply",
+                "category_code": "water_drainage",
                 "title": "Main pipeline leak near Rajwada Chowk",
                 "description": "Clean drinking water flowing onto main road since morning.",
                 "lat": 22.7196,
