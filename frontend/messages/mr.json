@@ -89,5 +89,17 @@
     "workerProblemSolver": "समस्या निवारक",
     "workerClean": "स्वच्छ योद्धा",
     "workerFixer": "दुरुस्तकर्ता"
+  },
+  "city": {
+    "demoDataBadge": "डेमो डेटा",
+    "selectorLabel": "शहर निवडा",
+    "modalTitle": "तुमचे शहर निवडा",
+    "modalSubtitle": "फीड, नकाशे, पाण्याचे टँकर आणि हेल्पलाइन निवडलेल्या शहरानुसार दिसतात.",
+    "detectGps": "GPS ने शोधा",
+    "detecting": "शोधत आहे...",
+    "gpsMatched": "{city} जुळले ({distance} किमी दूर)",
+    "gpsOutside": "डेमो शहरांबाहेर (>60 किमी); {city} वापरत आहे.",
+    "gpsDenied": "लोकेशन उपलब्ध नाही. खालीलपैकी शहर निवडा.",
+    "wardsCount": "{count} प्रभाग"
   }
 }

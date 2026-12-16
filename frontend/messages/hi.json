@@ -89,5 +89,17 @@
     "workerProblemSolver": "समस्या समाधानकर्ता",
     "workerClean": "स्वच्छ योद्धा",
     "workerFixer": "सुधारक"
+  },
+  "city": {
+    "demoDataBadge": "डेमो डेटा",
+    "selectorLabel": "शहर चुनें",
+    "modalTitle": "अपना शहर चुनें",
+    "modalSubtitle": "फ़ीड, मानचित्र, जल टैंकर और हेल्पलाइन आपके चुने हुए शहर के अनुसार फ़िल्टर होते हैं।",
+    "detectGps": "GPS से पहचानें",
+    "detecting": "खोज रहे हैं...",
+    "gpsMatched": "{city} मिला ({distance} किमी दूर)",
+    "gpsOutside": "डेमो शहरों से बाहर (>60 किमी); {city} चुना गया।",
+    "gpsDenied": "लोकेशन उपलब्ध नहीं है। नीचे से शहर चुनें।",
+    "wardsCount": "{count} वार्ड"
   }
 }

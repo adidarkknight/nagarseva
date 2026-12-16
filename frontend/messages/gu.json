@@ -89,5 +89,17 @@
     "workerProblemSolver": "સમસ્યા નિવારક",
     "workerClean": "સ્વચ્છ યોદ્ધા",
     "workerFixer": "સુધારક"
+  },
+  "city": {
+    "demoDataBadge": "ડેમો ડેટા",
+    "selectorLabel": "શહેર પસંદ કરો",
+    "modalTitle": "તમારું શહેર પસંદ કરો",
+    "modalSubtitle": "ફીડ, નકશા, પાણીના ટેન્કર અને હેલ્પલાઇન પસંદ કરેલા શહેર મુજબ ફિલ્ટર થાય છે.",
+    "detectGps": "GPS દ્વારા શોધો",
+    "detecting": "શોધી રહ્યું છે...",
+    "gpsMatched": "{city} મળ્યું ({distance} કિમી દૂર)",
+    "gpsOutside": "ડેમો શહેરોની બહાર (>60 કિમી); {city} વપરાય છે.",
+    "gpsDenied": "લોકેશન ઉપલબ્ધ નથી. નીચેથી શહેર પસંદ કરો.",
+    "wardsCount": "{count} વોર્ડ"
   }
 }

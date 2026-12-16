@@ -89,5 +89,17 @@
     "workerProblemSolver": "The Problem Solver",
     "workerClean": "The Clean",
     "workerFixer": "The Fixer"
+  },
+  "city": {
+    "demoDataBadge": "Demo data",
+    "selectorLabel": "Select city",
+    "modalTitle": "Choose your city",
+    "modalSubtitle": "Feeds, maps, water tankers & helplines filter by your selected city.",
+    "detectGps": "Detect via GPS",
+    "detecting": "Detecting...",
+    "gpsMatched": "Matched {city} ({distance} km away)",
+    "gpsOutside": "Outside demo cities (>60 km); using {city}.",
+    "gpsDenied": "Location unavailable. Pick a city below.",
+    "wardsCount": "{count} wards"
   }
 }

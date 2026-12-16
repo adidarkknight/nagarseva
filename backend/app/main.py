@@ -13,6 +13,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.v1.health import health_check, readiness_check
 from app.api.v1.router import api_v1_router
+from app.core.city import extract_city_code
 from app.core.config import settings
 from app.core.i18n import resolve_language
 from app.core.logging import configure_logging, get_logger
@@ -60,14 +61,18 @@ def create_app() -> FastAPI:
     @application.middleware("http")
     async def request_context_middleware(request: Request, call_next) -> Response:  # type: ignore[no-untyped-def]
         request_id = request.headers.get("X-Request-ID") or str(uuid.uuid4())
+        city_code, _city_source = extract_city_code(request, allow_all=True)
         lang_ctx = resolve_language(
             explicit_lang=request.query_params.get("lang") or request.headers.get("X-Lang"),
             accept_language=request.headers.get("Accept-Language"),
-            city_code=request.headers.get("X-City"),
+            city_code=city_code,
         )
+        request.state.city_code = city_code
         request.state.lang_ctx = lang_ctx
         structlog.contextvars.clear_contextvars()
-        structlog.contextvars.bind_contextvars(request_id=request_id, lang=lang_ctx.lang)
+        structlog.contextvars.bind_contextvars(
+            request_id=request_id, lang=lang_ctx.lang, city=city_code
+        )
         start = time.perf_counter()
         try:
             response: Response = await call_next(request)
@@ -82,6 +87,7 @@ def create_app() -> FastAPI:
             structlog.contextvars.clear_contextvars()
         response.headers["X-Request-ID"] = request_id
         response.headers["Content-Language"] = lang_ctx.lang
+        response.headers["X-City"] = city_code
         return response
 
     application.include_router(api_v1_router, prefix="/api/v1")

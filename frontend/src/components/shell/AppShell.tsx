@@ -15,12 +15,14 @@ import {
 } from "lucide-react";
 import { useTranslations } from "next-intl";
 
+import { CitySelector } from "@/components/shell/CitySelector";
 import { LanguageSwitcher } from "@/components/shell/LanguageSwitcher";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Sheet } from "@/components/ui/sheet";
 import { Link, usePathname } from "@/i18n/routing";
+import { getFallbackCity } from "@/lib/api";
 import { useShellStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -41,12 +43,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const {
     theme,
     toggleTheme,
+    cityCode,
     isOffline,
     sosOpen,
     setSosOpen,
     aiOpen,
     setAiOpen,
   } = useShellStore();
+
+  const activeCity = getFallbackCity(cityCode);
+  const activeCityLabel = `${activeCity.name} (${activeCity.code})`;
 
   const navItems: NavItem[] = [
     { href: "/", label: tNav("home"), icon: Home },
@@ -68,7 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </div>
           <div className="min-w-0">
             <p className="truncate text-sm font-bold tracking-tight">{tApp("name")}</p>
-            <p className="truncate text-[11px] text-muted-foreground">{tShell("cityLabel")}</p>
+            <p className="truncate text-[11px] text-muted-foreground">{activeCityLabel}</p>
           </div>
         </div>
 
@@ -120,12 +126,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-primary text-primary-foreground md:hidden">
               <Droplets className="h-5 w-5" />
             </div>
-            <div className="min-w-0">
-              <span className="block truncate text-sm font-bold md:hidden">{tApp("name")}</span>
-              <Badge variant="outline" className="text-[11px]">
-                {tShell("cityLabel")}
-              </Badge>
-            </div>
+            <CitySelector />
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
@@ -224,7 +225,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <aside className="hidden overflow-hidden xl:flex xl:w-80 xl:shrink-0 xl:flex-col xl:gap-3 xl:border-l xl:border-border xl:bg-card/60 xl:p-4">
         <div className="flex items-center justify-between">
           <h2 className="text-sm font-semibold">{tShell("rightPanelTitle")}</h2>
-          <Badge variant="default">{tShell("cityLabel")}</Badge>
+          <Badge variant="default">{activeCityLabel}</Badge>
         </div>
 
         <Card>

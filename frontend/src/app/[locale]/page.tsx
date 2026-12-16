@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Link } from "@/i18n/routing";
+import { getFallbackCity } from "@/lib/api";
 import { useShellStore } from "@/lib/store";
 import { cn } from "@/lib/utils";
 
@@ -18,12 +19,15 @@ export default function HomePage() {
   const locale = useLocale();
   const tHome = useTranslations("home");
   const tActions = useTranslations("actions");
-  const tShell = useTranslations("shell");
+  const tCity = useTranslations("city");
 
   const [activeTab, setActiveTab] = React.useState<HomeTab>("overview");
+  const cityCode = useShellStore((s) => s.cityCode);
+  const cityDataQuality = useShellStore((s) => s.cityDataQuality);
   const showSkeletons = useShellStore((s) => s.showSkeletons);
   const setShowSkeletons = useShellStore((s) => s.setShowSkeletons);
 
+  const activeCity = getFallbackCity(cityCode);
   const fmt = React.useMemo(() => new Intl.NumberFormat(locale), [locale]);
 
   return (
@@ -84,9 +88,22 @@ export default function HomePage() {
           <div className="flex h-full flex-col gap-3 overflow-hidden">
             <Card className="shrink-0 bg-gradient-to-br from-primary/10 via-card to-secondary/10">
               <CardHeader className="pb-2">
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <CardTitle className="text-base sm:text-lg">{tHome("heroTitle")}</CardTitle>
-                  <Badge variant="secondary">{tShell("cityLabel")}</Badge>
+                  <div className="flex items-center gap-1.5">
+                    <Badge variant="secondary">
+                      {activeCity.name} ({activeCity.code})
+                    </Badge>
+                    {cityDataQuality === "synthetic" && (
+                      <Badge
+                        variant="pending"
+                        data-testid="mobile-demo-data-badge"
+                        className="sm:hidden"
+                      >
+                        {tCity("demoDataBadge")}
+                      </Badge>
+                    )}
+                  </div>
                 </div>
                 <CardDescription className="text-xs sm:text-sm">{tHome("heroDesc")}</CardDescription>
               </CardHeader>

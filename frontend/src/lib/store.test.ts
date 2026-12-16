@@ -18,4 +18,10 @@ describe("shell store and i18n config", () => {
     expect(isSupportedLocale("ta")).toBe(true);
     expect(isSupportedLocale("xx")).toBe(false);
   });
+
+  it("updates active cityCode in shell store", () => {
+    useShellStore.getState().setCityCode("MUM", "synthetic");
+    expect(useShellStore.getState().cityCode).toBe("MUM");
+    expect(useShellStore.getState().cityDataQuality).toBe("synthetic");
+  });
 });

@@ -89,5 +89,17 @@
     "workerProblemSolver": "সমস্যা সমাধানকারী",
     "workerClean": "স্বচ্ছ যোদ্ধা",
     "workerFixer": "সংস্কারক"
+  },
+  "city": {
+    "demoDataBadge": "ডেমো ডেটা",
+    "selectorLabel": "শহর নির্বাচন করুন",
+    "modalTitle": "আপনার শহর বেছে নিন",
+    "modalSubtitle": "ফিড, মানচিত্র, জলের ট্যাঙ্কার ও হেল্পলাইন নির্বাচিত শহর অনুযায়ী দেখানো হয়।",
+    "detectGps": "GPS দিয়ে খুঁজুন",
+    "detecting": "খোঁজা হচ্ছে...",
+    "gpsMatched": "{city} পাওয়া গেছে ({distance} কিমি দূরে)",
+    "gpsOutside": "ডেমো শহরের বাইরে (>60 কিমি); {city} ব্যবহৃত হচ্ছে।",
+    "gpsDenied": "লোকেশন পাওয়া যায়নি। নিচ থেকে শহর বেছে নিন।",
+    "wardsCount": "{count}টি ওয়ার্ড"
   }
 }

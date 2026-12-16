@@ -89,5 +89,17 @@
     "workerProblemSolver": "ਸਮੱਸਿਆ ਹੱਲਕਰਤਾ",
     "workerClean": "ਸਵੱਛ ਯੋਧਾ",
     "workerFixer": "ਸੁਧਾਰਕ"
+  },
+  "city": {
+    "demoDataBadge": "ਡੈਮੋ ਡੇਟਾ",
+    "selectorLabel": "ਸ਼ਹਿਰ ਚੁਣੋ",
+    "modalTitle": "ਆਪਣਾ ਸ਼ਹਿਰ ਚੁਣੋ",
+    "modalSubtitle": "ਫੀਡ, ਨਕਸ਼ੇ, ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਅਤੇ ਹੈਲਪਲਾਈਨ ਚੁਣੇ ਸ਼ਹਿਰ ਅਨੁਸਾਰ ਫਿਲਟਰ ਹੁੰਦੇ ਹਨ।",
+    "detectGps": "GPS ਨਾਲ ਲੱਭੋ",
+    "detecting": "ਲੱਭਿਆ ਜਾ ਰਿਹਾ ਹੈ...",
+    "gpsMatched": "{city} ਮਿਲਿਆ ({distance} ਕਿ.ਮੀ ਦੂਰ)",
+    "gpsOutside": "ਡੈਮੋ ਸ਼ਹਿਰਾਂ ਤੋਂ ਬਾਹਰ (>60 ਕਿ.ਮੀ); {city} ਵਰਤਿਆ ਜਾ ਰਿਹਾ ਹੈ।",
+    "gpsDenied": "ਲੋਕੇਸ਼ਨ ਉਪਲਬਧ ਨਹੀਂ ਹੈ। ਹੇਠਾਂ ਤੋਂ ਸ਼ਹਿਰ ਚੁਣੋ।",
+    "wardsCount": "{count} ਵਾਰਡ"
   }
 }
