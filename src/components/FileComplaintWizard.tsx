@@ -75,6 +75,8 @@ export const FileComplaintWizard: React.FC<FileComplaintWizardProps> = ({
   const [lat, setLat] = useState(22.7196);
   const [lng, setLng] = useState(75.8577);
   const [address, setAddress] = useState('Rajwada Circle, Ward 1, Indore');
+  const [addressQuery, setAddressQuery] = useState('');
+  const [addressResults, setAddressResults] = useState<Array<{ display_name: string; lat: string; lon: string }>>([]);
   const [images, setImages] = useState<string[]>([]);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [voiceNoteDataUrl, setVoiceNoteDataUrl] = useState<string | null>(null);
@@ -496,6 +498,54 @@ export const FileComplaintWizard: React.FC<FileComplaintWizardProps> = ({
                 {t('wizard.use_gps')}
               </button>
             </div>
+
+            <div className="flex flex-wrap gap-2">
+              <input
+                type="text"
+                value={addressQuery}
+                onChange={(e) => setAddressQuery(e.target.value)}
+                placeholder="Search landmark or street (Nominatim)..."
+                className="flex-1 min-h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              />
+              <button
+                type="button"
+                onClick={async () => {
+                  if (!addressQuery.trim()) return;
+                  try {
+                    const r = await fetch(
+                      `https://nominatim.openstreetmap.org/search?format=json&limit=4&q=${encodeURIComponent(addressQuery.trim())}`
+                    );
+                    if (r.ok) {
+                      setAddressResults((await r.json()) as Array<{ display_name: string; lat: string; lon: string }>);
+                    }
+                  } catch {
+                    // offline fallback
+                  }
+                }}
+                className="min-h-9 px-3 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+              >
+                {t('wizard.search_address')}
+              </button>
+            </div>
+            {addressResults.length > 0 && (
+              <div className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 divide-y divide-slate-100 dark:divide-slate-800 text-xs">
+                {addressResults.map((item, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => {
+                      setLat(Number(Number(item.lat).toFixed(6)));
+                      setLng(Number(Number(item.lon).toFixed(6)));
+                      setAddress(item.display_name.slice(0, 120));
+                      setAddressResults([]);
+                    }}
+                    className="w-full text-left px-3 py-2 hover:bg-sky-50 dark:hover:bg-sky-950/30 cursor-pointer"
+                  >
+                    {item.display_name}
+                  </button>
+                ))}
+              </div>
+            )}
 
             <LeafletMap
               center={[lat, lng]}

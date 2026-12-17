@@ -238,5 +238,10 @@
   "auth.username_available": "ਵਰਤੋਂਕਾਰ ਨਾਮ ਉਪਲਬਧ ਹੈ",
   "auth.username_taken": "ਵਰਤੋਂਕਾਰ ਨਾਮ ਉਪਲਬਧ ਨਹੀਂ",
   "ops.kyc_reject_reason": "ਰੱਦ ਕਰਨ ਦਾ ਕਾਰਨ",
-  "ops.kyc_view_doc": "ਦਸਤਾਵੇਜ਼ ਦੇਖੋ"
+  "ops.kyc_view_doc": "ਦਸਤਾਵੇਜ਼ ਦੇਖੋ",
+  "water.tab_driver": "ਡਰਾਈਵਰ ਕੰਸੋਲ",
+  "water.export_pdf": "PDF / ਪ੍ਰਿੰਟ",
+  "wizard.search_address": "ਪਤਾ ਖੋਜੋ",
+  "profile.teams": "ਟੀਮਾਂ",
+  "auth.continue_google": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ"
 }

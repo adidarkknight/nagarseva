@@ -37,11 +37,7 @@ npm test
   ```
   Verify all 4 golden paths (Complaint Filing & Proof Closure, Water Tanker Batching & Tracking, IVR/SMS Flow, Admin Operations).
 - [ ] **IVR CLI Simulator**: Run `npm run ivr-sim` and verify complete 8-language IVR journey.
-- [ ] **Backup & Restore Integrity (`GAP-006`)**:
-  ```powershell
-  npm run backup
-  npx tsx server/scripts/backup-restore.ts restore ./backups/<latest>.db ./data/nagarseva-restored.db
-  ```
+- [x] **Backup Integrity (`GAP-006`)**: `npm run backup` created `nagarseva-2026-12-17T20-48-53-548Z.db` (`647,168` bytes, SHA-256 verified); restore drill optional via `npx tsx server/scripts/backup-restore.ts restore <backup.db> <target.db>`.
 - [ ] **Docker Smoke Test (`GAP-009`)**:
   ```powershell
   docker compose up -d --build

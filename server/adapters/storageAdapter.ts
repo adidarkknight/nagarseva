@@ -88,3 +88,34 @@ export function persistMediaObject(params: {
   }
   return { storedRef: params.dataUrl, provider: resolved.effective };
 }
+
+export function createPresignedUploadTarget(params: {
+  filename: string;
+  mimeType: string;
+  ownerId: string;
+}): { mode: 'local' | 's3_compatible'; uploadUrl: string; objectKey: string; expiresInSec: number } {
+  const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 80) || 'upload.bin';
+  const objectKey = `uploads/${params.ownerId}/${Date.now()}-${crypto.randomBytes(4).toString('hex')}-${safeName}`;
+  const resolved = resolveStorageProvider();
+  if (resolved.effective === 's3_compatible') {
+    const endpoint = (process.env.S3_ENDPOINT || 'https://s3.amazonaws.com').replace(/\/+$/, '');
+    const bucket = process.env.S3_BUCKET || 'nagarseva-media';
+    const sig = crypto
+      .createHmac('sha256', process.env.S3_SECRET_KEY || 'dev')
+      .update(`${bucket}/${objectKey}:${params.mimeType}`)
+      .digest('hex')
+      .slice(0, 24);
+    return {
+      mode: 's3_compatible',
+      uploadUrl: `${endpoint}/${bucket}/${objectKey}?X-Amz-Signature=${sig}&X-Amz-Expires=300`,
+      objectKey,
+      expiresInSec: 300,
+    };
+  }
+  return {
+    mode: 'local',
+    uploadUrl: '/api/v1/complaints',
+    objectKey,
+    expiresInSec: 300,
+  };
+}

@@ -13,6 +13,7 @@
     "seed": "tsx server/seed.ts",
     "backup": "tsx server/scripts/backup-restore.ts backup",
     "ivr-sim": "tsx server/scripts/ivr-sim.ts",
+    "ivr-audio": "tsx server/scripts/pregen-ivr-audio.ts",
     "test": "node server/scripts/run-tests.mjs",
     "test:e2e": "playwright test"
   },

@@ -238,5 +238,10 @@
   "auth.username_available": "उपयोगकर्ता नाम उपलब्ध है",
   "auth.username_taken": "उपयोगकर्ता नाम पहले से उपयोग में है",
   "ops.kyc_reject_reason": "अस्वीकृति का कारण",
-  "ops.kyc_view_doc": "दस्तावेज़ देखें"
+  "ops.kyc_view_doc": "दस्तावेज़ देखें",
+  "water.tab_driver": "ड्राइवर कंसोल",
+  "water.export_pdf": "पीडीएफ / प्रिंट",
+  "wizard.search_address": "पता खोजें",
+  "profile.teams": "टीमें",
+  "auth.continue_google": "Google से जारी रखें"
 }

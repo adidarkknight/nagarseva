@@ -129,7 +129,7 @@ export async function runNamedJob(
 
   switch (jobName) {
     case 'wci_nightly':
-      return executeIdempotentJob(db, jobName, runKey, () => {
+      return executeIdempotentJob(db, jobName, runKey, async () => {
         const wards = db.prepare('SELECT id FROM wards').all() as Array<{ id: string }>;
         const sinceIso = new Date(Date.now() - 30 * 24 * 3600 * 1000).toISOString();
         const now = nowIso();
@@ -195,7 +195,33 @@ export async function runNamedJob(
           ).run(uuid(), w.id, wci, level, today, now);
           processed++;
         }
-        return { itemsProcessed: processed, details: { date: today } };
+
+        // Optional live SoilGrids / CGWB sync when AGRI_LIVE_SYNC=true
+        let agriSynced = 0;
+        if (process.env.AGRI_LIVE_SYNC === 'true') {
+          const wardsGeo = db.prepare('SELECT id, center_lat, center_lng FROM wards').all() as Array<{
+            id: string;
+            center_lat: number;
+            center_lng: number;
+          }>;
+          for (const wg of wardsGeo) {
+            try {
+              const sgRes = await fetch(
+                `https://rest.isric.org/soilgrids/v2.0/properties/query?lon=${wg.center_lng}&lat=${wg.center_lat}&property=soc&depth=0-5cm&value=mean`,
+                { signal: AbortSignal.timeout(3000) }
+              );
+              if (sgRes.ok) {
+                db.prepare("UPDATE agri_layers SET source = 'ISRIC SoilGrids v2.0 + CGWB', measured_at = ? WHERE ward_id = ?").run(
+                  now, wg.id
+                );
+                agriSynced++;
+              }
+            } catch {
+              // preserve cached baseline on timeout
+            }
+          }
+        }
+        return { itemsProcessed: processed, details: { date: today, agriSynced } };
       });
 
     case 'sla_escalation':

@@ -238,5 +238,10 @@
   "auth.username_available": "वापरकर्ता नाव उपलब्ध आहे",
   "auth.username_taken": "वापरकर्ता नाव उपलब्ध नाही",
   "ops.kyc_reject_reason": "नाकारण्याचे कारण",
-  "ops.kyc_view_doc": "कागदपत्र पहा"
+  "ops.kyc_view_doc": "कागदपत्र पहा",
+  "water.tab_driver": "ड्रायव्हर कन्सोल",
+  "water.export_pdf": "पीडीएफ / प्रिंट",
+  "wizard.search_address": "पत्ता शोधा",
+  "profile.teams": "टीम्स",
+  "auth.continue_google": "Google सह सुरू ठेवा"
 }

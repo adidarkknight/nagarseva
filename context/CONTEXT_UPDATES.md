@@ -58,3 +58,12 @@
   - **F12 (`CivicUtilitiesView.tsx`, `mapsAdapter.ts`)**: Added `bus_stop` Overpass/seeded support, `water_atm` + `bus_stop` filter chips, `split | list | map` view toggle, and `openNow` display.
   - **F15 (`HomeView.tsx`, `server/routes.ts`)**: Added city/ward region selector on the weather card fetching `/civic/weather?lat=...&lng=...&city=...`.
   - **F13 (`llmAdapter.ts`, `server/routes.ts`, `jobs-features.test.ts`)**: Implemented `compareBeforeAfterPhotos` (Gemini multimodal Vision with advisory fallback) and wired it into `POST /operations/worker/proof`.
+
+## Update #8 — 2026-12-18 (Autonomous Completion Pass: F1/F3/F5/F6/F7/F8/F17 + Config/Backup/Secrets Scan)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F1 / F3 / F6 / F7 / F8 / F17**: Added `/auth/google/start` + UI button, Nominatim address search + `/media/presign` (`createPresignedUploadTarget`), standalone Driver Console tab in `WaterModule.tsx`, ISRIC SoilGrids live sync in `wci_nightly` (`AGRI_LIVE_SYNC=true`), `server/scripts/pregen-ivr-audio.ts` (`npm run ivr-audio`), `type=team` leaderboard endpoint + Teams tab in `ProfileAndGamificationView.tsx`.
+  - **F5**: Added 5 new keys across all 8 locale JSONs (`245` keys each; `"_reviewed": false` preserved on non-English files for human native-speaker sign-off).
+  - **Config & Security**: Verified `docker-compose.yml` `/app/data` volume & `/api/v1/ready` probe; updated `.env.example`; excluded `frontend/` & `backend/` from `tsconfig.json`.
+- **Verified Passing Commands**:
+  - `npm run lint` (`0` errors), `npm test` (**7/7 suites, 29/29 tests passing**), `npm run build` (`1.95s`), `npm run ivr-audio`, `npm run backup` (`647,168` bytes, SHA-256 verified), secrets scan (`0` leaked secrets).

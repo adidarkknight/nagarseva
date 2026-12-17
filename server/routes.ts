@@ -55,7 +55,7 @@ import {
 } from './adapters/telephonySmsAdapter';
 import { renderSmsTemplate } from './locales/smsTemplates';
 import { authorizeWsChannel, issueWsTicket, type WsChannelType } from './ws';
-import { persistMediaObject, validateComplaintImages, validateVoiceNote } from './adapters/storageAdapter';
+import { createPresignedUploadTarget, persistMediaObject, validateComplaintImages, validateVoiceNote } from './adapters/storageAdapter';
 import { ALL_JOB_NAMES, runNamedJob, type JobName } from './jobs/scheduler';
 
 export interface AuthedUser {
@@ -1211,6 +1211,22 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     logSecurityAudit(req.user!.id, 'kyc_digilocker_verified', 'kyc', req.user!.id, { providerRef: result.providerRef, maskedId: result.maskedId });
     res.json({ kyc: { maskedId: result.maskedId, status: 'approved', provider: kyc.provider, providerRef: result.providerRef } });
   }));
+
+  router.get('/auth/google/start', (_req, res) => {
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    if (!clientId) {
+      return res.json({ configured: false, message: 'Google OAuth requires GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.' });
+    }
+    const redirectUri = `${process.env.APP_URL || 'http://localhost:3000'}/api/v1/auth/google/callback`;
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile`;
+    res.json({ configured: true, authUrl });
+  });
+
+  router.post('/media/presign', requireAuth, (req, res) => {
+    const { filename = 'upload.jpg', mimeType = 'image/jpeg' } = (req.body || {}) as { filename?: string; mimeType?: string };
+    const target = createPresignedUploadTarget({ filename, mimeType, ownerId: req.user!.id });
+    res.json(target);
+  });
 
   // ---------------- COMPLAINTS & TRACKING (F3, F10, F11) ----------------
   router.get('/complaints/meta', (_req, res) => {
@@ -2641,10 +2657,32 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
 
   router.get('/gamification/leaderboard', (req, res) => {
     const db = getDb();
-    const boardType = req.query.type === 'worker' ? 'worker' : 'citizen';
+    const rawType = String(req.query.type || 'citizen');
+    const boardType = rawType === 'worker' ? 'worker' : rawType === 'team' ? 'team' : 'citizen';
     const roleFilter = boardType === 'worker' ? "u.role = 'worker'" : "u.role = 'citizen'";
     const wardId = req.query.wardId ? String(req.query.wardId) : null;
     const month = req.query.month ? String(req.query.month) : null;
+
+    if (boardType === 'team') {
+      const teamRows = db
+        .prepare(
+          `SELECT d.id, d.code as username, d.name_en as full_name,
+                  COALESCE(SUM(pl.delta), 0) as points,
+                  COUNT(DISTINCT u.id) as members_count
+           FROM departments d
+           LEFT JOIN users u ON u.department_id = d.id AND u.role = 'worker'
+           LEFT JOIN points_ledger pl ON pl.user_id = u.id
+           GROUP BY d.id
+           ORDER BY points DESC`
+        )
+        .all() as Array<Record<string, unknown>>;
+      const rankedTeams = teamRows.map((r, idx) => ({
+        ...r,
+        rank: idx + 1,
+        monthlyTitleKey: idx === 0 ? 'leaderboard.nagar_ratna' : null,
+      }));
+      return res.json({ leaderboard: rankedTeams, availableMonths: [] });
+    }
 
     if (month) {
       const snaps = db
