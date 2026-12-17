@@ -8,6 +8,8 @@ import { validateComplaintImages, validateVoiceNote } from './adapters/storageAd
 import { batchWaterTankerOrders, optimizeTripWithOsrm } from './geo';
 import { parseOsmOpeningHours } from './adapters/mapsAdapter';
 import { fetchCpcbAqiCrossCheck } from './adapters/weatherAdapter';
+import { hasBhashiniCredentials, transcribeWithBhashini } from './adapters/bhashiniAdapter';
+import { searchKnowledgeBase } from './adapters/llmAdapter';
 
 test('GAP-010: storageAdapter enforces 5-image cap, valid image MIME, and 120s voice limit', () => {
   const validPng =
@@ -197,4 +199,21 @@ test('F6/F12/F15: adjacent-ward tanker clustering, OSRM fallback, OSM hours & CP
 
   delete process.env.CPCB_API_KEY;
   assert.equal(await fetchCpcbAqiCrossCheck('Indore'), null);
+
+  delete process.env.BHASHINI_USER_ID;
+  delete process.env.BHASHINI_API_KEY;
+  assert.equal(hasBhashiniCredentials(), false);
+  assert.equal(await transcribeWithBhashini({ audioBase64: 'AAAA', lang: 'hi' }), null);
+
+  const db = getDb();
+  const docId = uuid();
+  const chunkId = uuid();
+  db.prepare('INSERT INTO kb_documents (id, title, source_name, content, last_verified_at) VALUES (?, ?, ?, ?, ?)').run(
+    docId, 'Jal Jeevan Chunk Doc', 'MoHUA', 'Clean piped drinking water policy for municipal wards.', nowIso()
+  );
+  db.prepare('INSERT INTO kb_chunks (id, doc_id, title, source_name, chunk_text, chunk_index, last_verified_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+    chunkId, docId, 'Jal Jeevan Chunk Doc', 'MoHUA', 'Clean piped drinking water policy for municipal wards.', 0, nowIso()
+  );
+  const hits = searchKnowledgeBase('piped drinking water policy');
+  assert.ok(hits.some((h) => h.title === 'Jal Jeevan Chunk Doc'));
 });

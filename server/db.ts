@@ -425,6 +425,17 @@ function initSchema(db: DatabaseSync): void {
       last_verified_at TEXT NOT NULL
     );
 
+    CREATE TABLE IF NOT EXISTS kb_chunks (
+      id TEXT PRIMARY KEY,
+      doc_id TEXT NOT NULL,
+      title TEXT NOT NULL,
+      source_name TEXT NOT NULL,
+      chunk_text TEXT NOT NULL,
+      chunk_index INTEGER NOT NULL,
+      last_verified_at TEXT NOT NULL,
+      FOREIGN KEY (doc_id) REFERENCES kb_documents(id) ON DELETE CASCADE
+    );
+
     CREATE TABLE IF NOT EXISTS ivr_sessions (
       phone TEXT PRIMARY KEY,
       preferred_lang TEXT NOT NULL DEFAULT 'en',

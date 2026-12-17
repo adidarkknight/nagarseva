@@ -2,6 +2,7 @@ import { GoogleGenAI } from '@google/genai';
 import { APP_CONFIG, LANG_META, type SupportedLang } from '../config';
 import { getDb } from '../db';
 import { textSimilarity } from '../geo';
+import { synthesizeWithBhashini, transcribeWithBhashini, translateWithBhashini } from './bhashiniAdapter';
 
 const GEMINI_TIMEOUT_MS = 4500;
 const geminiClients = new Map<string, GoogleGenAI>();
@@ -61,13 +62,24 @@ export interface RagCitation {
 
 export function searchKnowledgeBase(query: string, limit = 3): RagCitation[] {
   const db = getDb();
-  const docs = db.prepare('SELECT id, title, source_name, content, last_verified_at FROM kb_documents').all() as Array<{
+  const chunks = db
+    .prepare('SELECT id, title, source_name, chunk_text as content, last_verified_at FROM kb_chunks')
+    .all() as Array<{
     id: string;
     title: string;
     source_name: string;
     content: string;
     last_verified_at: string;
   }>;
+  const docs = chunks.length > 0
+    ? chunks
+    : (db.prepare('SELECT id, title, source_name, content, last_verified_at FROM kb_documents').all() as Array<{
+        id: string;
+        title: string;
+        source_name: string;
+        content: string;
+        last_verified_at: string;
+      }>);
   const schemes = db.prepare('SELECT title, source_name, summary, eligibility, last_verified_at FROM schemes').all() as Array<{
     title: string;
     source_name: string;
@@ -403,7 +415,9 @@ export async function transcribeAudioWithAdapter(params: {
   audioBase64: string;
   mimeType: string;
   lang: SupportedLang;
-}): Promise<{ transcript: string; provider: 'gemini' | 'mock'; isMockFallback: boolean }> {
+}): Promise<{ transcript: string; provider: 'gemini' | 'bhashini' | 'mock'; isMockFallback: boolean }> {
+  const bhashini = await transcribeWithBhashini({ audioBase64: params.audioBase64, lang: params.lang });
+  if (bhashini) return { ...bhashini, isMockFallback: false };
   const audioClient = resolveSttProvider() === 'gemini' ? getGeminiClient('v1beta') : null;
   if (audioClient && params.audioBase64) {
     try {
@@ -432,7 +446,9 @@ export async function transcribeAudioWithAdapter(params: {
 export async function synthesizeSpeechWithAdapter(params: {
   text: string;
   lang: SupportedLang;
-}): Promise<{ audioBase64?: string; mimeType?: string; provider: 'gemini' | 'webspeech'; isMockFallback: boolean }> {
+}): Promise<{ audioBase64?: string; mimeType?: string; provider: 'gemini' | 'bhashini' | 'webspeech'; isMockFallback: boolean }> {
+  const bhashini = await synthesizeWithBhashini({ text: params.text, lang: params.lang });
+  if (bhashini) return { ...bhashini, isMockFallback: false };
   const audioClient = resolveTtsProvider() === 'gemini' ? getGeminiClient('v1beta') : null;
   if (audioClient) {
     try {
@@ -463,7 +479,9 @@ export async function synthesizeSpeechWithAdapter(params: {
 export async function translateComplaintText(params: {
   text: string;
   targetLang: SupportedLang;
-}): Promise<{ translatedText: string; provider: 'gemini' | 'mock'; isMockFallback: boolean }> {
+}): Promise<{ translatedText: string; provider: 'gemini' | 'bhashini' | 'mock'; isMockFallback: boolean }> {
+  const bhashini = await translateWithBhashini({ text: params.text, sourceLang: 'en', targetLang: params.targetLang });
+  if (bhashini) return { ...bhashini, isMockFallback: false };
   const aiClient = resolveLlmProvider() === 'gemini' ? getGeminiClient() : null;
   if (aiClient) {
     try {

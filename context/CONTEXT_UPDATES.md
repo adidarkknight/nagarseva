@@ -26,3 +26,10 @@
   - **F15 (`GAP-025`)**: Added `fetchCpcbAqiCrossCheck()` and `aqiSource` in `server/adapters/weatherAdapter.ts`.
   - Added unit tests for F6/F12/F15 in `server/jobs-features.test.ts`.
 - **Verification**: Code & tests written; runtime execution blocked on missing Node.js `v22+` & `node_modules/`.
+
+## Update #4 — 2026-12-18 (F4 & F8 Bhashini Indic Voice Adapter + `kb_chunks` RAG)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F4 & F8 (`GAP-014`, `GAP-018`)**: Created `server/adapters/bhashiniAdapter.ts` (ULCA/Dhruva ASR, TTS, and NMT REST integration with 4s timeout fallback); added `kb_chunks` table in `server/db.ts`; wired chunk-first RAG retrieval and Bhashini STT/TTS/NMT into `server/adapters/llmAdapter.ts`; added unit tests in `server/jobs-features.test.ts`.
+- **Verification**: Code & tests written; runtime execution blocked on missing Node.js `v22+` & `node_modules/`.
+- **Next Checkpoint**: Install Node.js `v22+` & run `npm install && npm run lint && npm test` (per `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`) before proceeding to remaining UI/external integrations.

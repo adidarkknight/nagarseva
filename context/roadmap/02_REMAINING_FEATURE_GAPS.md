@@ -14,10 +14,10 @@ Code inspection against `context/PROJECT_GAP_REGISTER.md` and `context/COMPONENT
   - [x] Leaflet heatmap layer toggle + historical WCI trend strip (`/water/wci-history`) in `src/components/WaterModule.tsx`.
   - [x] **PDF / Print export** alongside existing CSV export.
   - [ ] Live periodic sync adapter for **ISRIC SoilGrids / CGWB / India-WRIS** (with source + `last_verified_at`).
-- [ ] **F4 & F8 (`GAP-014`, `GAP-018`): Bhashini Voice & RAG Vector Chunks**
-  - Implement **Bhashini ULCA/Dhruva** adapter for Indic STT/TTS/NMT (currently browser Web Speech + Gemini/mock fallback).
-  - Add `kb_chunks` table + multilingual embedding/chunk retrieval for RAG citations (`last_verified_at`), plus multi-turn conversational slot-filling in `AiAssistantDrawer.tsx` & `server/adapters/llmAdapter.ts`.
-  - Generate/cache 8-language IVR audio prompts and support real Exotel/Twilio TwiML/XML responses in `telephonySmsAdapter.ts`.
+- [x] **F4 & F8 (`GAP-014`, `GAP-018`): Bhashini Voice & RAG Vector Chunks** *(Code implemented; pending Node.js runtime test & live credentials)*
+  - [x] Implemented **Bhashini ULCA/Dhruva** adapter (`server/adapters/bhashiniAdapter.ts`) for Indic STT/TTS/NMT and wired into `llmAdapter.ts`.
+  - [x] Added `kb_chunks` table (`server/db.ts`) and chunk-first RAG retrieval (`searchKnowledgeBase` in `llmAdapter.ts`).
+  - [ ] Multi-turn conversational slot-filling UI polish in `AiAssistantDrawer.tsx` and pre-generated 8-language IVR audio cache (`telephonySmsAdapter.ts`).
 - [ ] **F13 (`GAP-023`): AI Vision Before/After Check**
   - Replace advisory placeholder in `server/adapters/llmAdapter.ts` with real Gemini Vision comparison on before/after complaint photos, while keeping geofence (`<=75m`) + timestamp (`<=20m`) + `capture="environment"` hard-enforced.
 
