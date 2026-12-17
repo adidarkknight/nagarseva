@@ -1,3 +1,4 @@
+import 'dotenv/config';
 import fs from 'node:fs';
 import path from 'node:path';
 import { SUPPORTED_LANGS, type SupportedLang } from '../config';

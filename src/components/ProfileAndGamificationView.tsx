@@ -528,6 +528,28 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               </div>
 
               <div className="lg:col-span-7 space-y-4">
+                {gamification && (
+                  <div className="surface-card p-5 space-y-2.5 border-l-4 border-l-[#FF9933]">
+                    <div className="flex items-center justify-between text-xs font-bold">
+                      <span className="uppercase tracking-wide text-[#000080] dark:text-amber-300">
+                        {gamification.points >= 500
+                          ? 'Nagar Ratna (Gold)'
+                          : gamification.points >= 200
+                            ? 'Nagar Shreshth (Silver)'
+                            : 'Nagar Mitra (Bronze)'}
+                      </span>
+                      <span className="font-mono-tabular text-[#138808] dark:text-emerald-400">
+                        {formatNumber(gamification.points)} XP
+                      </span>
+                    </div>
+                    <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                      <div
+                        className="h-full rounded-full tricolor-bar transition-all duration-300"
+                        style={{ width: `${Math.min(100, Math.max(8, Math.round((gamification.points % 500) / 5)))}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
                 <div className="surface-card p-5 space-y-3">
                   <h3 className="text-sm font-bold">{t('profile.badges')}</h3>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
@@ -630,7 +652,19 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             {leaderboard.map((row) => (
               <div key={row.id} className="py-2.5 flex items-center justify-between text-sm">
                 <div className="flex items-center gap-3">
-                  <span className="w-7 text-center font-mono-tabular font-bold">#{row.rank}</span>
+                  <span
+                    className={`w-7 h-7 rounded-full inline-flex items-center justify-center font-mono-tabular text-xs font-bold ${
+                      row.rank === 1
+                        ? 'bg-[#FF9933] text-slate-950'
+                        : row.rank === 2
+                          ? 'bg-[#000080] text-white'
+                          : row.rank === 3
+                            ? 'bg-[#138808] text-white'
+                            : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    #{row.rank}
+                  </span>
                   <div>
                     <div className="font-bold">{row.full_name}</div>
                     <div className="text-xs text-slate-500 dark:text-slate-400">

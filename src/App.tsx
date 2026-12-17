@@ -183,6 +183,7 @@ const ShellInner: React.FC = () => {
 
   return (
     <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100">
+      <div className="h-1 w-full shrink-0 tricolor-bar" aria-hidden="true" />
       {/* Compact Sticky Top Bar */}
       <header className="shrink-0 h-13 lg:h-14 border-b border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0f1624]/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
         <button

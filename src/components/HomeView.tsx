@@ -117,13 +117,13 @@ export const HomeView: React.FC<HomeViewProps> = ({
             alt={t('app.name')}
             className="absolute inset-0 h-full w-full object-cover opacity-30"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0F3D5E]/95 via-[#0F3D5E]/88 to-[#090d16]/90" />
+          <div className="absolute inset-0 bg-gradient-to-br from-[#0F3D5E]/95 via-[#000080]/85 to-[#138808]/80" />
           <div className="relative p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="max-w-2xl space-y-2.5">
-              <div className="flex items-center gap-2 text-xs font-medium tracking-wide uppercase text-teal-300">
+              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide uppercase text-amber-300">
                 <span>{t('app.name')}</span>
                 <span>·</span>
-                <span>Indore Smart Civic Grid</span>
+                <span>Raise • Track • Resolve Every Sphere</span>
               </div>
               <h1 className="text-xl sm:text-3xl font-bold tracking-tight leading-snug">{t('home.hero_title')}</h1>
               <p className="text-sm sm:text-base text-slate-200/90 leading-relaxed">{t('home.hero_sub')}</p>
@@ -131,17 +131,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('file')}
-                  className="min-h-11 px-4 py-2.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-[#FF9933] hover:bg-amber-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
                   {t('home.file_cta')}
                 </button>
                 <button
                   type="button"
-                  onClick={() => onNavigate('water')}
-                  className="min-h-11 px-4 py-2.5 rounded-xl bg-white/10 hover:bg-white/20 text-white border border-white/20 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  onClick={() => onNavigate('complaints')}
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Droplets className="w-4 h-4 text-sky-300" />
+                  {t('nav.complaints')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => onNavigate('water')}
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-[#138808] hover:bg-emerald-700 text-white font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                >
+                  <Droplets className="w-4 h-4 text-sky-200" />
                   {t('home.tanker_cta')}
                 </button>
               </div>
