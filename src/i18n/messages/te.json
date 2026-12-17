@@ -238,5 +238,10 @@
   "auth.username_available": "వినియోగదారు పేరు అందుబాటులో ఉంది",
   "auth.username_taken": "వినియోగదారు పేరు అందుబాటులో లేదు",
   "ops.kyc_reject_reason": "తిరస్కరణ కారణం",
-  "ops.kyc_view_doc": "పత్రం చూడండి"
+  "ops.kyc_view_doc": "పత్రం చూడండి",
+  "water.tab_driver": "డ్రైవర్ కన్సోల్",
+  "water.export_pdf": "PDF / ప్రింట్",
+  "wizard.search_address": "చిరునామా వెతకండి",
+  "profile.teams": "జట్లు",
+  "auth.continue_google": "Googleతో కొనసాగించండి"
 }

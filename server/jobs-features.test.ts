@@ -4,7 +4,7 @@ import express from 'express';
 import { getDb, nowIso, uuid } from './db';
 import { createApiRouter } from './routes';
 import { ALL_JOB_NAMES, executeIdempotentJob, runNamedJob } from './jobs/scheduler';
-import { validateComplaintImages, validateVoiceNote } from './adapters/storageAdapter';
+import { createPresignedUploadTarget, validateComplaintImages, validateVoiceNote } from './adapters/storageAdapter';
 import { batchWaterTankerOrders, optimizeTripWithOsrm } from './geo';
 import { parseOsmOpeningHours } from './adapters/mapsAdapter';
 import { fetchCpcbAqiCrossCheck } from './adapters/weatherAdapter';
@@ -225,4 +225,22 @@ test('F6/F12/F15: adjacent-ward tanker clustering, OSRM fallback, OSM hours & CP
   });
   assert.equal(vision.provider, 'advisory_fallback');
   assert.ok(vision.verdict.includes('22m'));
+
+  const presign = createPresignedUploadTarget({ filename: 'road.jpg', mimeType: 'image/jpeg', ownerId: 'usr-1' });
+  assert.equal(presign.mode, 'local');
+  assert.ok(presign.objectKey.startsWith('uploads/usr-1/'));
+
+  const app = express();
+  app.use(express.json());
+  app.use('/api/v1', createApiRouter(() => {}, () => {}));
+  const srv = app.listen(0);
+  try {
+    const port = (srv.address() as { port: number }).port;
+    const gRes = await (await fetch(`http://127.0.0.1:${port}/api/v1/auth/google/start`)).json();
+    assert.equal(typeof gRes.configured, 'boolean');
+    const teamRes = await (await fetch(`http://127.0.0.1:${port}/api/v1/gamification/leaderboard?type=team`)).json();
+    assert.ok(Array.isArray(teamRes.leaderboard));
+  } finally {
+    srv.close();
+  }
 });

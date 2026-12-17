@@ -78,7 +78,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   prefillTanker,
 }) => {
   const { t, formatNumber } = useI18n();
-  const [subTab, setSubTab] = useState<'order' | 'track' | 'batch' | 'crisis'>('order');
+  const [subTab, setSubTab] = useState<'order' | 'track' | 'batch' | 'crisis' | 'driver'>('order');
 
   const [orders, setOrders] = useState<TankerOrder[]>([]);
   const [trips, setTrips] = useState<TankerTrip[]>([]);
@@ -271,13 +271,14 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
           </h1>
         </div>
 
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="grid grid-cols-2 lg:grid-cols-5 gap-2">
           {(
             [
               { id: 'order', key: 'water.tab_order', icon: Droplets },
               { id: 'track', key: 'water.tab_track', icon: Truck },
               { id: 'batch', key: 'water.tab_batch', icon: Route },
               { id: 'crisis', key: 'water.tab_crisis', icon: Layers },
+              ...(canStepDriver ? [{ id: 'driver', key: 'water.tab_driver', icon: Navigation }] : []),
             ] as const
           ).map((tab) => {
             const Icon = tab.icon;
@@ -285,7 +286,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setSubTab(tab.id)}
+                onClick={() => setSubTab(tab.id as 'order' | 'track' | 'batch' | 'crisis' | 'driver')}
                 className={`min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer ${
                   subTab === tab.id
                     ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
@@ -457,6 +458,58 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
             />
           </div>
         </form>
+      )}
+
+      {subTab === 'driver' && canStepDriver && (
+        <div className="surface-card p-4 space-y-3">
+          <div className="flex items-center justify-between">
+            <h2 className="text-base font-bold flex items-center gap-2">
+              <Navigation className="w-4 h-4 text-sky-600" />
+              {t('water.tab_driver')}
+            </h2>
+            <span className="text-xs text-slate-500">{trips.length} active trips</span>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {orders
+              .filter((o) => o.status !== 'confirmed_by_citizen')
+              .map((ord) => (
+                <div key={ord.id} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 space-y-2 bg-white dark:bg-[#0f1624]">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="font-mono-tabular text-sky-700 dark:text-sky-400">
+                      {ord.order_code} · Stop #{ord.stop_sequence || 1}
+                    </span>
+                    <span className="uppercase">{ord.status}</span>
+                  </div>
+                  <div className="text-sm font-semibold">{ord.address}</div>
+                  <div className="flex flex-wrap gap-2 pt-1">
+                    {ord.trip_id && (
+                      <button
+                        type="button"
+                        onClick={() => handleDriverStep(ord.id)}
+                        className="min-h-9 px-3 rounded-lg bg-sky-600 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {t('water.simulate_step')}
+                      </button>
+                    )}
+                    <input
+                      type="text"
+                      value={otpInput[ord.id] || ''}
+                      onChange={(e) => setOtpInput((prev) => ({ ...prev, [ord.id]: e.target.value }))}
+                      placeholder="OTP / QR-..."
+                      className="w-32 min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => handleVerifyDelivery(ord.id)}
+                      className="min-h-9 px-3 rounded-lg bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      {t('water.verify_delivery')}
+                    </button>
+                  </div>
+                </div>
+              ))}
+          </div>
+        </div>
       )}
 
       {subTab === 'track' && !user && (
@@ -729,7 +782,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   className="min-h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  PDF / Print
+                  {t('water.export_pdf')}
                 </button>
               </div>
             </div>

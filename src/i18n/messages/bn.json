@@ -238,5 +238,10 @@
   "auth.username_available": "ব্যবহারকারীর নাম উপলব্ধ",
   "auth.username_taken": "ব্যবহারকারীর নাম উপলব্ধ নয়",
   "ops.kyc_reject_reason": "প্রত্যাখ্যানের কারণ",
-  "ops.kyc_view_doc": "নথি দেখুন"
+  "ops.kyc_view_doc": "নথি দেখুন",
+  "water.tab_driver": "ড্রাইভার কনসোল",
+  "water.export_pdf": "PDF / প্রিন্ট",
+  "wizard.search_address": "ঠিকানা খুঁজুন",
+  "profile.teams": "দল",
+  "auth.continue_google": "Google দিয়ে চালিয়ে যান"
 }

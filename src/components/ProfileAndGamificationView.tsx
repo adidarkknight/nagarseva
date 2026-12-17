@@ -62,7 +62,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
     strikes: Array<{ id: string; reason: string; points_deducted: number }>;
   } | null>(null);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
-  const [leaderType, setLeaderType] = useState<'citizen' | 'worker'>('citizen');
+  const [leaderType, setLeaderType] = useState<'citizen' | 'worker' | 'team'>('citizen');
   const [leaderboard, setLeaderboard] = useState<
     Array<{ id: string; username: string; full_name: string; points: number; rank: number; monthlyTitleKey: string | null }>
   >([]);
@@ -614,6 +614,15 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               >
                 {t('auth.worker')}
               </button>
+              <button
+                type="button"
+                onClick={() => setLeaderType('team')}
+                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                  leaderType === 'team' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
+                }`}
+              >
+                {t('profile.teams')}
+              </button>
             </div>
           </div>
 
@@ -675,6 +684,24 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 ))}
               </div>
             </div>
+
+            {authPortal === 'citizen' && (
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    const r = await apiFetch<{ configured: boolean; authUrl?: string; message?: string }>('/auth/google/start');
+                    if (r.configured && r.authUrl) window.location.href = r.authUrl;
+                    else onNotify(r.message || 'Google OAuth not configured');
+                  } catch (e) {
+                    onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+                  }
+                }}
+                className="w-full min-h-10 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#161f33] cursor-pointer"
+              >
+                {t('auth.continue_google')}
+              </button>
+            )}
 
             <form onSubmit={handlePasswordLogin} className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
               <div className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">

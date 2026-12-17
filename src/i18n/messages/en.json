@@ -238,5 +238,10 @@
   "auth.username_available": "Username available",
   "auth.username_taken": "Username unavailable",
   "ops.kyc_reject_reason": "Rejection reason",
-  "ops.kyc_view_doc": "View Doc"
+  "ops.kyc_view_doc": "View Doc",
+  "water.tab_driver": "Driver Console",
+  "water.export_pdf": "PDF / Print",
+  "wizard.search_address": "Search Address",
+  "profile.teams": "Teams",
+  "auth.continue_google": "Continue with Google"
 }

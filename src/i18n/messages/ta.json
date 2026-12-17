@@ -238,5 +238,10 @@
   "auth.username_available": "பயனர் பெயர் கிடைக்கிறது",
   "auth.username_taken": "பயனர் பெயர் கிடைக்கவில்லை",
   "ops.kyc_reject_reason": "நிராகரிப்பு காரணம்",
-  "ops.kyc_view_doc": "ஆவணம் பார்"
+  "ops.kyc_view_doc": "ஆவணம் பார்",
+  "water.tab_driver": "ஓட்டுநர் கட்டுப்பாடு",
+  "water.export_pdf": "PDF / அச்சிடு",
+  "wizard.search_address": "முகவரி தேடு",
+  "profile.teams": "குழுக்கள்",
+  "auth.continue_google": "Google உடன் தொடரவும்"
 }
