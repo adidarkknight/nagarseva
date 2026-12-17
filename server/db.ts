@@ -850,6 +850,7 @@ function seedDatabaseIfEmpty(db: DatabaseSync): void {
     { id: 'bdg-rep-1', code: 'REPORTER_BRONZE', track: 'reporter', tier: 'bronze', name_key: 'badge.reporter_bronze', threshold: 1 },
     { id: 'bdg-rep-2', code: 'REPORTER_SILVER', track: 'reporter', tier: 'silver', name_key: 'badge.reporter_silver', threshold: 5 },
     { id: 'bdg-rep-3', code: 'REPORTER_GOLD', track: 'reporter', tier: 'gold', name_key: 'badge.reporter_gold', threshold: 15 },
+    { id: 'bdg-rep-4', code: 'REPORTER_DIAMOND', track: 'reporter', tier: 'diamond', name_key: 'badge.reporter_diamond', threshold: 25 },
     { id: 'bdg-sup-1', code: 'SUPPORTER_BRONZE', track: 'supporter', tier: 'bronze', name_key: 'badge.supporter_bronze', threshold: 5 },
     { id: 'bdg-wat-1', code: 'WATER_WARRIOR_BRONZE', track: 'water_warrior', tier: 'bronze', name_key: 'badge.water_warrior', threshold: 2 },
     { id: 'bdg-str-1', code: 'STREAK_7', track: 'streak', tier: 'silver', name_key: 'badge.streak_7', threshold: 7 },

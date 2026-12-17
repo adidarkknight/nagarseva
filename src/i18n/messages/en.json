@@ -243,5 +243,6 @@
   "water.export_pdf": "PDF / Print",
   "wizard.search_address": "Search Address",
   "profile.teams": "Teams",
-  "auth.continue_google": "Continue with Google"
+  "auth.continue_google": "Continue with Google",
+  "badge.reporter_diamond": "Reporter Diamond"
 }

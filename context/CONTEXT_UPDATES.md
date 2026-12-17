@@ -74,3 +74,9 @@
   - **Indian Flag Theme**: Added `--ns-india-saffron`, `--ns-india-green`, `--ns-india-navy`, and `.tricolor-bar` in `src/index.css`; mounted top tricolor bar in `src/App.tsx`; styled Hero (`Raise • Track • Resolve Every Sphere`) with Saffron/Navy/Green CTAs (`Raise Complaint`, `Complaints`, `Water Tanker`) in `src/components/HomeView.tsx`.
   - **Gamification Polish**: Added Citizen XP rank & tricolor progress bar + Top-3 podium badges in `src/components/ProfileAndGamificationView.tsx`, and Worker Karma tricolor progress bar in `src/components/OperationsConsole.tsx`.
   - **IVR & Gemini Check**: Added `dotenv/config` to `server/scripts/pregen-ivr-audio.ts`; verified `npm run ivr-sim`, `npm run ivr-audio`, `LLM_PROVIDER=gemini` detection from `.env`, `npm run lint`, `npm test` (29/29 passing), and `npm run build` (2.90s).
+
+## Update #10 — 2026-12-18 (17-Point Audit + Diamond Badge & AQICN Placeholder)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - Completed 17-point specification audit (`17/17` points `[DONE]` in demo/local mode).
+  - Added `bdg-rep-4` (`REPORTER_DIAMOND`, threshold `25`) in `server/db.ts`, `badge.reporter_diamond` across all 8 locale JSONs (`246` keys each), and `AQICN_API_KEY` placeholder in `.env.example`.

@@ -243,5 +243,6 @@
   "water.export_pdf": "पीडीएफ / प्रिंट",
   "wizard.search_address": "पत्ता शोधा",
   "profile.teams": "टीम्स",
-  "auth.continue_google": "Google सह सुरू ठेवा"
+  "auth.continue_google": "Google सह सुरू ठेवा",
+  "badge.reporter_diamond": "रिपोर्टर डायमंड"
 }

@@ -243,5 +243,6 @@
   "water.export_pdf": "PDF / அச்சிடு",
   "wizard.search_address": "முகவரி தேடு",
   "profile.teams": "குழுக்கள்",
-  "auth.continue_google": "Google உடன் தொடரவும்"
+  "auth.continue_google": "Google உடன் தொடரவும்",
+  "badge.reporter_diamond": "அறிக்கையாளர் டயமண்ட்"
 }
