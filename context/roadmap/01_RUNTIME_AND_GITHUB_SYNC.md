@@ -18,18 +18,18 @@ npm test
 ```
 
 ### Expected Test Suites Covered by `npm test` (`server/scripts/run-tests.mjs`)
-- [ ] `server/core.test.ts` — Core complaint filing, geo ray-casting, priority, gamification
-- [ ] `server/adapters.test.ts` — Adapter fallbacks (LLM, Weather, Maps, KYC, SMS)
-- [ ] `server/authz.test.ts` — 7-tier RBAC authorization boundaries
-- [ ] `server/ws.test.ts` — `GAP-001` WebSocket auth, per-channel authz, revocation (`4001`), sanitization
-- [ ] `server/f1.test.ts` — `GAP-002`, `GAP-003`, `GAP-005`, 3-portal isolation, password reset
-- [ ] `server/p0-webhooks-db.test.ts` — `GAP-004` HMAC/timestamp/nonce, `GAP-006` prod non-seed, `GAP-007` isolation
-- [ ] `server/jobs-features.test.ts` — `GAP-008` 11 scheduled jobs + `GAP-010` storage + `F2`–`F17` APIs
+- [x] `server/core.test.ts` — **7/7 PASS**
+- [x] `server/adapters.test.ts` — **5/5 PASS**
+- [x] `server/authz.test.ts` — **4/4 PASS**
+- [x] `server/ws.test.ts` — **2/2 PASS** (`GAP-001`)
+- [x] `server/f1.test.ts` — **4/4 PASS** (`GAP-002`, `GAP-003`, `GAP-005`, 3-portal isolation)
+- [x] `server/p0-webhooks-db.test.ts` — **3/3 PASS** (`GAP-004`, `GAP-006`, `GAP-007`)
+- [x] `server/jobs-features.test.ts` — **4/4 PASS** (`GAP-008`, `GAP-010`, `F2`–`F17`)
 
 ---
 
 ## 2. Frontend Build, E2E & Backup/Restore Verification
-- [ ] **Production Build**: Run `npm run build` and verify zero Vite/Rollup errors.
+- [x] **Production Build**: `npm run build` passed in `1.72s` (`PWA v2.0.0`, `15` precache entries).
 - [ ] **Playwright Golden Workflows**:
   ```powershell
   npx playwright install chromium

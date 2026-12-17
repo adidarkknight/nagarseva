@@ -131,6 +131,7 @@ export interface TankerOrder {
   stop_sequence?: number | null;
   eta_minutes?: number | null;
   delivery_otp: string;
+  delivery_qr_token?: string;
   batched_neighbors_count: number;
   payment_mode: string;
   amount_inr: number;

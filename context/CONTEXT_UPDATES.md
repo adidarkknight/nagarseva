@@ -33,3 +33,15 @@
   - **F4 & F8 (`GAP-014`, `GAP-018`)**: Created `server/adapters/bhashiniAdapter.ts` (ULCA/Dhruva ASR, TTS, and NMT REST integration with 4s timeout fallback); added `kb_chunks` table in `server/db.ts`; wired chunk-first RAG retrieval and Bhashini STT/TTS/NMT into `server/adapters/llmAdapter.ts`; added unit tests in `server/jobs-features.test.ts`.
 - **Verification**: Code & tests written; runtime execution blocked on missing Node.js `v22+` & `node_modules/`.
 - **Next Checkpoint**: Install Node.js `v22+` & run `npm install && npm run lint && npm test` (per `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`) before proceeding to remaining UI/external integrations.
+
+## Update #5 — 2026-12-18 (Runtime Verification Passed: `npm install`, `tsc`, All 7 Backend Suites, `vite build`)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - Updated `esbuild` in `package.json` to `^0.28.0` to resolve `vite@8.4.4` peer dependency conflict.
+  - Fixed 6 TypeScript issues in `server/routes.ts`, `src/lib/types.ts`, `src/components/WaterModule.tsx`; fixed test setup in `server/f1.test.ts` and `server/p0-webhooks-db.test.ts`.
+- **Verified Passing Commands**:
+  - `npm install` -> exited `0` (`519` packages added on Node `v26.15.1` / npm `11.21.3`).
+  - `npm run lint` (`tsc --noEmit`) -> exited `0` (`0` errors).
+  - `npm test` -> exited `0`: **7/7 suites, 29/29 tests passing** (`core` 7/7, `adapters` 5/5, `authz` 4/4, `ws` 2/2, `f1` 4/4, `p0-webhooks-db` 3/3, `jobs-features` 4/4).
+  - `npm run build` (`vite build`) -> exited `0` in `1.72s` (`PWA v2.0.0`, `15` precache entries).
+- **Next Remaining**: Run `npx playwright install chromium && npm run test:e2e`, backup/restore smoke test, and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`.

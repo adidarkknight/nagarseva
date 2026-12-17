@@ -105,6 +105,7 @@ test('GAP-002: production blocks mock KYC approval, encrypts manual docs & purge
     {
       NODE_ENV: 'production',
       ENV: 'production',
+      KYC_ENCRYPTION_KEY: 'b'.repeat(64),
       KYC_PROVIDER: 'mock',
       DIGILOCKER_CLIENT_ID: undefined,
       DIGILOCKER_CLIENT_SECRET: undefined,

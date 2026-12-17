@@ -496,11 +496,11 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   <span>{ord.ward_name}</span>
                   <span>·</span>
                   <span className="font-mono-tabular">OTP: {ord.delivery_otp}</span>
-                  {(ord as Record<string, unknown>).delivery_qr_token ? (
+                  {ord.delivery_qr_token ? (
                     <>
                       <span>·</span>
                       <span className="font-mono-tabular text-[11px] text-sky-700 dark:text-sky-300">
-                        QR: {String((ord as Record<string, unknown>).delivery_qr_token)}
+                        QR: {ord.delivery_qr_token}
                       </span>
                     </>
                   ) : null}

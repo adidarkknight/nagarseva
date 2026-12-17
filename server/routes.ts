@@ -1200,7 +1200,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
       db.prepare(
         'INSERT INTO kyc_records (id, user_id, provider, doc_type, masked_id, last4, provider_ref, encrypted_doc_meta, status, reviewed_at, doc_purge_at, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
       ).run(
-        uuid(), req.user!.id, kyc.provider, 'aadhaar', result.maskedId, result.last4, result.providerRef,
+        uuid(), req.user!.id, kyc.provider, 'aadhaar', result.maskedId || '', result.last4 || '', result.providerRef || '',
         kyc.encryptedMeta, 'approved', nowIso(), computeDocPurgeIso(), nowIso()
       );
       if (req.user!.role === 'citizen') {
@@ -1948,7 +1948,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
             .all(req.user!.id)
     ) as Array<Record<string, unknown>>;
 
-    const orders = rawOrders.map((o) => {
+    const orders: Array<Record<string, unknown>> = rawOrders.map((o) => {
       const isOwner = String(o.citizen_id) === req.user!.id;
       const qrToken = isOwner || canViewAll
         ? `QR-${String(o.order_code)}-${crypto
@@ -2249,8 +2249,8 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     if (proofPhotoUrl) {
       if (proofPhotoUrl.startsWith('data:image/')) {
         const validated = validateComplaintImages([proofPhotoUrl]);
-        const persisted = await persistMediaObject({ kind: 'tanker_proof', dataUrl: validated[0], ownerId: orderId });
-        storedProofUrl = persisted.url;
+        const persisted = await persistMediaObject({ complaintId: orderId, mediaType: 'image', dataUrl: validated[0] });
+        storedProofUrl = persisted.storedRef;
       } else {
         storedProofUrl = proofPhotoUrl;
       }

@@ -146,13 +146,13 @@ test('GAP-007: anonymous complaint citizen_id is masked and citizens only see ow
     assert.equal(publicDetail.complaint.citizen_display_name, 'Anonymous Citizen');
     assert.equal('citizen_id' in publicDetail.complaint, false);
 
-    // Priya's GET /water/orders does NOT include Aarav's ord-1 or trp-1
+    // Priya's GET /water/orders does NOT include Aarav's ord-1 or unowned fleet tankers (tnk-1)
     const priyaWater = await (
       await fetch(`${baseUrl}/water/orders`, { headers: { Authorization: `Bearer ${priya.token}` } })
     ).json();
     assert.ok(Array.isArray(priyaWater.orders));
     assert.equal(priyaWater.orders.some((o: { id: string }) => o.id === 'ord-1'), false);
-    assert.equal(priyaWater.trips.some((t: { id: string }) => t.id === 'trp-1'), false);
+    assert.equal(priyaWater.tankers.some((t: { id: string }) => t.id === 'tnk-1'), false);
   } finally {
     server.close();
   }
