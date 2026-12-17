@@ -1,4 +1,4 @@
-name: CI
+name: NagarSeva CI
 
 on:
   push:
@@ -7,91 +7,30 @@ on:
     branches: [main]
 
 jobs:
-  i18n-parity:
+  verify:
     runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python scripts/check_i18n.py
-
-  backend:
-    runs-on: ubuntu-24.04
-
-    env:
-      ENV: test
-      DEBUG: "false"
-      DEMO_MODE: "true"
-      DEFAULT_CITY: IND
-      DEFAULT_LANG: hi
-      SECRET_KEY: ci-test-secret-key-not-for-production-use
-      JWT_SECRET_KEY: ci-test-jwt-secret-key-not-for-production-use
-      KYC_ENCRYPTION_KEY: ""
-      DATABASE_URL: postgresql+asyncpg://nagarseva:nagarseva_dev@localhost:5432/nagarseva_test
-      TEST_DATABASE_URL: postgresql+asyncpg://nagarseva:nagarseva_dev@localhost:5432/nagarseva_test
-      REDIS_URL: redis://localhost:6379/0
-      TEST_REDIS_URL: redis://localhost:6379/0
-      CELERY_BROKER_URL: redis://localhost:6379/1
-      CELERY_RESULT_BACKEND: redis://localhost:6379/2
-      STORAGE_PROVIDER: mock
-      LLM_PROVIDER: mock
-      STT_PROVIDER: mock
-      TTS_PROVIDER: mock
-      TRANSLATE_PROVIDER: mock
-      EMBEDDING_PROVIDER: mock
-      KYC_PROVIDER: mock
-      SMS_PROVIDER: mock
-      EMAIL_PROVIDER: console
-      TELEPHONY_PROVIDER: mock
-      WEATHER_PROVIDER: mock
-      NEWS_PROVIDER: mock
-      MAPS_PROVIDER: osm
-
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - name: Install PostGIS, pgvector, Postgres, and Redis
-        run: |
-          sudo apt-get update
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends postgresql postgresql-contrib redis-server
-          PG_VER=$(ls /etc/postgresql | sort -V | tail -n1)
-          sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-            "postgresql-${PG_VER}-pgvector" "postgresql-${PG_VER}-postgis-3" "postgresql-${PG_VER}-postgis-3-scripts"
-          sudo systemctl start postgresql
-          sudo systemctl start redis-server
-          redis-cli ping
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE USER nagarseva WITH PASSWORD 'nagarseva_dev' SUPERUSER;"
-          sudo -u postgres psql -v ON_ERROR_STOP=1 -c "CREATE DATABASE nagarseva_test OWNER nagarseva;"
-          PGPASSWORD=nagarseva_dev psql -h localhost -U nagarseva -d nagarseva_test -v ON_ERROR_STOP=1 -c 'CREATE EXTENSION IF NOT EXISTS postgis; CREATE EXTENSION IF NOT EXISTS vector; CREATE EXTENSION IF NOT EXISTS "uuid-ossp";'
-          PGPASSWORD=nagarseva_dev psql -h localhost -U nagarseva -d nagarseva_test -tAc "SELECT extname || ':' || extversion FROM pg_extension WHERE extname IN ('postgis', 'vector') ORDER BY extname;"
-      - name: Install backend dependencies
-        run: pip install -r backend/requirements.txt
-      - name: Run migrations and seed demo data
-        working-directory: backend
-        run: |
-          alembic upgrade head
-          python -m seed.run_seed
-      - name: Lint and test backend
-        working-directory: backend
-        run: |
-          ruff check app tests seed
-          pytest -q
-
-  frontend:
-    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: "20"
-          cache: npm
-          cache-dependency-path: frontend/package-lock.json
-      - working-directory: frontend
+          node-version: "22"
+      - name: Install dependencies
+        run: npm install
+      - name: TypeScript typecheck
+        run: npm run lint
+      - name: Verify 8-language i18n key parity
         run: |
-          npm ci
-          npm run lint
-          npm test
-          npm run build || (sleep 5 && npm run build)
+          node -e "
+            const fs = require('fs');
+            const langs = ['en','hi','mr','ta','te','bn','gu','pa'];
+            const base = Object.keys(JSON.parse(fs.readFileSync('src/i18n/messages/en.json','utf8'))).filter(k=>k!=='_reviewed').sort();
+            for (const l of langs) {
+              const keys = Object.keys(JSON.parse(fs.readFileSync('src/i18n/messages/'+l+'.json','utf8'))).filter(k=>k!=='_reviewed').sort();
+              if (JSON.stringify(base) !== JSON.stringify(keys)) { console.error('Mismatch in', l); process.exit(1); }
+            }
+            console.log('i18n parity OK:', base.length, 'keys x 8 languages');
+          "
+      - name: Run backend security & unit/integration suites
+        run: npm test
+      - name: Production frontend build
+        run: npm run build

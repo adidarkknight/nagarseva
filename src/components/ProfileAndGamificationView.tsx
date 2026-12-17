@@ -1,0 +1,939 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Award, Download, KeyRound, Lock, MonitorSmartphone, Shield, ShieldCheck, Trash2, Trophy, UserCheck } from 'lucide-react';
+import { apiFetch, logoutSession, setAuthToken } from '../lib/api';
+import type { AuthInfo, SessionItem, User } from '../lib/types';
+import { useI18n } from '../i18n';
+
+interface ProfileAndGamificationViewProps {
+  user: User | null;
+  authInfo?: AuthInfo | null;
+  onUserChange: (u: User | null, auth?: AuthInfo | null) => void;
+  onNotify: (msg: string) => void;
+  initialSubTab?: 'profile' | 'leaderboard' | 'auth' | 'dpdp';
+}
+
+export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProps> = ({
+  user,
+  authInfo,
+  onUserChange,
+  onNotify,
+  initialSubTab = 'auth',
+}) => {
+  const { t, formatDate, formatNumber } = useI18n();
+  const [subTab, setSubTab] = useState<'profile' | 'leaderboard' | 'auth' | 'dpdp'>(user ? 'profile' : initialSubTab);
+
+  // Auth states
+  const [authPortal, setAuthPortal] = useState<'citizen' | 'worker' | 'admin'>('citizen');
+  const [demoAccounts, setDemoAccounts] = useState<
+    Array<{ id: string; username: string; full_name: string; role: string; account_state?: string }>
+  >([]);
+  const [loginId, setLoginId] = useState('');
+  const [loginPassword, setLoginPassword] = useState('');
+  const [phone, setPhone] = useState('+919826011001');
+  const [otpCode, setOtpCode] = useState('');
+  const [devOtpHint, setDevOtpHint] = useState('');
+  const [regName, setRegName] = useState('');
+  const [regUsername, setRegUsername] = useState('');
+  const [usernameStatus, setUsernameStatus] = useState<'idle' | 'available' | 'taken'>('idle');
+  const [regPhone, setRegPhone] = useState('');
+  const [regPassword, setRegPassword] = useState('');
+  const [regIdNum, setRegIdNum] = useState('123456789012');
+  const [regDeptId, setRegDeptId] = useState('');
+  const [regEmpId, setRegEmpId] = useState('');
+  const [regKycMode, setRegKycMode] = useState<'manual' | 'digilocker'>('manual');
+  const [regDocDataUrl, setRegDocDataUrl] = useState<string | undefined>(undefined);
+  const [departments, setDepartments] = useState<Array<{ id: string; name_en: string }>>([]);
+  const [dpdpConsent, setDpdpConsent] = useState(true);
+  const [kycQuickId, setKycQuickId] = useState('123456789012');
+  const [kycQuickMode, setKycQuickMode] = useState<'manual' | 'digilocker'>('manual');
+  const [kycQuickDocUrl, setKycQuickDocUrl] = useState<string | undefined>(undefined);
+  const [kycQuickConsent, setKycQuickConsent] = useState(true);
+  const [resetOpen, setResetOpen] = useState(false);
+  const [resetId, setResetId] = useState('');
+  const [resetCode, setResetCode] = useState('');
+  const [resetPassword, setResetPassword] = useState('');
+  const [resetHint, setResetHint] = useState('');
+
+  // Gamification & sessions states
+  const [gamification, setGamification] = useState<{
+    points: number;
+    badges: Array<{ id: string; code: string; name_key: string; earned: number }>;
+    ledger: Array<{ id: string; delta: number; reason_key: string; created_at: string }>;
+    strikes: Array<{ id: string; reason: string; points_deducted: number }>;
+  } | null>(null);
+  const [sessions, setSessions] = useState<SessionItem[]>([]);
+  const [leaderType, setLeaderType] = useState<'citizen' | 'worker'>('citizen');
+  const [leaderboard, setLeaderboard] = useState<
+    Array<{ id: string; username: string; full_name: string; points: number; rank: number; monthlyTitleKey: string | null }>
+  >([]);
+  const [bioInput, setBioInput] = useState(user?.bio || '');
+
+  const loadLeaderboard = useCallback(async () => {
+    try {
+      const r = await apiFetch<{ leaderboard: typeof leaderboard }>(`/gamification/leaderboard?type=${leaderType}`);
+      setLeaderboard(r.leaderboard);
+    } catch {
+      // ignore
+    }
+  }, [leaderType]);
+
+  const loadSessions = useCallback(async () => {
+    if (!user) {
+      setSessions([]);
+      return;
+    }
+    try {
+      const r = await apiFetch<{ sessions: SessionItem[] }>('/auth/sessions');
+      setSessions(r.sessions || []);
+    } catch {
+      setSessions([]);
+    }
+  }, [user]);
+
+  useEffect(() => {
+    apiFetch<{ accounts: typeof demoAccounts }>('/auth/demo-accounts')
+      .then((r) => setDemoAccounts(r.accounts))
+      .catch(() => {});
+    apiFetch<{ departments: Array<{ id: string; name_en: string }> }>('/complaints/meta')
+      .then((r) => {
+        setDepartments(r.departments || []);
+        if (r.departments?.length && !regDeptId) {
+          setRegDeptId(r.departments[0].id);
+        }
+      })
+      .catch(() => {});
+  }, [regDeptId]);
+
+  useEffect(() => {
+    const clean = regUsername.trim().toLowerCase().replace(/^@/, '');
+    if (clean.length < 3) {
+      setUsernameStatus('idle');
+      return;
+    }
+    const timer = setTimeout(() => {
+      apiFetch<{ available: boolean }>(`/auth/username-check?username=${encodeURIComponent(clean)}`)
+        .then((r) => setUsernameStatus(r.available ? 'available' : 'taken'))
+        .catch(() => setUsernameStatus('idle'));
+    }, 250);
+    return () => clearTimeout(timer);
+  }, [regUsername]);
+
+  useEffect(() => {
+    loadLeaderboard();
+  }, [loadLeaderboard]);
+
+  useEffect(() => {
+    if (!user) {
+      setGamification(null);
+      setSessions([]);
+      return;
+    }
+    setBioInput(user.bio || '');
+    apiFetch<typeof gamification>('/gamification/me')
+      .then(setGamification)
+      .catch(() => {});
+    loadSessions();
+  }, [user, loadSessions]);
+
+  const handleDemoLogin = async (username: string) => {
+    try {
+      const res = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/demo-login', {
+        method: 'POST',
+        body: JSON.stringify({ username }),
+      });
+      setAuthToken(res.token);
+      onUserChange(res.user, res.auth ?? null);
+      setSubTab('profile');
+      onNotify(`${res.user.full_name} (@${res.user.username})`);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handlePasswordLogin = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!loginId.trim() || !loginPassword) return;
+    try {
+      const res = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ identifier: loginId.trim(), password: loginPassword, portal: authPortal }),
+      });
+      setAuthToken(res.token);
+      onUserChange(res.user, res.auth ?? null);
+      setLoginPassword('');
+      setSubTab('profile');
+      onNotify(`${res.user.full_name} (@${res.user.username})`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+    }
+  };
+
+  const handleRequestOtp = async () => {
+    try {
+      const res = await apiFetch<{ devOtpHint?: string; maskedPhone: string }>('/auth/otp/request', {
+        method: 'POST',
+        body: JSON.stringify({ phone }),
+      });
+      if (res.devOtpHint) {
+        setDevOtpHint(res.devOtpHint);
+        setOtpCode(res.devOtpHint);
+      }
+      onNotify(`OTP -> ${res.maskedPhone}`);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleVerifyOtp = async () => {
+    try {
+      const res = await apiFetch<{ token?: string; user?: User; auth?: AuthInfo; needsRegistration?: boolean }>('/auth/otp/verify', {
+        method: 'POST',
+        body: JSON.stringify({ phone, code: otpCode, portal: authPortal }),
+      });
+      if (res.token && res.user) {
+        setAuthToken(res.token);
+        onUserChange(res.user, res.auth ?? null);
+        setSubTab('profile');
+        onNotify(res.user.full_name);
+      } else if (res.needsRegistration) {
+        setRegPhone(phone);
+        onNotify(t('auth.register'));
+      }
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const readDocFile = (file: File | undefined, onLoaded: (url: string) => void) => {
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === 'string') onLoaded(reader.result);
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const handleRequestPasswordReset = async () => {
+    if (!resetId.trim()) return;
+    try {
+      const res = await apiFetch<{ maskedPhone?: string; devOtpHint?: string }>('/auth/password-reset/request', {
+        method: 'POST',
+        body: JSON.stringify({ identifier: resetId.trim() }),
+      });
+      if (res.devOtpHint) {
+        setResetHint(res.devOtpHint);
+        setResetCode(res.devOtpHint);
+      }
+      onNotify(res.maskedPhone ? `OTP -> ${res.maskedPhone}` : t('common.save'));
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleConfirmPasswordReset = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch('/auth/password-reset/confirm', {
+        method: 'POST',
+        body: JSON.stringify({ identifier: resetId.trim(), code: resetCode.trim(), newPassword: resetPassword }),
+      });
+      setResetOpen(false);
+      setResetCode('');
+      setResetPassword('');
+      onNotify(t('auth.reset_password_btn'));
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+    }
+  };
+
+  const handleRegister = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const res = await apiFetch<{ token: string; user: User; auth?: AuthInfo; kyc: { maskedId: string } }>('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({
+          fullName: regName,
+          username: regUsername,
+          phone: regPhone,
+          password: regPassword || undefined,
+          role: authPortal === 'worker' ? 'worker' : 'citizen',
+          departmentId: authPortal === 'worker' ? regDeptId : undefined,
+          employeeId: authPortal === 'worker' ? regEmpId : undefined,
+          dpdpConsent,
+          rawIdNumber: regIdNum,
+          kycMode: regKycMode,
+          documentDataUrl: regDocDataUrl,
+        }),
+      });
+      setAuthToken(res.token);
+      onUserChange(res.user, res.auth ?? null);
+      setSubTab('profile');
+      onNotify(`KYC: ${res.kyc.maskedId}`);
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+    }
+  };
+
+  const handleQuickKyc = async () => {
+    try {
+      const res = await apiFetch<{ kyc: { maskedId: string; status: string } }>('/kyc/submit', {
+        method: 'POST',
+        body: JSON.stringify({
+          docType: 'aadhaar',
+          rawIdNumber: kycQuickId,
+          mode: kycQuickMode,
+          documentDataUrl: kycQuickDocUrl,
+          dpdpConsent: kycQuickConsent,
+        }),
+      });
+      const me = await apiFetch<{ user: User; auth: AuthInfo }>('/auth/me');
+      onUserChange(me.user, me.auth);
+      onNotify(`KYC ${res.kyc.status}: ${res.kyc.maskedId}`);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleRevokeSession = async (session: SessionItem) => {
+    try {
+      if (session.isCurrent) {
+        await logoutSession();
+        onUserChange(null, null);
+        setSubTab('auth');
+        onNotify(t('topbar.signout'));
+        return;
+      }
+      await apiFetch(`/auth/sessions/${session.id}`, { method: 'DELETE' });
+      await loadSessions();
+      onNotify(t('auth.revoke_session'));
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleLogoutAll = async () => {
+    try {
+      await apiFetch('/auth/logout-all', { method: 'POST' });
+      setAuthToken(null);
+      onUserChange(null, null);
+      setSubTab('auth');
+      onNotify(t('auth.logout_all'));
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleDpdpExport = async () => {
+    try {
+      const data = await apiFetch('/users/dpdp/export');
+      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `nagarseva-dpdp-${user?.username || 'user'}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleDpdpDelete = async () => {
+    try {
+      await apiFetch('/users/dpdp/delete', { method: 'POST' });
+      setAuthToken(null);
+      onUserChange(null, null);
+      setSubTab('auth');
+      onNotify(t('profile.dpdp_delete'));
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const effectiveLevel = authInfo?.authLevel ?? 0;
+
+  return (
+    <div className="space-y-4 pb-6">
+      <div className="surface-card p-4 grid grid-cols-2 lg:grid-cols-4 gap-2">
+        {(
+          [
+            { id: 'profile', key: 'profile.tab_profile', icon: Award },
+            { id: 'leaderboard', key: 'profile.tab_leaderboard', icon: Trophy },
+            { id: 'auth', key: 'profile.tab_auth', icon: UserCheck },
+            { id: 'dpdp', key: 'profile.tab_dpdp', icon: Lock },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer transition-colors ${
+                subTab === tab.id
+                  ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
+                  : 'bg-slate-50 dark:bg-[#161f33] border-slate-200 dark:border-white/10'
+              }`}
+            >
+              <Icon className="w-4 h-4 shrink-0" />
+              <span className="truncate">{t(tab.key)}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {subTab === 'profile' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {!user ? (
+            <div className="lg:col-span-12 surface-card p-6 text-center space-y-3">
+              <div className="text-sm font-semibold">{t('topbar.signin')}</div>
+              <button
+                type="button"
+                onClick={() => setSubTab('auth')}
+                className="min-h-11 px-5 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
+              >
+                {t('auth.quick_demo')}
+              </button>
+            </div>
+          ) : (
+            <>
+              {user.account_state === 'pending_verification' && (
+                <div className="lg:col-span-12 rounded-2xl border border-amber-200 dark:border-amber-800/60 bg-amber-50/90 dark:bg-amber-950/30 p-4 space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-bold text-amber-900 dark:text-amber-200">{t('auth.level_1')}</div>
+                      <div className="text-xs text-amber-800 dark:text-amber-300">{t('auth.kyc_pending_banner')}</div>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={kycQuickMode}
+                        onChange={(e) => setKycQuickMode(e.target.value as 'manual' | 'digilocker')}
+                        className="min-h-9 px-2.5 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-[#161f33] text-xs"
+                      >
+                        <option value="manual">{t('auth.kyc_mode_manual')}</option>
+                        <option value="digilocker">{t('auth.kyc_mode_digilocker')}</option>
+                      </select>
+                      <input
+                        type="text"
+                        value={kycQuickId}
+                        onChange={(e) => setKycQuickId(e.target.value)}
+                        placeholder="12-digit Aadhaar"
+                        className="min-h-9 px-3 rounded-lg border border-amber-300 dark:border-amber-700 bg-white dark:bg-[#161f33] text-xs font-mono-tabular"
+                      />
+                      {kycQuickMode === 'manual' && (
+                        <input
+                          type="file"
+                          accept="image/png,image/jpeg,image/webp,application/pdf"
+                          onChange={(e) => readDocFile(e.target.files?.[0], (u) => setKycQuickDocUrl(u))}
+                          className="text-[11px] max-w-[190px]"
+                        />
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleQuickKyc}
+                        className="min-h-9 px-3.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold cursor-pointer"
+                      >
+                        {t('auth.kyc_submit_btn')}
+                      </button>
+                    </div>
+                  </div>
+                  <label className="flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={kycQuickConsent}
+                      onChange={(e) => setKycQuickConsent(e.target.checked)}
+                    />
+                    <span>{t('auth.dpdp_consent')}</span>
+                  </label>
+                </div>
+              )}
+
+              <div className="lg:col-span-5 surface-card p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-lg font-bold tracking-tight">{user.full_name}</h2>
+                    <div className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
+                      @{user.username} · {user.role} · {user.account_state}
+                    </div>
+                  </div>
+                  <div className="text-right">
+                    <div className="text-2xl font-bold tabular-nums text-teal-600 dark:text-teal-400">
+                      {formatNumber(gamification?.points ?? 0)}
+                    </div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">{t('profile.points')}</div>
+                  </div>
+                </div>
+
+                <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161f33] p-3.5 space-y-2">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
+                      <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                      {t('auth.level_title')}
+                    </span>
+                    <span className="text-xs font-bold text-teal-700 dark:text-teal-300">
+                      {t(`auth.level_${effectiveLevel}`)}
+                    </span>
+                  </div>
+                  {authInfo?.permissions && authInfo.permissions.length > 0 && (
+                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400 leading-relaxed">
+                      {authInfo.permissions.join(' · ')}
+                    </div>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={bioInput}
+                    onChange={(e) => setBioInput(e.target.value)}
+                    className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      await apiFetch('/users/me', { method: 'PATCH', body: JSON.stringify({ bio: bioInput }) });
+                      onNotify(t('common.save'));
+                    }}
+                    className="min-h-9 px-4 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    {t('common.save')}
+                  </button>
+                </div>
+
+                {gamification?.strikes && gamification.strikes.length > 0 && (
+                  <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
+                    <div className="text-xs font-bold text-rose-600">
+                      {t('profile.strikes')} ({user.strikes_count})
+                    </div>
+                    {gamification.strikes.map((st) => (
+                      <div key={st.id} className="text-xs flex items-center justify-between gap-2">
+                        <span>{st.reason}</span>
+                        <button
+                          type="button"
+                          onClick={async () => {
+                            await apiFetch('/gamification/appeal', {
+                              method: 'POST',
+                              body: JSON.stringify({ strikeId: st.id, message: 'Genuine report with photo evidence' }),
+                            });
+                            onNotify(t('profile.appeal_btn'));
+                          }}
+                          className="px-2 py-1 rounded bg-sky-600 text-white cursor-pointer"
+                        >
+                          {t('profile.appeal_btn')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="lg:col-span-7 space-y-4">
+                <div className="surface-card p-5 space-y-3">
+                  <h3 className="text-sm font-bold">{t('profile.badges')}</h3>
+                  <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                    {(gamification?.badges || []).map((b) => (
+                      <div
+                        key={b.id}
+                        className={`rounded-xl border p-3 text-xs ${
+                          b.earned
+                            ? 'border-amber-400 bg-amber-50/70 dark:bg-amber-950/30'
+                            : 'border-slate-200 dark:border-white/[0.08] opacity-50'
+                        }`}
+                      >
+                        <div className="font-bold">{t(b.name_key)}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="surface-card p-5 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h3 className="text-sm font-bold flex items-center gap-2">
+                      <MonitorSmartphone className="w-4 h-4 text-sky-600" />
+                      {t('auth.sessions_title')} ({sessions.length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleLogoutAll}
+                      className="min-h-8 px-3 rounded-lg border border-rose-200 dark:border-rose-800/60 text-rose-600 dark:text-rose-400 text-xs font-semibold cursor-pointer"
+                    >
+                      {t('auth.logout_all')}
+                    </button>
+                  </div>
+                  <div className="space-y-2 max-h-44 panel-scroll">
+                    {sessions.map((s) => (
+                      <div
+                        key={s.id}
+                        className="rounded-xl border border-slate-100 dark:border-white/[0.08] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="font-semibold truncate">
+                            {s.device_label || 'Web Session'} {s.isCurrent ? `(${t('auth.session_current')})` : ''}
+                          </div>
+                          <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                            {formatDate(s.created_at)}
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => handleRevokeSession(s)}
+                          className="shrink-0 min-h-8 px-2.5 rounded-lg bg-slate-100 dark:bg-[#161f33] hover:bg-rose-50 dark:hover:bg-rose-950/40 text-xs font-semibold cursor-pointer"
+                        >
+                          {t('auth.revoke_session')}
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            </>
+          )}
+        </div>
+      )}
+
+      {subTab === 'leaderboard' && (
+        <div className="surface-card p-4 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-base font-bold">{t('profile.tab_leaderboard')}</h2>
+            <div className="flex gap-2">
+              <button
+                type="button"
+                onClick={() => setLeaderType('citizen')}
+                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                  leaderType === 'citizen' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
+                }`}
+              >
+                {t('auth.citizen')}
+              </button>
+              <button
+                type="button"
+                onClick={() => setLeaderType('worker')}
+                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
+                  leaderType === 'worker' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
+                }`}
+              >
+                {t('auth.worker')}
+              </button>
+            </div>
+          </div>
+
+          <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
+            {leaderboard.map((row) => (
+              <div key={row.id} className="py-2.5 flex items-center justify-between text-sm">
+                <div className="flex items-center gap-3">
+                  <span className="w-7 text-center font-mono-tabular font-bold">#{row.rank}</span>
+                  <div>
+                    <div className="font-bold">{row.full_name}</div>
+                    <div className="text-xs text-slate-500 dark:text-slate-400">
+                      @{row.username} {row.monthlyTitleKey ? `· ${t(row.monthlyTitleKey)}` : ''}
+                    </div>
+                  </div>
+                </div>
+                <span className="font-mono-tabular font-bold text-teal-600 dark:text-teal-400">{formatNumber(row.points)}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'auth' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-6 surface-card p-4 space-y-4">
+            <div className="grid grid-cols-3 gap-2">
+              {(['citizen', 'worker', 'admin'] as const).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  onClick={() => setAuthPortal(p)}
+                  className={`min-h-10 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    authPortal === p
+                      ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
+                      : 'border-slate-200 dark:border-white/10'
+                  }`}
+                >
+                  {t(`auth.${p}`)}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-2">
+              <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('auth.quick_demo')}</div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {demoAccounts.map((acc) => (
+                  <button
+                    key={acc.id}
+                    type="button"
+                    onClick={() => handleDemoLogin(acc.username)}
+                    className="min-h-11 p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-sky-50 dark:hover:bg-sky-950/30 text-left cursor-pointer transition-colors"
+                  >
+                    <div className="text-xs font-bold truncate">{acc.full_name}</div>
+                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+                      @{acc.username} · {acc.role}
+                      {acc.account_state && acc.account_state !== 'approved' ? ` (${acc.account_state})` : ''}
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <form onSubmit={handlePasswordLogin} className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
+              <div className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+                <KeyRound className="w-3.5 h-3.5" />
+                {t('auth.password_login')}
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <input
+                  type="text"
+                  value={loginId}
+                  onChange={(e) => setLoginId(e.target.value)}
+                  placeholder={t('auth.identifier_placeholder')}
+                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                />
+                <input
+                  type="password"
+                  value={loginPassword}
+                  onChange={(e) => setLoginPassword(e.target.value)}
+                  placeholder={t('auth.password_placeholder')}
+                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                />
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <button
+                  type="submit"
+                  className="flex-1 min-h-10 rounded-xl bg-[#0F3D5E] hover:bg-[#134e78] text-white text-xs font-semibold cursor-pointer"
+                >
+                  {t('topbar.signin')} ({t(`auth.${authPortal}`)})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setResetOpen((v) => !v)}
+                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
+                >
+                  {t('auth.forgot_password')}
+                </button>
+              </div>
+            </form>
+
+            {resetOpen && (
+              <form onSubmit={handleConfirmPasswordReset} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 space-y-2">
+                <div className="text-xs font-bold">{t('auth.reset_password_btn')}</div>
+                <div className="flex gap-2">
+                  <input
+                    type="text"
+                    value={resetId}
+                    onChange={(e) => setResetId(e.target.value)}
+                    placeholder={t('auth.identifier_placeholder')}
+                    className="flex-1 min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={handleRequestPasswordReset}
+                    className="min-h-9 px-3 rounded-lg bg-sky-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    OTP
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="text"
+                    value={resetCode}
+                    onChange={(e) => setResetCode(e.target.value)}
+                    placeholder={resetHint || '6-digit OTP'}
+                    className="min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
+                  />
+                  <input
+                    type="password"
+                    value={resetPassword}
+                    onChange={(e) => setResetPassword(e.target.value)}
+                    placeholder={t('auth.new_password_placeholder')}
+                    className="min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                  />
+                </div>
+                <button type="submit" className="w-full min-h-9 rounded-lg bg-teal-600 text-white text-xs font-semibold cursor-pointer">
+                  {t('auth.reset_password_btn')}
+                </button>
+              </form>
+            )}
+
+            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
+              <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('auth.otp_login')}</div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={phone}
+                  onChange={(e) => setPhone(e.target.value)}
+                  className="flex-1 min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
+                />
+                <button
+                  type="button"
+                  onClick={handleRequestOtp}
+                  className="min-h-10 px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold cursor-pointer"
+                >
+                  OTP
+                </button>
+              </div>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={otpCode}
+                  onChange={(e) => setOtpCode(e.target.value)}
+                  placeholder={devOtpHint || '6-digit OTP'}
+                  className="flex-1 min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
+                />
+                <button
+                  type="button"
+                  onClick={handleVerifyOtp}
+                  className="min-h-10 px-4 rounded-xl bg-teal-600 text-white text-xs font-semibold cursor-pointer"
+                >
+                  {t('topbar.signin')}
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <form onSubmit={handleRegister} className="lg:col-span-6 surface-card p-4 space-y-3">
+            <div className="text-sm font-bold flex items-center gap-2">
+              <Shield className="w-4 h-4 text-teal-600" />
+              {t('auth.register')}
+            </div>
+            <input
+              type="text"
+              required
+              value={regName}
+              onChange={(e) => setRegName(e.target.value)}
+              placeholder="Full Name"
+              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            />
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <input
+                  type="text"
+                  required
+                  value={regUsername}
+                  onChange={(e) => setRegUsername(e.target.value)}
+                  placeholder="@username"
+                  className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                />
+                {usernameStatus !== 'idle' && (
+                  <div className={`text-[11px] mt-0.5 ${usernameStatus === 'available' ? 'text-emerald-600' : 'text-rose-600'}`}>
+                    {t(usernameStatus === 'available' ? 'auth.username_available' : 'auth.username_taken')}
+                  </div>
+                )}
+              </div>
+              <input
+                type="text"
+                required
+                value={regPhone}
+                onChange={(e) => setRegPhone(e.target.value)}
+                placeholder="+9198..."
+                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
+              />
+            </div>
+            {authPortal === 'worker' && (
+              <div className="grid grid-cols-2 gap-2">
+                <select
+                  value={regDeptId}
+                  onChange={(e) => setRegDeptId(e.target.value)}
+                  aria-label={t('auth.worker_department')}
+                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                >
+                  {departments.map((d) => (
+                    <option key={d.id} value={d.id}>
+                      {d.name_en}
+                    </option>
+                  ))}
+                </select>
+                <input
+                  type="text"
+                  required
+                  value={regEmpId}
+                  onChange={(e) => setRegEmpId(e.target.value)}
+                  placeholder={t('auth.worker_employee_id')}
+                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
+                />
+              </div>
+            )}
+            <input
+              type="password"
+              value={regPassword}
+              onChange={(e) => setRegPassword(e.target.value)}
+              placeholder={t('auth.password_placeholder')}
+              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            />
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <select
+                value={regKycMode}
+                onChange={(e) => setRegKycMode(e.target.value as 'manual' | 'digilocker')}
+                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+              >
+                <option value="manual">{t('auth.kyc_mode_manual')}</option>
+                <option value="digilocker">{t('auth.kyc_mode_digilocker')}</option>
+              </select>
+              <input
+                type="text"
+                value={regIdNum}
+                onChange={(e) => setRegIdNum(e.target.value)}
+                placeholder="Aadhaar (masked to XXXX-XXXX-1234)"
+                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
+              />
+            </div>
+            {regKycMode === 'manual' && (
+              <label className="block text-xs text-slate-600 dark:text-slate-300 space-y-1">
+                <span>{t('auth.kyc_doc_upload')}</span>
+                <input
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,application/pdf"
+                  onChange={(e) => readDocFile(e.target.files?.[0], (u) => setRegDocDataUrl(u))}
+                  className="block w-full text-xs"
+                />
+              </label>
+            )}
+            <label className="flex items-start gap-2 text-xs cursor-pointer">
+              <input
+                type="checkbox"
+                checked={dpdpConsent}
+                onChange={(e) => setDpdpConsent(e.target.checked)}
+                className="mt-0.5"
+              />
+              <span>{t('auth.dpdp_consent')}</span>
+            </label>
+            <button
+              type="submit"
+              className="w-full min-h-11 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
+            >
+              {t('auth.register')}
+            </button>
+          </form>
+        </div>
+      )}
+
+      {subTab === 'dpdp' && (
+        <div className="max-w-xl surface-card p-5 space-y-4">
+          <h2 className="text-base font-bold">{t('profile.tab_dpdp')}</h2>
+          <p className="text-sm text-slate-600 dark:text-slate-300">{t('auth.dpdp_consent')}</p>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              disabled={!user}
+              onClick={handleDpdpExport}
+              className="min-h-11 px-4 rounded-xl bg-[#0F3D5E] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              {t('profile.dpdp_export')}
+            </button>
+            <button
+              type="button"
+              disabled={!user}
+              onClick={handleDpdpDelete}
+              className="min-h-11 px-4 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+            >
+              <Trash2 className="w-4 h-4" />
+              {t('profile.dpdp_delete')}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};
+

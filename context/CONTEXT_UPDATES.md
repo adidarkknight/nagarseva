@@ -1,0 +1,60 @@
+# NagarSeva — Context Updates & GitHub Sync Log
+
+> Running update record of all engineering passes, reconciled statuses, verification outcomes, and GitHub commits on `https://github.com/adidarkknight/nagarseva.git`.
+
+---
+
+## Update #1 — 2026-12-17 / 2026-12-18 (P0 Security, 11 Scheduled Jobs, DevOps & F1–F17 Hardening)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (`2ca0198`)
+- **Work Completed**:
+  - `ADR-001` (`Option A+`), `PROJECT_GAP_REGISTER.md` (`GAP-001`–`GAP-027`), `COMPONENT_REGISTRY.md`, `PROGRESS.md` reconciliation.
+  - Implemented `GAP-001` WebSocket auth/channel authz (`server/ws.ts`), `GAP-002` prod KYC separation & DPDP purge (`server/adapters/kycAdapter.ts`), `GAP-003` real SMS HTTP adapter & 8-lang DLT templates, `GAP-004` webhook HMAC/timestamp/nonce security, `GAP-005` prod secrets fail-fast & key rotation, `GAP-006` DB hygiene/seed/backup-restore, `GAP-007` endpoint isolation, `GAP-008` 11 idempotent scheduled jobs, `GAP-009` `Makefile`/`Dockerfile`/`docker-compose.yml`/CI, `GAP-010` storage adapter, and `docs/`.
+- **Verification**: 8-language i18n JSON parity verified (`240` keys across all 8 files). Runtime Node/Playwright suites `NOT_TESTED` (Node.js v22+ & `node_modules` absent).
+
+## Update #2 — 2026-12-18 (Roadmap Tracker Creation)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (`0595a45`)
+- **Work Completed**:
+  - Compared local code, `origin/feature/fullstack-p0-f17-hardening`, `origin/main` (`5fc96c8` collaborator FastAPI/Next.js branch), and `context/`.
+  - Created `context/roadmap/` (`README.md`, `01_RUNTIME_AND_GITHUB_SYNC.md`, `02_REMAINING_FEATURE_GAPS.md`, `03_PRODUCTION_LAUNCH_AND_QA.md`).
+
+## Update #3 — 2026-12-18 (F6 OSRM & QR Delivery, F7 WCI Trend & PDF, F12 OSM Hours, F15 CPCB AQI)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F6 (`GAP-016`)**: Added `adjacentWardMap` support and `optimizeTripWithOsrm` (with 3.5s timeout fallback to `haversine_2opt`) in `server/geo.ts`; added HMAC `delivery_qr_token`, QR/OTP dual verification, and `storageAdapter` delivery photo persistence in `server/routes.ts`; updated `src/components/WaterModule.tsx` with QR token display, `OTP / QR-...` input, and `capture="environment"` delivery photo upload.
+  - **F7 (`GAP-017`)**: Added `PDF / Print` export (`window.print()`) and `/water/wci-history` trend history strip in `src/components/WaterModule.tsx`.
+  - **F12 (`GAP-022`)**: Added `parseOsmOpeningHours()` in `server/adapters/mapsAdapter.ts` so missing OSM `opening_hours` report `'Hours unknown'` instead of falsely defaulting to `'Open'`.
+  - **F15 (`GAP-025`)**: Added `fetchCpcbAqiCrossCheck()` and `aqiSource` in `server/adapters/weatherAdapter.ts`.
+  - Added unit tests for F6/F12/F15 in `server/jobs-features.test.ts`.
+- **Verification**: Code & tests written; runtime execution blocked on missing Node.js `v22+` & `node_modules/`.
+
+## Update #4 — 2026-12-18 (F4 & F8 Bhashini Indic Voice Adapter + `kb_chunks` RAG)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F4 & F8 (`GAP-014`, `GAP-018`)**: Created `server/adapters/bhashiniAdapter.ts` (ULCA/Dhruva ASR, TTS, and NMT REST integration with 4s timeout fallback); added `kb_chunks` table in `server/db.ts`; wired chunk-first RAG retrieval and Bhashini STT/TTS/NMT into `server/adapters/llmAdapter.ts`; added unit tests in `server/jobs-features.test.ts`.
+- **Verification**: Code & tests written; runtime execution blocked on missing Node.js `v22+` & `node_modules/`.
+- **Next Checkpoint**: Install Node.js `v22+` & run `npm install && npm run lint && npm test` (per `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`) before proceeding to remaining UI/external integrations.
+
+## Update #5 — 2026-12-18 (Runtime Verification Passed: `npm install`, `tsc`, All 7 Backend Suites, `vite build`)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - Updated `esbuild` in `package.json` to `^0.28.0` to resolve `vite@8.4.4` peer dependency conflict.
+  - Fixed 6 TypeScript issues in `server/routes.ts`, `src/lib/types.ts`, `src/components/WaterModule.tsx`; fixed test setup in `server/f1.test.ts` and `server/p0-webhooks-db.test.ts`.
+- **Verified Passing Commands**:
+  - `npm install` -> exited `0` (`519` packages added on Node `v26.15.1` / npm `11.21.3`).
+  - `npm run lint` (`tsc --noEmit`) -> exited `0` (`0` errors).
+  - `npm test` -> exited `0`: **7/7 suites, 29/29 tests passing** (`core` 7/7, `adapters` 5/5, `authz` 4/4, `ws` 2/2, `f1` 4/4, `p0-webhooks-db` 3/3, `jobs-features` 4/4).
+  - `npm run build` (`vite build`) -> exited `0` in `1.72s` (`PWA v2.0.0`, `15` precache entries).
+- **Next Remaining**: Run `npx playwright install chromium && npm run test:e2e`, backup/restore smoke test, and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`.
+
+## Update #6 — 2026-12-18 (Playwright E2E Passed)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Update**: User confirmed `npm run test:e2e` (Playwright E2E suite) passed. Updated `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`.
+- **Next Remaining**: Run `npm run ivr-sim`, backup/restore check (`npm run backup`), Docker smoke test (`docker compose up -d --build`), and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`, then proceed to remaining items in `02_REMAINING_FEATURE_GAPS.md` & `03_PRODUCTION_LAUNCH_AND_QA.md`.
+
+## Update #7 — 2026-12-18 (UI/Adapter Polish: F4 Slot-Filling, F12 Map/List & Bus Stop, F15 Weather Selector, F13 Gemini Vision)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F4 (`AiAssistantDrawer.tsx`)**: Wired conversation `history` into `/ai/chat` and added multi-turn slot-filling (`pendingSlot` + quick-reply chips for missing complaint location/ward and tanker volume).
+  - **F12 (`CivicUtilitiesView.tsx`, `mapsAdapter.ts`)**: Added `bus_stop` Overpass/seeded support, `water_atm` + `bus_stop` filter chips, `split | list | map` view toggle, and `openNow` display.
+  - **F15 (`HomeView.tsx`, `server/routes.ts`)**: Added city/ward region selector on the weather card fetching `/civic/weather?lat=...&lng=...&city=...`.
+  - **F13 (`llmAdapter.ts`, `server/routes.ts`, `jobs-features.test.ts`)**: Implemented `compareBeforeAfterPhotos` (Gemini multimodal Vision with advisory fallback) and wired it into `POST /operations/worker/proof`.

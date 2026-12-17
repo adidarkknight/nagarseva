@@ -1,0 +1,524 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  Clock,
+  Languages,
+  MapPin,
+  RotateCcw,
+  Search,
+  Star,
+  ThumbsUp,
+  X,
+} from 'lucide-react';
+import { apiFetch, connectChannelWebSocket } from '../lib/api';
+import type { Category, Complaint, User, Ward } from '../lib/types';
+import { useI18n } from '../i18n';
+
+interface ComplaintsViewProps {
+  user: User | null;
+  categories: Category[];
+  wards: Ward[];
+  selectedTicketId: string | null;
+  onSelectTicket: (id: string | null) => void;
+  onNotify: (msg: string) => void;
+  onRequireAuth: () => void;
+}
+
+interface ComplaintDetailPayload {
+  complaint: Complaint & { department_name?: string };
+  events: Array<{ id: string; event_type: string; message_key: string; details_json: string; created_at: string }>;
+  media: Array<{ id: string; media_type: string; data_url: string; transcript?: string | null }>;
+  proof?: {
+    id: string;
+    photo_data_url: string;
+    distance_meters: number;
+    captured_at: string;
+    ai_advisory_verdict: string;
+  } | null;
+  rating?: { stars: number; comment: string } | null;
+}
+
+const PRIORITY_DOT: Record<string, string> = {
+  critical: 'bg-rose-500',
+  high: 'bg-amber-500',
+  medium: 'bg-sky-500',
+  low: 'bg-emerald-500',
+};
+
+export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
+  user,
+  categories,
+  wards,
+  selectedTicketId,
+  onSelectTicket,
+  onNotify,
+  onRequireAuth,
+}) => {
+  const { t, lang, formatNumber, formatDate } = useI18n();
+  const [items, setItems] = useState<Complaint[]>([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(false);
+
+  const [search, setSearch] = useState('');
+  const [sort, setSort] = useState('priority');
+  const [categoryId, setCategoryId] = useState('all');
+  const [wardId, setWardId] = useState('all');
+  const [status, setStatus] = useState('all');
+
+  const [translated, setTranslated] = useState<Record<string, { title: string; description: string }>>({});
+  const [detail, setDetail] = useState<ComplaintDetailPayload | null>(null);
+  const [stars, setStars] = useState(5);
+  const [verifyComment, setVerifyComment] = useState('');
+
+  const loadFeed = useCallback(async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams({
+        sort,
+        page: String(page),
+        limit: '10',
+        categoryId,
+        wardId,
+        status,
+      });
+      if (search.trim()) params.set('search', search.trim());
+      const res = await apiFetch<{ items: Complaint[]; total: number; totalPages: number }>(
+        `/complaints?${params.toString()}`
+      );
+      setItems(res.items);
+      setTotal(res.total);
+      setTotalPages(res.totalPages);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    } finally {
+      setLoading(false);
+    }
+  }, [sort, page, categoryId, wardId, status, search, onNotify, t]);
+
+  useEffect(() => {
+    loadFeed();
+  }, [loadFeed]);
+
+  const loadDetail = useCallback(async (id: string) => {
+    try {
+      const res = await apiFetch<ComplaintDetailPayload>(`/complaints/${id}`);
+      setDetail(res);
+    } catch {
+      setDetail(null);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!selectedTicketId) {
+      setDetail(null);
+      return;
+    }
+    loadDetail(selectedTicketId);
+    if (!user) return;
+    const disconnect = connectChannelWebSocket('ticket', selectedTicketId, () => {
+      loadDetail(selectedTicketId);
+      loadFeed();
+    });
+    return disconnect;
+  }, [selectedTicketId, loadDetail, loadFeed, user]);
+
+  const handleSupport = async (c: Complaint) => {
+    if (!user) {
+      onRequireAuth();
+      return;
+    }
+    try {
+      const res = await apiFetch<{ supporters_count: number; priority_score: number; priority_band: Complaint['priority_band'] }>(
+        `/complaints/${c.id}/support`,
+        { method: 'POST' }
+      );
+      setItems((prev) =>
+        prev.map((row) =>
+          row.id === c.id
+            ? {
+                ...row,
+                userSupported: true,
+                supporters_count: res.supporters_count,
+                priority_score: res.priority_score,
+                priority_band: res.priority_band,
+              }
+            : row
+        )
+      );
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleTranslate = async (c: Complaint) => {
+    try {
+      const res = await apiFetch<{ title: string; description: string }>(`/complaints/${c.id}/translate`, {
+        method: 'POST',
+        body: JSON.stringify({ targetLang: lang }),
+      });
+      setTranslated((prev) => ({ ...prev, [c.id]: res }));
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleVerifyClosure = async (confirmed: boolean) => {
+    if (!detail) return;
+    if (!user) {
+      onRequireAuth();
+      return;
+    }
+    try {
+      await apiFetch('/operations/citizen/verify', {
+        method: 'POST',
+        body: JSON.stringify({
+          complaintId: detail.complaint.id,
+          confirmed,
+          stars,
+          comment: verifyComment,
+        }),
+      });
+      onNotify(confirmed ? t('status.resolved') : t('status.reopened'));
+      setVerifyComment('');
+      await loadDetail(detail.complaint.id);
+      await loadFeed();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  return (
+    <div className="space-y-4 pb-6">
+      {/* Header & Filter Bar */}
+      <div className="surface-card rounded-2xl p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-lg font-bold tracking-tight">{t('complaints.title')}</h1>
+          <span className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
+            {formatNumber(total)}
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2.5">
+          <label className="relative lg:col-span-2 block">
+            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => {
+                setPage(1);
+                setSearch(e.target.value);
+              }}
+              placeholder={t('complaints.search_placeholder')}
+              className="w-full min-h-10 pl-9 pr-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            />
+          </label>
+
+          <select
+            value={categoryId}
+            onChange={(e) => {
+              setPage(1);
+              setCategoryId(e.target.value);
+            }}
+            className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+          >
+            <option value="all">{t('complaints.filter_all_cat')}</option>
+            {categories.map((cat) => (
+              <option key={cat.id} value={cat.id}>
+                {t(cat.name_key)}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={wardId}
+            onChange={(e) => {
+              setPage(1);
+              setWardId(e.target.value);
+            }}
+            className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+          >
+            <option value="all">{t('complaints.filter_all_ward')}</option>
+            {wards.map((w) => (
+              <option key={w.id} value={w.id}>
+                {w.name}
+              </option>
+            ))}
+          </select>
+
+          <div className="flex gap-2">
+            <select
+              value={status}
+              onChange={(e) => {
+                setPage(1);
+                setStatus(e.target.value);
+              }}
+              className="w-1/2 min-h-10 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            >
+              <option value="all">{t('complaints.filter_all_status')}</option>
+              {['submitted', 'assigned', 'in_progress', 'citizen_verification', 'resolved', 'reopened', 'escalated'].map(
+                (st) => (
+                  <option key={st} value={st}>
+                    {t(`status.${st}`)}
+                  </option>
+                )
+              )}
+            </select>
+            <select
+              value={sort}
+              onChange={(e) => setSort(e.target.value)}
+              className="w-1/2 min-h-10 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            >
+              <option value="priority">{t('complaints.sort_priority')}</option>
+              <option value="supporters">{t('complaints.sort_supporters')}</option>
+              <option value="newest">{t('complaints.sort_newest')}</option>
+              <option value="oldest">{t('complaints.sort_oldest')}</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      {/* Feed Cards */}
+      {loading ? (
+        <div className="text-center py-10 text-sm text-slate-500">{t('common.loading')}</div>
+      ) : items.length === 0 ? (
+        <div className="surface-card rounded-2xl p-8 text-center text-sm text-slate-500">
+          {t('complaints.empty')}
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+          {items.map((c) => {
+            const tr = translated[c.id];
+            const displayTitle = tr?.title || c.title;
+            const displayDesc = tr?.description || c.description;
+            return (
+              <article
+                key={c.id}
+                className="surface-card surface-interactive rounded-2xl p-4 flex flex-col justify-between gap-3"
+              >
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
+                    <div className="flex items-center gap-2 min-w-0 truncate">
+                      <span className={`w-2 h-2 rounded-full shrink-0 ${PRIORITY_DOT[c.priority_band] || 'bg-sky-500'}`} />
+                      <span className="font-mono-tabular font-semibold text-slate-800 dark:text-slate-200">
+                        {c.ticket_id}
+                      </span>
+                      <span>·</span>
+                      <span className="truncate">{c.ward_name}</span>
+                    </div>
+                    <span className="font-mono-tabular font-bold text-slate-700 dark:text-slate-200 shrink-0">
+                      {formatNumber(c.priority_score)}
+                    </span>
+                  </div>
+
+                  <h3 className="font-bold text-base leading-snug">{displayTitle}</h3>
+                  <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">{displayDesc}</p>
+
+                  <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 dark:text-slate-400">
+                    <span>{c.category_key ? t(c.category_key) : c.category_name}</span>
+                    <span>·</span>
+                    <span className="font-semibold text-sky-700 dark:text-sky-400">{t(`status.${c.status}`)}</span>
+                    <span>·</span>
+                    <span className="inline-flex items-center gap-1">
+                      <MapPin className="w-3 h-3" />
+                      {c.address}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSupport(c)}
+                      disabled={Boolean(c.userSupported)}
+                      className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] hover:bg-sky-50 dark:hover:bg-sky-950/40 disabled:opacity-65 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <ThumbsUp className="w-3.5 h-3.5 text-sky-600" />
+                      <span>{c.userSupported ? t('complaints.supported_btn') : t('complaints.support_btn')}</span>
+                      <span className="tabular-nums">({formatNumber(c.supporters_count)})</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleTranslate(c)}
+                      className="min-h-10 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-[#161f33] text-xs font-medium inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Languages className="w-3.5 h-3.5" />
+                      {t('complaints.translate_btn')}
+                    </button>
+                  </div>
+
+                  <button
+                    type="button"
+                    onClick={() => onSelectTicket(c.id)}
+                    className="min-h-10 px-3 rounded-xl bg-[#0F3D5E] hover:bg-[#134e78] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    {c.status === 'citizen_verification' ? t('complaints.verify_btn') : t('complaints.track_btn')}
+                  </button>
+                </div>
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Pagination */}
+      {totalPages > 1 && (
+        <div className="flex items-center justify-center gap-3 pt-2">
+          <button
+            type="button"
+            disabled={page <= 1}
+            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            className="min-h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+          >
+            {t('complaints.prev')}
+          </button>
+          <span className="text-xs font-mono-tabular">
+            {page} / {totalPages}
+          </span>
+          <button
+            type="button"
+            disabled={page >= totalPages}
+            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            className="min-h-10 px-4 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold disabled:opacity-40 cursor-pointer"
+          >
+            {t('complaints.next')}
+          </button>
+        </div>
+      )}
+
+      {/* Ticket Detail & Timeline Modal */}
+      {selectedTicketId && detail && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5">
+          <div className="w-full max-w-2xl max-h-[90dvh] rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 flex flex-col overflow-hidden shadow-2xl">
+            <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-3">
+              <div>
+                <div className="text-xs font-mono-tabular font-bold text-sky-700 dark:text-sky-400">
+                  {detail.complaint.ticket_id} · {t(`status.${detail.complaint.status}`)}
+                </div>
+                <h2 className="text-base sm:text-lg font-bold">{detail.complaint.title}</h2>
+              </div>
+              <button
+                type="button"
+                onClick={() => onSelectTicket(null)}
+                className="min-w-10 min-h-10 rounded-xl border border-slate-200 dark:border-slate-700 flex items-center justify-center cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="panel-scroll p-5 space-y-4">
+              <p className="text-sm text-slate-700 dark:text-slate-300">{detail.complaint.description}</p>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 space-y-1">
+                  <div className="text-slate-500 flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5" />
+                    {t('track.sla_due')}
+                  </div>
+                  <div className="font-semibold font-mono-tabular">{formatDate(detail.complaint.sla_due_at)}</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-800/70 p-3 space-y-1">
+                  <div className="text-slate-500">{t('track.worker')}</div>
+                  <div className="font-semibold">
+                    {detail.complaint.worker_name || '—'} {detail.complaint.worker_phone ? `· ${detail.complaint.worker_phone}` : ''}
+                  </div>
+                </div>
+              </div>
+
+              {detail.complaint.delay_reason && (
+                <div className="rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 p-3 text-xs">
+                  <span className="font-semibold">{t('track.delay_reason')}: </span>
+                  {detail.complaint.delay_reason}
+                </div>
+              )}
+
+              {detail.proof && (
+                <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5">
+                  <div className="flex items-center justify-between text-xs font-semibold">
+                    <span className="inline-flex items-center gap-1.5">
+                      <Camera className="w-4 h-4 text-teal-600" />
+                      {t('track.proof_title')}
+                    </span>
+                    <span className="font-mono-tabular text-teal-700 dark:text-teal-400">
+                      {detail.proof.distance_meters}m
+                    </span>
+                  </div>
+                  <img
+                    src={detail.proof.photo_data_url}
+                    alt={t('track.proof_title')}
+                    className="w-full max-h-56 object-cover rounded-xl border border-slate-200 dark:border-slate-700"
+                  />
+                  <div className="text-xs text-slate-500">{detail.proof.ai_advisory_verdict}</div>
+                </div>
+              )}
+
+              {/* Citizen Verification Action */}
+              {detail.complaint.status === 'citizen_verification' && (
+                <div className="rounded-xl border border-teal-300 dark:border-teal-800 bg-teal-50/70 dark:bg-teal-950/30 p-4 space-y-3">
+                  <div className="text-sm font-bold">{t('complaints.verify_btn')}</div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium">{t('track.rate_label')}:</span>
+                    {[1, 2, 3, 4, 5].map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => setStars(s)}
+                        className="p-1 cursor-pointer"
+                      >
+                        <Star className={`w-5 h-5 ${s <= stars ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} />
+                      </button>
+                    ))}
+                  </div>
+                  <input
+                    type="text"
+                    value={verifyComment}
+                    onChange={(e) => setVerifyComment(e.target.value)}
+                    placeholder={t('wizard.issue_desc')}
+                    className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm"
+                  />
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleVerifyClosure(true)}
+                      className="min-h-10 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      {t('track.confirm_yes')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleVerifyClosure(false)}
+                      className="min-h-10 px-4 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <RotateCcw className="w-4 h-4" />
+                      {t('track.confirm_no')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {/* Timeline Events */}
+              <div className="space-y-2">
+                <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">{t('track.timeline')}</h3>
+                <div className="space-y-2">
+                  {detail.events.map((ev) => (
+                    <div
+                      key={ev.id}
+                      className="flex items-center justify-between text-xs border-b border-slate-100 dark:border-slate-800 pb-2"
+                    >
+                      <span className="font-semibold capitalize">{ev.event_type.replace(/_/g, ' ')}</span>
+                      <span className="font-mono-tabular text-slate-500">{formatDate(ev.created_at)}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+};

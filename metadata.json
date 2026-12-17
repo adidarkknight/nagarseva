@@ -1,0 +1,6 @@
+{
+  "name": "NagarSeva",
+  "description": "Citizen-first civic complaint, proof-based municipal closure, water tanker smart batching, and crisis management platform in 8 Indian languages.",
+  "requestFramePermissions": ["geolocation", "microphone", "camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

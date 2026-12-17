@@ -1,73 +1,66 @@
-# Optional local container fallback (NOT required — NagarSeva uses hosted Postgres/Redis/Storage by default).
 services:
+  app:
+    build: .
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    environment:
+      NODE_ENV: production
+      ENV: production
+      DATABASE_PATH: /app/data/nagarseva.db
+    volumes:
+      - nagarseva_data:/app/data
+      - nagarseva_backups:/app/backups
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/v1/ready"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+
   postgres:
-    build:
-      context: ./backend/docker
-      dockerfile: postgres.Dockerfile
-    container_name: nagarseva-postgres
-    restart: unless-stopped
+    image: postgis/postgis:16-3.4
+    profiles: ["infra"]
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-nagarseva}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nagarseva_dev}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-nagarseva}
       POSTGRES_DB: ${POSTGRES_DB:-nagarseva}
     ports:
-      - "${POSTGRES_PORT:-5432}:5432"
+      - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
-      - ./backend/docker/init-extensions.sql:/docker-entrypoint-initdb.d/01-init-extensions.sql:ro
+      - pg_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nagarseva} -d ${POSTGRES_DB:-nagarseva}"]
-      interval: 5s
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-nagarseva}"]
+      interval: 10s
       timeout: 5s
-      retries: 10
+      retries: 5
 
   redis:
     image: redis:7-alpine
-    container_name: nagarseva-redis
-    restart: unless-stopped
+    profiles: ["infra"]
     ports:
-      - "${REDIS_PORT:-6379}:6379"
-    volumes:
-      - redis_data:/data
+      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
-      interval: 5s
-      timeout: 3s
-      retries: 10
+      interval: 10s
+      timeout: 5s
+      retries: 5
 
   minio:
     image: minio/minio:latest
-    container_name: nagarseva-minio
-    restart: unless-stopped
+    profiles: ["infra"]
     command: server /data --console-address ":9001"
     environment:
       MINIO_ROOT_USER: ${S3_ACCESS_KEY:-minioadmin}
-      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin123}
+      MINIO_ROOT_PASSWORD: ${S3_SECRET_KEY:-minioadmin}
     ports:
       - "9000:9000"
       - "9001:9001"
     volumes:
       - minio_data:/data
-    healthcheck:
-      test: ["CMD", "mc", "ready", "local"]
-      interval: 5s
-      timeout: 5s
-      retries: 10
-
-  minio-init:
-    image: minio/mc:latest
-    container_name: nagarseva-minio-init
-    depends_on:
-      minio:
-        condition: service_healthy
-    entrypoint: >
-      /bin/sh -c "
-      mc alias set local http://minio:9000 ${S3_ACCESS_KEY:-minioadmin} ${S3_SECRET_KEY:-minioadmin123};
-      mc mb -p local/${S3_BUCKET:-nagarseva-media};
-      exit 0;
-      "
 
 volumes:
-  postgres_data:
-  redis_data:
+  nagarseva_data:
+  nagarseva_backups:
+  pg_data:
   minio_data:
