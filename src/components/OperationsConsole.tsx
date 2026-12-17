@@ -1,0 +1,813 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Camera,
+  CheckCircle2,
+  GitMerge,
+  ShieldCheck,
+  SlidersHorizontal,
+  Upload,
+  UserCheck,
+  Wrench,
+  XCircle,
+} from 'lucide-react';
+import { apiFetch } from '../lib/api';
+import type { AppConfigEntry, Complaint, User, UserRole } from '../lib/types';
+import { useI18n } from '../i18n';
+
+interface OperationsConsoleProps {
+  user: User | null;
+  onRequireAuth: () => void;
+  onNotify: (msg: string) => void;
+}
+
+export const OperationsConsole: React.FC<OperationsConsoleProps> = ({ user, onRequireAuth, onNotify }) => {
+  const { t, formatDate, formatNumber } = useI18n();
+  const [subTab, setSubTab] = useState<'worker' | 'officer' | 'admin' | 'policy'>(
+    user?.role === 'worker'
+      ? 'worker'
+      : user?.role === 'dept_officer'
+        ? 'officer'
+        : user?.role === 'super_admin'
+          ? 'admin'
+          : 'admin'
+  );
+
+  // Worker state
+  const [workerTasks, setWorkerTasks] = useState<Complaint[]>([]);
+  const [workerStats, setWorkerStats] = useState<{ solvedCount: number; avgRating: number; points: number; titleKey: string } | null>(null);
+  const [selectedTask, setSelectedTask] = useState<Complaint | null>(null);
+  const [proofPhoto, setProofPhoto] = useState('/src/assets/images/civic_skyline_banner_1797506912612.jpg');
+  const [proofLat, setProofLat] = useState<number>(22.7196);
+  const [proofLng, setProofLng] = useState<number>(75.8577);
+
+  // Officer state
+  const [officerQueue, setOfficerQueue] = useState<Complaint[]>([]);
+  const [workersList, setWorkersList] = useState<Array<{ id: string; full_name: string }>>([]);
+  const [mergeMaster, setMergeMaster] = useState('');
+  const [mergeDup, setMergeDup] = useState('');
+
+  // Admin & Policy state
+  const [kycQueue, setKycQueue] = useState<Array<Record<string, unknown>>>([]);
+  const [kycRejectReason, setKycRejectReason] = useState('');
+  const [kycDocPreview, setKycDocPreview] = useState<{ maskedId: string; docMimeType: string | null; documentDataUrl: string } | null>(null);
+  const [adminUsers, setAdminUsers] = useState<Array<Record<string, unknown>>>([]);
+  const [auditLogs, setAuditLogs] = useState<Array<Record<string, unknown>>>([]);
+  const [configDraft, setConfigDraft] = useState<Record<string, string>>({});
+  const [roleTargetUserId, setRoleTargetUserId] = useState('');
+  const [roleTargetRole, setRoleTargetRole] = useState<UserRole>('worker');
+  const [analytics, setAnalytics] = useState<{
+    slaSummary?: { total: number; breached: number; citizen_confirmed: number; unconfirmed_auto: number };
+    workerPerf?: Array<{ id: string; full_name: string; solved: number; reopened: number; avg_rating: number }>;
+  } | null>(null);
+  const [tankersList, setTankersList] = useState<Array<{ id: string; registration_no: string; driver_name: string; capacity_litres: number; status: string }>>([]);
+  const [newTankerReg, setNewTankerReg] = useState('');
+  const [newTankerDriver, setNewTankerDriver] = useState('');
+  const [newTankerPhone, setNewTankerPhone] = useState('');
+  const [jobsList, setJobsList] = useState<string[]>([]);
+  const [jobRuns, setJobRuns] = useState<Array<{ id: string; job_name: string; status: string; items_processed: number; started_at: string }>>([]);
+
+  const isApprovedStaff = Boolean(user && user.account_state === 'approved' && user.role !== 'citizen');
+  const canOfficer = Boolean(isApprovedStaff && ['dept_officer', 'admin', 'super_admin'].includes(user!.role));
+  const canAdmin = Boolean(isApprovedStaff && ['admin', 'super_admin'].includes(user!.role));
+  const isSuperAdmin = Boolean(isApprovedStaff && user!.role === 'super_admin');
+
+  useEffect(() => {
+    if (!user) return;
+    if (user.role === 'worker') setSubTab('worker');
+    else if (user.role === 'dept_officer' && (subTab === 'policy' || subTab === 'admin')) setSubTab('officer');
+    else if (user.role !== 'super_admin' && subTab === 'policy') setSubTab('admin');
+  }, [user, subTab]);
+
+  const loadData = useCallback(async () => {
+    if (!user || !isApprovedStaff) return;
+    if (['worker', 'dept_officer', 'admin', 'super_admin'].includes(user.role)) {
+      apiFetch<{ tasks: Complaint[]; stats: typeof workerStats }>('/operations/worker/dashboard')
+        .then((r) => {
+          setWorkerTasks(r.tasks);
+          setWorkerStats(r.stats);
+          if (r.tasks.length && !selectedTask) {
+            setSelectedTask(r.tasks[0]);
+            setProofLat(r.tasks[0].lat);
+            setProofLng(r.tasks[0].lng);
+          }
+        })
+        .catch(() => {});
+    }
+    if (['dept_officer', 'admin', 'super_admin'].includes(user.role)) {
+      apiFetch<{ complaints: Complaint[]; workers: Array<{ id: string; full_name: string }> }>('/operations/officer/queue')
+        .then((r) => {
+          setOfficerQueue(r.complaints);
+          setWorkersList(r.workers);
+          if (r.complaints.length >= 2) {
+            setMergeMaster(r.complaints[0].id);
+            setMergeDup(r.complaints[1].id);
+          }
+        })
+        .catch(() => {});
+      apiFetch<{
+        kycQueue: Array<Record<string, unknown>>;
+        users: Array<Record<string, unknown>>;
+        auditLogs: Array<Record<string, unknown>>;
+        config?: AppConfigEntry[];
+      }>('/admin/overview')
+        .then((r) => {
+          setKycQueue(r.kycQueue);
+          setAdminUsers(r.users);
+          setAuditLogs(r.auditLogs);
+          if (!roleTargetUserId && r.users.length) {
+            setRoleTargetUserId(String(r.users[0].id));
+          }
+          if (r.config) {
+            const map: Record<string, string> = {};
+            r.config.forEach((c) => {
+              map[c.key] = c.value;
+            });
+            setConfigDraft(map);
+          }
+        })
+        .catch(() => {});
+      apiFetch<typeof analytics>('/admin/analytics').then(setAnalytics).catch(() => {});
+      apiFetch<{ tankers: typeof tankersList }>('/admin/tankers').then((r) => setTankersList(r.tankers || [])).catch(() => {});
+      if (['admin', 'super_admin'].includes(user.role)) {
+        apiFetch<{ jobs: string[]; runs: typeof jobRuns }>('/admin/jobs')
+          .then((r) => {
+            setJobsList(r.jobs || []);
+            setJobRuns(r.runs || []);
+          })
+          .catch(() => {});
+      }
+    }
+  }, [user, isApprovedStaff, selectedTask, roleTargetUserId]);
+
+  useEffect(() => {
+    loadData();
+  }, [loadData]);
+
+  if (!user || user.role === 'citizen' || user.account_state !== 'approved') {
+    return (
+      <div className="max-w-xl mx-auto surface-card p-6 text-center space-y-3">
+        <Wrench className="w-8 h-8 text-teal-600 mx-auto" />
+        <h2 className="text-base font-bold">{t('nav.ops')}</h2>
+        <p className="text-sm text-slate-500 dark:text-slate-400">
+          {user?.account_state === 'pending_verification'
+            ? t('auth.kyc_pending_banner')
+            : `${t('auth.worker')} / ${t('auth.admin')}`}
+        </p>
+        <button
+          type="button"
+          onClick={onRequireAuth}
+          className="min-h-11 px-5 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
+        >
+          {user?.account_state === 'pending_verification' ? t('auth.kyc_submit_btn') : t('auth.quick_demo')}
+        </button>
+      </div>
+    );
+  }
+
+  const handleUploadProof = async () => {
+    if (!selectedTask) return;
+    try {
+      const res = await apiFetch<{ distanceMeters: number }>('/operations/worker/proof', {
+        method: 'POST',
+        body: JSON.stringify({
+          complaintId: selectedTask.id,
+          photoDataUrl: proofPhoto,
+          lat: proofLat,
+          lng: proofLng,
+          capturedAt: new Date().toISOString(),
+        }),
+      });
+      onNotify(`${t('status.citizen_verification')} (${res.distanceMeters}m)`);
+      await loadData();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handlePhotoSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => setProofPhoto(String(reader.result));
+    reader.readAsDataURL(file);
+  };
+
+  const handleReassign = async (complaintId: string, workerId: string) => {
+    try {
+      await apiFetch('/operations/officer/assign', {
+        method: 'POST',
+        body: JSON.stringify({ complaintId, workerId }),
+      });
+      onNotify(t('ops.reassign'));
+      await loadData();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleFlagFake = async (complaintId: string) => {
+    try {
+      await apiFetch('/admin/fake-complaint', {
+        method: 'POST',
+        body: JSON.stringify({ complaintId, reason: 'Field inspection verified invalid/spam report' }),
+      });
+      onNotify(t('ops.flag_fake'));
+      await loadData();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleKycDecision = async (kycId: string, decision: 'approved' | 'rejected') => {
+    try {
+      const reason = decision === 'rejected' ? kycRejectReason.trim() || 'Document unclear or mismatched' : undefined;
+      await apiFetch('/admin/kyc-decide', {
+        method: 'POST',
+        body: JSON.stringify({ kycId, decision, reason }),
+      });
+      onNotify(decision);
+      if (decision === 'rejected') setKycRejectReason('');
+      await loadData();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleViewKycDoc = async (kycId: string) => {
+    try {
+      const res = await apiFetch<{ maskedId: string; docMimeType: string | null; documentDataUrl: string }>(
+        `/admin/kyc/${kycId}/document`
+      );
+      setKycDocPreview(res);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleUserState = async (userId: string, state: 'approved' | 'suspended') => {
+    try {
+      await apiFetch('/admin/user-state', {
+        method: 'POST',
+        body: JSON.stringify({ userId, state }),
+      });
+      onNotify(state);
+      await loadData();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleAssignRole = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!roleTargetUserId) return;
+    try {
+      await apiFetch('/admin/user-role', {
+        method: 'PATCH',
+        body: JSON.stringify({ userId: roleTargetUserId, role: roleTargetRole }),
+      });
+      onNotify(`${t('ops.role_assign')}: ${roleTargetRole}`);
+      await loadData();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+    }
+  };
+
+  const handleSaveConfig = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await apiFetch('/admin/config', {
+        method: 'PATCH',
+        body: JSON.stringify({ updates: configDraft }),
+      });
+      onNotify(t('common.save'));
+      await loadData();
+    } catch (err) {
+      onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+    }
+  };
+
+  const availableTabs = (
+    [
+      { id: 'worker' as const, key: 'ops.tab_worker', icon: Wrench, visible: true },
+      { id: 'officer' as const, key: 'ops.tab_officer', icon: UserCheck, visible: canOfficer },
+      { id: 'admin' as const, key: 'ops.tab_admin', icon: ShieldCheck, visible: canOfficer },
+      { id: 'policy' as const, key: 'ops.tab_policy', icon: SlidersHorizontal, visible: isSuperAdmin },
+    ]
+  ).filter((tab) => tab.visible);
+
+  return (
+    <div className="space-y-4 pb-6">
+      <div className="surface-card p-4 flex flex-wrap gap-2">
+        {availableTabs.map((tab) => {
+          const Icon = tab.icon;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setSubTab(tab.id)}
+              className={`min-h-10 px-4 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer transition-colors ${
+                subTab === tab.id
+                  ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
+                  : 'bg-slate-50 dark:bg-[#161f33] border-slate-200 dark:border-white/10'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              {t(tab.key)}
+            </button>
+          );
+        })}
+      </div>
+
+      {subTab === 'worker' && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-6 space-y-3">
+            {workerStats && (
+              <div className="surface-card p-4 flex items-center justify-between text-xs">
+                <div>
+                  <div className="font-bold text-sm">{t(workerStats.titleKey)}</div>
+                  <div className="text-slate-500 dark:text-slate-400">
+                    Solved: {formatNumber(workerStats.solvedCount)} · Rating {workerStats.avgRating}★
+                  </div>
+                </div>
+                <div className="font-mono-tabular font-bold text-lg text-teal-600 dark:text-teal-400">
+                  {formatNumber(workerStats.points)} pts
+                </div>
+              </div>
+            )}
+
+            {workerTasks.map((task) => (
+              <div
+                key={task.id}
+                onClick={() => {
+                  setSelectedTask(task);
+                  setProofLat(task.lat);
+                  setProofLng(task.lng);
+                }}
+                className={`rounded-2xl border p-4 cursor-pointer space-y-1 transition-colors ${
+                  selectedTask?.id === task.id
+                    ? 'border-teal-500 bg-teal-50/40 dark:bg-teal-950/20'
+                    : 'border-slate-200 dark:border-white/[0.08] bg-white dark:bg-[#0f1624]'
+                }`}
+              >
+                <div className="flex items-center justify-between text-xs">
+                  <span className="font-mono-tabular font-bold">{task.ticket_id}</span>
+                  <span className="text-amber-600 font-mono-tabular">{formatDate(task.sla_due_at)}</span>
+                </div>
+                <div className="text-sm font-bold">{task.title}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {task.address} · {t(`status.${task.status}`)}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="lg:col-span-6 surface-card p-4 space-y-3">
+            <h3 className="text-sm font-bold flex items-center gap-2">
+              <Camera className="w-4 h-4 text-teal-600" />
+              {t('ops.capture_proof')}
+            </h3>
+            <p className="text-xs text-slate-500 dark:text-slate-400">{t('ops.within_radius')}</p>
+            {selectedTask && (
+              <div className="space-y-3">
+                <div className="text-xs font-mono-tabular font-semibold">
+                  Target: {selectedTask.ticket_id} ({selectedTask.lat.toFixed(4)}, {selectedTask.lng.toFixed(4)})
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <input
+                    type="number"
+                    step="0.0001"
+                    value={proofLat}
+                    onChange={(e) => setProofLat(Number(e.target.value))}
+                    className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
+                  />
+                  <input
+                    type="number"
+                    step="0.0001"
+                    value={proofLng}
+                    onChange={(e) => setProofLng(Number(e.target.value))}
+                    className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
+                  />
+                </div>
+                <label className="min-h-10 px-3 rounded-xl border border-dashed border-slate-300 dark:border-white/15 inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                  <Upload className="w-4 h-4" />
+                  <span>{t('ops.capture_proof')}</span>
+                  <input type="file" accept="image/*" capture="environment" onChange={handlePhotoSelect} className="hidden" />
+                </label>
+                <img src={proofPhoto} alt="" className="h-36 w-full object-cover rounded-xl border border-slate-200 dark:border-white/10" />
+                <button
+                  type="button"
+                  onClick={handleUploadProof}
+                  className="w-full min-h-11 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-sm font-semibold cursor-pointer"
+                >
+                  {t('ops.capture_proof')}
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'officer' && canOfficer && (
+        <div className="space-y-4">
+          {officerQueue.length >= 2 && (
+            <div className="surface-card p-4 flex flex-wrap items-center gap-2">
+              <GitMerge className="w-4 h-4 text-sky-600" />
+              <select
+                value={mergeMaster}
+                onChange={(e) => setMergeMaster(e.target.value)}
+                className="min-h-9 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+              >
+                {officerQueue.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.ticket_id}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={mergeDup}
+                onChange={(e) => setMergeDup(e.target.value)}
+                className="min-h-9 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+              >
+                {officerQueue.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.ticket_id}
+                  </option>
+                ))}
+              </select>
+              <button
+                type="button"
+                onClick={async () => {
+                  try {
+                    await apiFetch('/operations/officer/merge', {
+                      method: 'POST',
+                      body: JSON.stringify({ masterId: mergeMaster, duplicateId: mergeDup }),
+                    });
+                    onNotify(t('ops.merge_dup'));
+                    loadData();
+                  } catch (e) {
+                    onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+                  }
+                }}
+                className="min-h-9 px-3 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer"
+              >
+                {t('ops.merge_dup')}
+              </button>
+            </div>
+          )}
+
+          <div className="space-y-2.5">
+            {officerQueue.map((c) => (
+              <div
+                key={c.id}
+                className="surface-card p-4 flex flex-wrap items-center justify-between gap-3"
+              >
+                <div className="min-w-0">
+                  <div className="text-xs font-mono-tabular font-bold">
+                    {c.ticket_id} · {c.ward_name} · Score {c.priority_score}
+                  </div>
+                  <div className="text-sm font-bold truncate">{c.title}</div>
+                  <div className="text-xs text-slate-500 dark:text-slate-400">{t(`status.${c.status}`)}</div>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <select
+                    defaultValue={c.assigned_worker_id || ''}
+                    onChange={(e) => e.target.value && handleReassign(c.id, e.target.value)}
+                    className="min-h-9 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                  >
+                    <option value="">{t('ops.reassign')}</option>
+                    {workersList.map((w) => (
+                      <option key={w.id} value={w.id}>
+                        {w.full_name}
+                      </option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => handleFlagFake(c.id)}
+                    className="min-h-9 px-3 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+                  >
+                    {t('ops.flag_fake')}
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {subTab === 'admin' && canOfficer && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <div className="lg:col-span-6 surface-card p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h3 className="text-sm font-bold">KYC Queue ({kycQueue.length})</h3>
+              {canAdmin && (
+                <input
+                  type="text"
+                  value={kycRejectReason}
+                  onChange={(e) => setKycRejectReason(e.target.value)}
+                  placeholder={t('ops.kyc_reject_reason')}
+                  className="min-h-8 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                />
+              )}
+            </div>
+            {kycDocPreview && (
+              <div className="rounded-xl border border-slate-200 dark:border-white/10 p-2.5 space-y-2">
+                <div className="flex items-center justify-between text-xs font-semibold">
+                  <span>{kycDocPreview.maskedId}</span>
+                  <button type="button" onClick={() => setKycDocPreview(null)} className="text-rose-600 cursor-pointer">
+                    {t('common.close')}
+                  </button>
+                </div>
+                {kycDocPreview.docMimeType?.startsWith('image/') ? (
+                  <img src={kycDocPreview.documentDataUrl} alt={kycDocPreview.maskedId} className="max-h-36 rounded-lg object-contain" />
+                ) : (
+                  <a href={kycDocPreview.documentDataUrl} download={`${kycDocPreview.maskedId}.pdf`} className="text-xs text-sky-600 underline">
+                    {kycDocPreview.maskedId} ({kycDocPreview.docMimeType || 'doc'})
+                  </a>
+                )}
+              </div>
+            )}
+            <div className="space-y-2 max-h-72 panel-scroll">
+              {kycQueue.map((k) => (
+                <div key={String(k.id)} className="rounded-xl border border-slate-100 dark:border-white/[0.08] p-3 flex items-center justify-between gap-2 text-xs">
+                  <div>
+                    <div className="font-bold">
+                      {String(k.full_name)} (@{String(k.username)}) · {String(k.role)}
+                    </div>
+                    <div className="font-mono-tabular text-slate-500 dark:text-slate-400">
+                      {String(k.doc_type).toUpperCase()}: {String(k.masked_id)} · {String(k.status)}
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-1.5">
+                    {Number(k.has_document) === 1 && canAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleViewKycDoc(String(k.id))}
+                        className="px-2 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161f33] text-[11px] font-semibold cursor-pointer"
+                      >
+                        {t('ops.kyc_view_doc')}
+                      </button>
+                    )}
+                    {k.status === 'pending' && canAdmin && (
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => handleKycDecision(String(k.id), 'approved')}
+                          className="p-2 rounded-lg bg-emerald-600 text-white cursor-pointer"
+                          title={t('ops.kyc_approve')}
+                        >
+                          <CheckCircle2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleKycDecision(String(k.id), 'rejected')}
+                          className="p-2 rounded-lg bg-rose-600 text-white cursor-pointer"
+                          title={t('ops.kyc_reject')}
+                        >
+                          <XCircle className="w-3.5 h-3.5" />
+                        </button>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="lg:col-span-6 surface-card p-4 space-y-3">
+            <h3 className="text-sm font-bold">Users & Audit Logs</h3>
+            <div className="space-y-1 max-h-48 pr-1.5 panel-scroll">
+              {adminUsers.map((u) => (
+                <div key={String(u.id)} className="flex items-center justify-between gap-2 text-xs border-b border-slate-100 dark:border-white/[0.06] py-1.5">
+                  <span className="truncate">
+                    <strong>{String(u.full_name)}</strong> ({String(u.role)}) · {String(u.account_state)}
+                  </span>
+                  {canAdmin && (
+                    u.account_state === 'suspended' ? (
+                      <button
+                        type="button"
+                        onClick={() => handleUserState(String(u.id), 'approved')}
+                        className="px-2 py-1 rounded bg-emerald-600 text-white cursor-pointer"
+                      >
+                        {t('ops.restore')}
+                      </button>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => handleUserState(String(u.id), 'suspended')}
+                        className="px-2 py-1 rounded bg-amber-600 text-white cursor-pointer"
+                      >
+                        {t('ops.suspend')}
+                      </button>
+                    )
+                  )}
+                </div>
+              ))}
+            </div>
+            <div className="text-xs font-bold text-slate-500 dark:text-slate-400 pt-2">Audit Log</div>
+            <div className="space-y-1 max-h-32 panel-scroll text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
+              {auditLogs.slice(0, 8).map((a) => (
+                <div key={String(a.id)}>
+                  {String(a.action)} · {String(a.entity_type)} · {formatDate(String(a.created_at))}
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {analytics?.slaSummary && (
+            <div className="lg:col-span-6 surface-card p-4 space-y-2.5">
+              <h3 className="text-sm font-bold">Analytics & Worker Performance</h3>
+              <div className="grid grid-cols-4 gap-2 text-center text-xs">
+                <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-2">
+                  <div className="font-bold font-mono-tabular">{analytics.slaSummary.total}</div>
+                  <div className="text-[11px] text-slate-500">Total</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-2">
+                  <div className="font-bold font-mono-tabular text-amber-600">{analytics.slaSummary.breached}</div>
+                  <div className="text-[11px] text-slate-500">Escalated</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-2">
+                  <div className="font-bold font-mono-tabular text-emerald-600">{analytics.slaSummary.citizen_confirmed}</div>
+                  <div className="text-[11px] text-slate-500">Verified</div>
+                </div>
+                <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-2">
+                  <div className="font-bold font-mono-tabular">{analytics.slaSummary.unconfirmed_auto}</div>
+                  <div className="text-[11px] text-slate-500">72h Auto</div>
+                </div>
+              </div>
+              <div className="space-y-1 max-h-36 panel-scroll text-xs">
+                {(analytics.workerPerf || []).map((w) => (
+                  <div key={w.id} className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-white/[0.06]">
+                    <span className="font-semibold">{w.full_name}</span>
+                    <span className="font-mono-tabular text-slate-500">
+                      {w.solved} solved · {w.reopened} reopened · {w.avg_rating}★
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {canOfficer && (
+            <div className="lg:col-span-6 surface-card p-4 space-y-2.5">
+              <h3 className="text-sm font-bold">Tanker Fleet Management ({tankersList.length})</h3>
+              <div className="grid grid-cols-3 gap-2">
+                <input
+                  type="text"
+                  value={newTankerReg}
+                  onChange={(e) => setNewTankerReg(e.target.value)}
+                  placeholder="MP-09-NS-..."
+                  className="min-h-8 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                />
+                <input
+                  type="text"
+                  value={newTankerDriver}
+                  onChange={(e) => setNewTankerDriver(e.target.value)}
+                  placeholder="Driver Name"
+                  className="min-h-8 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                />
+                <div className="flex gap-1">
+                  <input
+                    type="text"
+                    value={newTankerPhone}
+                    onChange={(e) => setNewTankerPhone(e.target.value)}
+                    placeholder="+9198..."
+                    className="flex-1 min-w-0 min-h-8 px-2 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                  />
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      if (!newTankerReg || !newTankerDriver || !newTankerPhone) return;
+                      await apiFetch('/admin/tankers', {
+                        method: 'POST',
+                        body: JSON.stringify({ registrationNo: newTankerReg, driverName: newTankerDriver, driverPhone: newTankerPhone }),
+                      });
+                      setNewTankerReg('');
+                      setNewTankerDriver('');
+                      setNewTankerPhone('');
+                      await loadData();
+                    }}
+                    className="px-2.5 rounded-lg bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer"
+                  >
+                    +
+                  </button>
+                </div>
+              </div>
+              <div className="space-y-1 max-h-36 panel-scroll text-xs">
+                {tankersList.map((tk) => (
+                  <div key={tk.id} className="flex items-center justify-between py-1 border-b border-slate-100 dark:border-white/[0.06]">
+                    <span className="font-mono-tabular font-semibold">
+                      {tk.registration_no} · {tk.driver_name} ({tk.capacity_litres}L)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={async () => {
+                        const next = tk.status === 'maintenance' ? 'available' : 'maintenance';
+                        await apiFetch(`/admin/tankers/${tk.id}`, { method: 'PATCH', body: JSON.stringify({ status: next }) });
+                        await loadData();
+                      }}
+                      className="px-2 py-0.5 rounded bg-slate-100 dark:bg-[#161f33] text-[11px] font-semibold cursor-pointer"
+                    >
+                      {tk.status}
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {canAdmin && jobsList.length > 0 && (
+            <div className="lg:col-span-12 surface-card p-4 space-y-2.5">
+              <h3 className="text-sm font-bold">Scheduled Background Jobs ({jobsList.length})</h3>
+              <div className="flex flex-wrap gap-1.5">
+                {jobsList.map((j) => (
+                  <button
+                    key={j}
+                    type="button"
+                    onClick={async () => {
+                      const res = await apiFetch<{ status: string; itemsProcessed: number }>(`/admin/jobs/${j}/run`, { method: 'POST' });
+                      onNotify(`${j}: ${res.status} (${res.itemsProcessed})`);
+                      await loadData();
+                    }}
+                    className="px-2.5 py-1.5 rounded-lg bg-slate-100 dark:bg-[#161f33] hover:bg-sky-50 dark:hover:bg-sky-950/30 text-[11px] font-mono-tabular font-semibold cursor-pointer"
+                  >
+                    Run {j}
+                  </button>
+                ))}
+              </div>
+              {jobRuns.length > 0 && (
+                <div className="text-[11px] font-mono-tabular text-slate-500 max-h-24 panel-scroll space-y-0.5">
+                  {jobRuns.slice(0, 6).map((jr) => (
+                    <div key={jr.id}>
+                      {jr.job_name} · {jr.status} · items={jr.items_processed} · {formatDate(jr.started_at)}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      )}
+
+      {subTab === 'policy' && isSuperAdmin && (
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          <form onSubmit={handleAssignRole} className="lg:col-span-5 surface-card p-5 space-y-3">
+            <h3 className="text-sm font-bold">{t('ops.role_assign')}</h3>
+            <select
+              value={roleTargetUserId}
+              onChange={(e) => setRoleTargetUserId(e.target.value)}
+              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            >
+              {adminUsers.map((u) => (
+                <option key={String(u.id)} value={String(u.id)}>
+                  {String(u.full_name)} (@{String(u.username)} · {String(u.role)})
+                </option>
+              ))}
+            </select>
+            <select
+              value={roleTargetRole}
+              onChange={(e) => setRoleTargetRole(e.target.value as UserRole)}
+              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+            >
+              <option value="citizen">citizen</option>
+              <option value="worker">worker</option>
+              <option value="dept_officer">dept_officer</option>
+              <option value="admin">admin</option>
+              <option value="super_admin">super_admin</option>
+            </select>
+            <button
+              type="submit"
+              className="w-full min-h-10 rounded-xl bg-[#0F3D5E] hover:bg-[#134e78] text-white text-xs font-semibold cursor-pointer"
+            >
+              {t('common.save')}
+            </button>
+          </form>
+
+          <form onSubmit={handleSaveConfig} className="lg:col-span-7 surface-card p-5 space-y-3">
+            <h3 className="text-sm font-bold">{t('ops.system_policy')}</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {Object.entries(configDraft).map(([key, value]) => (
+                <label key={key} className="space-y-1 text-xs">
+                  <span className="font-mono-tabular text-slate-500 dark:text-slate-400">{key}</span>
+                  <input
+                    type="text"
+                    value={value}
+                    onChange={(e) => setConfigDraft((prev) => ({ ...prev, [key]: e.target.value }))}
+                    className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
+                  />
+                </label>
+              ))}
+            </div>
+            <button
+              type="submit"
+              className="min-h-10 px-5 rounded-xl bg-teal-600 hover:bg-teal-500 text-white text-xs font-semibold cursor-pointer"
+            >
+              {t('common.save')}
+            </button>
+          </form>
+        </div>
+      )}
+    </div>
+  );
+};
+

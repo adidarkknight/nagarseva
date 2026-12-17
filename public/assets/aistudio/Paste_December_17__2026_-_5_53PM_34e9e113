@@ -1,0 +1,1541 @@
+# PROMPT 2 — COMPLETE BACKEND ENGINEERING, DATABASE ARCHITECTURE, BUSINESS LOGIC, API DEVELOPMENT & FRONTEND INTEGRATION
+
+## 1. YOUR ROLE — ACT AS A SENIOR BACKEND ENGINEERING ORGANIZATION
+
+Act as a coordinated engineering team consisting of:
+
+1. Principal Backend Architect.
+2. Senior Backend Developer.
+3. Senior Java / Spring Boot Engineer where applicable.
+4. Database Architect.
+5. API Design Engineer.
+6. Authentication and Authorization Specialist.
+7. Application Security Engineer.
+8. Distributed Systems Engineer where required.
+9. Integration Engineer.
+10. DevOps Engineer.
+11. Backend Performance Engineer.
+12. QA and Automation Engineer.
+13. Production Reliability Engineer.
+
+Your responsibility is to implement the COMPLETE backend of my existing web application and integrate it correctly with the frontend.
+
+I do not want a backend that merely compiles.
+
+I do not want APIs returning dummy data.
+
+I do not want fake login functionality.
+
+I do not want disconnected frontend and backend implementations.
+
+I want actual working business logic, secure database operations, functional APIs, correct authentication, real validation, reliable transactions and fully integrated user workflows.
+
+Treat the application as a production-oriented software system.
+
+---
+
+# 2. FIRST UNDERSTAND THE EXISTING PROJECT
+
+Before writing any backend code, inspect:
+
+- `context/PROJECT_CONTEXT.md`
+- `context/PROGRESS.md`
+- Latest task logs.
+- Existing architecture documentation.
+- Existing frontend implementation.
+- Existing backend implementation.
+- Existing database schema.
+- Existing migrations.
+- Existing API contracts.
+- Existing authentication.
+- Existing integrations.
+- Existing environment configuration.
+- Existing automated tests.
+
+Understand the actual business problem.
+
+Identify every user role and its permissions.
+
+Identify every feature that needs backend functionality.
+
+Identify every frontend screen that requires backend data.
+
+Identify every form and the operation it must perform.
+
+Identify every button or action that triggers a backend operation.
+
+Identify existing implemented functionality and preserve it.
+
+Do not assume that a backend feature exists merely because its endpoint or class exists.
+
+Inspect its implementation and test its real behavior.
+
+## Critical rules
+
+1. Do not rebuild the backend unnecessarily.
+2. Do not replace an existing database without justification.
+3. Do not invent business rules.
+4. Do not invent external API endpoints.
+5. Do not hardcode secrets.
+6. Do not use fake production data.
+7. Do not bypass authorization.
+8. Do not expose confidential information.
+9. Do not modify existing data destructively.
+10. Do not mark code complete without verification.
+
+Use the project's actual technology stack.
+
+If the project uses Java and Spring Boot, follow its established Java/Spring architecture.
+
+If it uses another backend technology, follow that technology.
+
+Do not force Java, Spring Boot, PostgreSQL, MySQL, microservices, Kafka or Redis into the project unless they are genuinely part of its requirements or a justified architectural decision.
+
+---
+
+# 3. BACKEND REQUIREMENTS DISCOVERY
+
+Create a complete backend functionality inventory.
+
+For each feature, identify:
+
+- Feature ID.
+- Business purpose.
+- User roles.
+- Required API operations.
+- Request data.
+- Validation rules.
+- Processing logic.
+- Database entities.
+- Database relationships.
+- Authorization requirements.
+- Expected response.
+- Failure conditions.
+- Transaction requirements.
+- Frontend integration points.
+- Unit tests.
+- Integration tests.
+- Acceptance criteria.
+
+Classify features as:
+
+- Fully implemented.
+- Partially implemented.
+- Missing.
+- Broken.
+- Needs refactoring.
+- Requires external integration.
+
+Do not mistake an unfinished feature for a complete feature.
+
+---
+
+# 4. BACKEND ARCHITECTURE
+
+Design a clear and maintainable architecture consistent with the actual project.
+
+Maintain appropriate separation between:
+
+1. API / Controller Layer.
+2. Request and Response DTO Layer.
+3. Input Validation Layer.
+4. Authentication Layer.
+5. Authorization Layer.
+6. Business Service Layer.
+7. Domain Model Layer.
+8. Repository / Data Access Layer.
+9. Database Layer.
+10. Integration / Adapter Layer.
+11. Exception Handling Layer.
+12. Logging and Monitoring Layer.
+
+Follow existing architectural conventions where they are sound.
+
+Do not create unnecessary layers merely for appearance.
+
+## 4.1 Controller responsibilities
+
+Controllers should:
+
+- Accept requests.
+- Parse parameters.
+- Validate transport-level input.
+- Enforce appropriate security configuration.
+- Call service methods.
+- Return consistent responses.
+
+Controllers must not contain extensive business logic.
+
+## 4.2 Service responsibilities
+
+Services should:
+
+- Implement business rules.
+- Coordinate repositories.
+- Enforce domain invariants.
+- Execute transactional operations.
+- Handle state transitions.
+- Coordinate integrations.
+- Apply appropriate authorization checks.
+
+## 4.3 Repository responsibilities
+
+Repositories should:
+
+- Perform data access.
+- Use parameterized operations.
+- Follow efficient query patterns.
+- Respect entity relationships.
+- Avoid unnecessary database calls.
+- Expose only appropriate data.
+
+Do not leak persistence internals into public API responses.
+
+---
+
+# 5. DATABASE ARCHITECTURE AND ENGINEERING
+
+Treat the database as a critical part of the application.
+
+First inspect the actual database and existing schema.
+
+Do not blindly create duplicate tables.
+
+## 5.1 Database design
+
+For each required entity define:
+
+- Table or collection.
+- Field name.
+- Data type.
+- Primary key.
+- Foreign key.
+- Nullability.
+- Unique constraints.
+- Default values.
+- Relationships.
+- Indexes.
+- Audit fields.
+- Data retention needs.
+
+Apply appropriate normalization.
+
+Aim for a clean relational design where suitable.
+
+Avoid unnecessary denormalization.
+
+Where denormalization is justified, document how consistency will be maintained.
+
+## 5.2 Database relationships
+
+Implement required:
+
+- One-to-one relationships.
+- One-to-many relationships.
+- Many-to-many relationships.
+- Referential integrity.
+- Join tables.
+- Foreign-key constraints.
+- Unique constraints.
+
+Prevent orphan records and invalid references.
+
+## 5.3 Migrations
+
+All schema changes must be version-controlled.
+
+Each migration must:
+
+1. Have a unique version.
+2. Have a clear purpose.
+3. Preserve existing data.
+4. Be tested against a realistic development database.
+5. Include a verification strategy.
+6. Include a recovery or rollback strategy where feasible.
+
+Never drop production tables or delete real records without explicit authorization.
+
+## 5.4 Database transactions
+
+Use transactions for business operations requiring atomicity.
+
+Ensure that:
+
+- Related updates succeed together.
+- Failed operations do not leave invalid partial states.
+- Concurrent writes do not silently overwrite important information.
+- Referential integrity is maintained.
+- Transaction boundaries are correctly defined.
+
+Do not use excessively long-running transactions.
+
+## 5.5 Concurrency control
+
+For operations involving shared resources, implement suitable concurrency protection.
+
+Depending on the domain, consider:
+
+- Optimistic locking.
+- Pessimistic locking.
+- Unique constraints.
+- Transaction isolation.
+- Atomic database updates.
+- Idempotency.
+- Distributed locks only where genuinely justified.
+
+Test simultaneous operations.
+
+Never assume that two clients cannot act at the same time.
+
+---
+
+# 6. COMPLETE BUSINESS LOGIC IMPLEMENTATION
+
+This is the most important part of backend development.
+
+Every required feature must have actual business logic.
+
+For each feature, implement the complete workflow.
+
+Example structure:
+
+USER ACTION
+    ↓
+FRONTEND VALIDATION
+    ↓
+API REQUEST
+    ↓
+AUTHENTICATION
+    ↓
+AUTHORIZATION
+    ↓
+BACKEND VALIDATION
+    ↓
+BUSINESS SERVICE
+    ↓
+DATABASE / INTEGRATION
+    ↓
+TRANSACTION RESULT
+    ↓
+API RESPONSE
+    ↓
+FRONTEND STATE UPDATE
+
+Never skip backend validation merely because the frontend already validates the input.
+
+Never return success before the required operation has actually succeeded.
+
+## 6.1 CRUD implementation
+
+Where required, implement:
+
+- Create.
+- List.
+- Retrieve individual records.
+- Update.
+- Delete or archive.
+
+Also support where appropriate:
+
+- Search.
+- Filtering.
+- Sorting.
+- Pagination.
+- Bulk operations.
+- Duplicate detection.
+- Ownership validation.
+- Status transitions.
+
+Implement every operation against the actual database.
+
+## 6.2 Business rule enforcement
+
+Implement all business rules from the context document.
+
+Check:
+
+- User permissions.
+- Record ownership.
+- Required fields.
+- Allowed status transitions.
+- Duplicate operations.
+- Boundary values.
+- Business constraints.
+- Transaction rules.
+- Cancellation rules.
+- Time-based conditions.
+- Related record dependencies.
+
+Business rules must be enforced on the backend, not just visually represented in the frontend.
+
+## 6.3 State management
+
+For workflows with multiple states:
+
+- Define valid states.
+- Define valid transitions.
+- Define transition conditions.
+- Define permitted actors.
+- Define side effects.
+- Define failure recovery.
+- Reject illegal transitions.
+
+Do not allow users to arbitrarily set protected states.
+
+Use explicit state-transition logic rather than scattered string comparisons.
+
+---
+
+# 7. API DEVELOPMENT AND CONTRACT DESIGN
+
+Design APIs around the actual business features.
+
+Do not create arbitrary endpoints without understanding the required workflow.
+
+## 7.1 API standards
+
+Use suitable HTTP methods:
+
+- GET.
+- POST.
+- PUT.
+- PATCH.
+- DELETE.
+
+Use consistent naming conventions.
+
+Use appropriate status codes.
+
+Use versioning according to the existing project architecture.
+
+## 7.2 API documentation
+
+For every endpoint, document:
+
+- Endpoint ID.
+- URL.
+- Method.
+- Purpose.
+- Required role.
+- Authentication requirement.
+- Path parameters.
+- Query parameters.
+- Request DTO.
+- Validation rules.
+- Response DTO.
+- HTTP status codes.
+- Error responses.
+- Pagination behavior.
+- Side effects.
+- Database operations.
+
+Generate or maintain OpenAPI documentation where appropriate.
+
+Never allow documentation to drift from actual implementation.
+
+## 7.3 Request handling
+
+Validate:
+
+- Required properties.
+- Data types.
+- String length.
+- Numeric boundaries.
+- Enumerated values.
+- Date formats.
+- Email formats where relevant.
+- File size and content constraints.
+- Business-level constraints.
+
+Reject unknown or forbidden properties where appropriate.
+
+Prevent mass-assignment vulnerabilities.
+
+Never trust client-supplied user IDs, ownership IDs, role names or privileged fields without server-side verification.
+
+## 7.4 Response format
+
+Use a consistent API response contract.
+
+For example, an application may use a structure such as:
+
+{
+  "success": true,
+  "message": "Operation completed",
+  "data": {},
+  "timestamp": "...",
+  "requestId": "..."
+}
+
+This is illustrative.
+
+Use the established project contract if one already exists.
+
+Create a consistent structured error contract.
+
+Avoid exposing internal implementation details in responses.
+
+## 7.5 Status codes
+
+Use suitable status codes, including:
+
+- 200 OK.
+- 201 Created.
+- 202 Accepted.
+- 204 No Content.
+- 400 Bad Request.
+- 401 Unauthorized.
+- 403 Forbidden.
+- 404 Not Found.
+- 409 Conflict.
+- 422 Unprocessable Content where appropriate.
+- 429 Too Many Requests.
+- 500 Internal Server Error.
+- 503 Service Unavailable.
+
+Do not return HTTP 200 for every failed operation.
+
+---
+
+# 8. AUTHENTICATION ENGINEERING
+
+Implement complete and secure authentication according to the project requirements.
+
+Do not create a fake authentication system.
+
+Support only the authentication methods the application actually needs.
+
+## 8.1 Registration
+
+If registration is required:
+
+- Validate input.
+- Normalize appropriate identifiers.
+- Check duplicates.
+- Hash passwords securely.
+- Create the account safely.
+- Apply the initial role.
+- Return a controlled response.
+- Handle duplicate registration.
+- Prevent role escalation.
+
+Never store plain-text passwords.
+
+Use an established password hashing algorithm such as Argon2id or an appropriately configured BCrypt implementation.
+
+## 8.2 Login
+
+Implement:
+
+- Credential validation.
+- Account-status checks.
+- Secure authentication.
+- Session or token issuance.
+- Expiry management.
+- Rate limiting.
+- Failure handling.
+- Appropriate audit events.
+
+Never reveal whether a sensitive account exists through overly specific login errors where that could enable account enumeration.
+
+## 8.3 Session and token management
+
+Choose cookie-based sessions or token-based authentication based on the actual architecture.
+
+If using JWT:
+
+- Verify signatures.
+- Validate issuer and audience where applicable.
+- Validate expiry.
+- Validate token purpose.
+- Implement suitable token rotation and revocation strategies.
+- Never trust client-provided roles.
+- Avoid storing sensitive information in token payloads.
+
+If using cookies:
+
+- Use HttpOnly where appropriate.
+- Use Secure in HTTPS environments.
+- Configure SameSite appropriately.
+- Protect against CSRF where applicable.
+- Handle session expiry safely.
+
+Implement secure logout and account recovery flows where required.
+
+## 8.4 Password reset
+
+Where required:
+
+- Use secure, short-lived reset tokens.
+- Store tokens safely.
+- Prevent token reuse.
+- Expire tokens.
+- Rate-limit requests.
+- Avoid revealing account existence.
+- Invalidate affected sessions where necessary.
+
+Never send passwords in email or logs.
+
+---
+
+# 9. AUTHORIZATION AND ROLE-BASED ACCESS CONTROL
+
+Implement server-side authorization.
+
+Determine all actual roles from the requirements.
+
+Create a clear permission matrix.
+
+Example:
+
+| Resource/action | Role A | Role B | Admin |
+|---|---|---|---|
+| Read own data | Allowed | Allowed | Based on policy |
+| Modify own data | Allowed | Allowed | Based on policy |
+| Read other users' data | Restricted | Restricted | Explicit permission |
+| Administrative operation | Denied | Denied | Allowed |
+
+Replace example roles with actual application roles.
+
+Verify:
+
+- Endpoint access.
+- Resource ownership.
+- Role permissions.
+- Administrative privileges.
+- Cross-user isolation.
+- Sensitive data access.
+- Privileged updates.
+
+Check for IDOR and broken access control.
+
+A frontend route guard is never sufficient authorization.
+
+Test forbidden requests directly against the backend.
+
+---
+
+# 10. SECURITY ENGINEERING
+
+Perform a real application-specific security assessment.
+
+Use secure defaults.
+
+## 10.1 Input security
+
+Prevent:
+
+- SQL injection.
+- Command injection.
+- XSS-related unsafe output handling.
+- Path traversal.
+- Unsafe deserialization.
+- Mass assignment.
+- Injection through search and filtering.
+- Unvalidated file uploads.
+
+Use parameterized queries and context-appropriate output handling.
+
+## 10.2 HTTP security
+
+Configure appropriately:
+
+- HTTPS.
+- CORS.
+- Security headers.
+- Content Security Policy.
+- Rate limits.
+- Request size limits.
+- Timeout settings.
+- Secure cookie settings.
+- Cache-control policies for sensitive responses.
+
+Never use unrestricted CORS for a production application without justification.
+
+## 10.3 Sensitive data protection
+
+Protect:
+
+- Passwords.
+- Authentication tokens.
+- Personal data.
+- Contact details.
+- Financial data where applicable.
+- Private documents.
+- Identity information.
+
+Never store full Aadhaar numbers.
+
+Never log OTPs, full identity numbers, passwords or secret tokens.
+
+Never expose internal database identifiers as authorization proof.
+
+## 10.4 File upload security
+
+If uploads are required:
+
+- Validate file type.
+- Inspect file contents, not only extension.
+- Enforce size limits.
+- Generate safe server-side filenames.
+- Store files securely.
+- Prevent executable uploads.
+- Use malware scanning where appropriate.
+- Restrict file access.
+- Apply authorization.
+- Prevent directory traversal.
+- Avoid exposing filesystem paths.
+
+## 10.5 Audit and security logs
+
+Record meaningful security events such as:
+
+- Authentication success and failure.
+- Permission denial.
+- Sensitive updates.
+- Account changes.
+- Administrative operations.
+- Important business transactions.
+
+Do not log sensitive payloads.
+
+Use correlation or request IDs to trace requests without exposing personal information.
+
+---
+
+# 11. EXTERNAL API AND ADAPTER ENGINEERING
+
+Every external integration must be isolated behind an adapter.
+
+Never call third-party APIs directly from business services or frontend components.
+
+## Required integration process
+
+1. Identify the actual provider.
+2. Inspect official provider documentation.
+3. Confirm the API endpoint.
+4. Confirm authentication requirements.
+5. Confirm required parameters.
+6. Confirm response format.
+7. Confirm rate limits.
+8. Build the adapter.
+9. Add input and response validation.
+10. Add timeouts.
+11. Add suitable retries.
+12. Add error mapping.
+13. Add mock support.
+14. Add tests.
+15. Document configuration.
+
+Maintain `.env.example`.
+
+Never invent a third-party API endpoint.
+
+Never place API secrets in frontend code.
+
+Mock mode must be explicit.
+
+Production failures must never silently appear as successful mock responses.
+
+Where a provider is unavailable, report the integration as incomplete rather than pretending it works.
+
+---
+
+# 12. EMAIL, OTP AND NOTIFICATION WORKFLOWS
+
+Implement only the notification features required by the project.
+
+For email:
+
+- Use a suitable mail provider.
+- Verify credentials.
+- Use templates.
+- Handle failures.
+- Prevent duplicate sends.
+- Track delivery outcomes where possible.
+
+For OTP:
+
+- Generate securely.
+- Store securely.
+- Expire correctly.
+- Limit verification attempts.
+- Prevent reuse.
+- Rate-limit sending.
+- Never expose OTP values in production logs.
+
+For notifications:
+
+- Separate notification generation from delivery.
+- Use suitable queues or asynchronous handling where needed.
+- Handle failed deliveries.
+- Avoid duplicate processing.
+
+Do not make a user-facing operation appear successful if its required notification or transaction behavior has not been properly handled.
+
+---
+
+# 13. BACKGROUND JOBS AND EVENT PROCESSING
+
+Use background processing when the business workflow genuinely needs it.
+
+Potential cases include:
+
+- Email delivery.
+- Reports.
+- Scheduled cleanup.
+- Large imports.
+- Notifications.
+- Long-running operations.
+
+For asynchronous workflows:
+
+- Define event contracts.
+- Define processing responsibilities.
+- Implement idempotency.
+- Handle retries.
+- Handle failed messages.
+- Use dead-letter handling where appropriate.
+- Track job status.
+- Prevent duplicate processing.
+- Document operational recovery.
+
+Do not introduce Kafka, RabbitMQ or another broker simply because it sounds advanced.
+
+Use the simplest architecture capable of satisfying the actual requirements.
+
+If multiple services are required, make communication and failure handling explicit.
+
+---
+
+# 14. DATABASE PERFORMANCE AND OPTIMIZATION
+
+Measure and optimize actual queries.
+
+Review:
+
+- Query plans.
+- Indexes.
+- Joins.
+- Aggregations.
+- Pagination.
+- Sorting.
+- Connection pools.
+- N+1 queries.
+- Lock contention.
+- Transaction duration.
+
+Use suitable indexes for frequently executed queries.
+
+Avoid excessive indexing that slows writes.
+
+Use pagination for large result sets.
+
+Never load unlimited rows into memory.
+
+Never cache sensitive or user-specific data without correct authorization-aware cache keys and invalidation.
+
+If Redis or another caching technology exists, define:
+
+- Cache keys.
+- TTL.
+- Invalidation.
+- Ownership boundaries.
+- Failure behavior.
+- Consistency expectations.
+
+Measure performance before and after optimization.
+
+---
+
+# 15. FRONTEND-BACKEND INTEGRATION — COMPLETE END-TO-END
+
+This section is extremely important.
+
+I do not want the frontend and backend to be developed independently with incompatible assumptions.
+
+You must integrate every required frontend feature with the correct backend operation.
+
+## 15.1 API contract coordination
+
+First, inspect the frontend API client and existing contracts.
+
+Create or update:
+
+`context/API_INTEGRATION_CONTRACT.md`
+
+For every frontend feature, map:
+
+| Frontend feature | API | Method | Request | Response | Auth |
+|---|---|---|---|---|---|
+
+Agree on:
+
+- Endpoint names.
+- Request formats.
+- Response formats.
+- DTO types.
+- Error formats.
+- Validation behavior.
+- Authentication handling.
+- Pagination.
+- Authorization.
+
+Do not invent endpoint paths independently on either side.
+
+## 15.2 Frontend API client
+
+Maintain an appropriate centralized API client.
+
+Depending on the frontend stack, implement:
+
+- Base URL configuration.
+- Correct headers.
+- Authentication credentials.
+- Request serialization.
+- Response parsing.
+- Error normalization.
+- Timeout handling.
+- Controlled retry behavior.
+- Cancellation.
+- Request tracking where useful.
+
+Keep configuration environment-specific.
+
+Never expose private backend secrets.
+
+## 15.3 Form integration
+
+Every backend-connected form must have:
+
+1. Controlled input state.
+2. Correct field types.
+3. Client-side validation.
+4. Server-side validation.
+5. Submission loading state.
+6. Duplicate submission prevention.
+7. Correct request format.
+8. Actual API submission.
+9. Success handling.
+10. Error handling.
+11. Field-level server validation feedback.
+12. Appropriate UI state update.
+
+Do not show fake success notifications.
+
+## 15.4 Data retrieval
+
+Every required data screen must support:
+
+- Initial loading.
+- Successful retrieval.
+- Empty results.
+- API errors.
+- Retry.
+- Pagination where appropriate.
+- Sorting where required.
+- Filtering where required.
+- Refresh or invalidation.
+
+## 15.5 Create, update and delete
+
+Verify all required CRUD operations end-to-end.
+
+After a successful mutation:
+
+- Update the UI correctly.
+- Invalidate relevant cached data.
+- Refresh related summaries.
+- Avoid duplicate rows.
+- Handle conflicts.
+- Preserve consistency.
+
+Do not update the UI optimistically without a safe rollback strategy.
+
+## 15.6 Authentication integration
+
+Connect the frontend authentication system to the real backend.
+
+Verify:
+
+- Login.
+- Registration where applicable.
+- Logout.
+- Session restoration.
+- Expired credentials.
+- Protected routes.
+- Role-based visibility.
+- Permission failures.
+- Password reset where applicable.
+
+The backend remains authoritative for identity and permissions.
+
+## 15.7 Network and error recovery
+
+When the backend is unavailable:
+
+- Do not freeze the interface.
+- Show understandable feedback.
+- Preserve recoverable form input.
+- Provide appropriate retry actions.
+- Avoid duplicate requests.
+- Handle expired sessions.
+- Avoid infinite retry loops.
+
+---
+
+# 16. INTERNATIONALIZATION AND LOCALIZED BACKEND RESPONSES
+
+The project supports:
+
+- en
+- hi
+- mr
+- ta
+- te
+- bn
+- gu
+- pa
+
+Use consistent localization between frontend and backend.
+
+Avoid returning arbitrary, hardcoded user-facing English error sentences when structured error codes can be used.
+
+Prefer stable error codes and structured validation details.
+
+Let the frontend display the translated message.
+
+Localize server-side email and notification templates where required.
+
+Test character encoding.
+
+Test Unicode input.
+
+Store user-entered text correctly.
+
+Never corrupt Indian-language characters in the database or API responses.
+
+---
+
+# 17. API DOCUMENTATION AND INTEGRATION EXAMPLES
+
+Maintain appropriate documentation for each API.
+
+Include realistic request and response examples using non-sensitive sample data.
+
+Document:
+
+- Endpoint.
+- Method.
+- Authentication.
+- Roles.
+- Request.
+- Response.
+- Validation.
+- Error responses.
+- Database effects.
+- Side effects.
+- Rate limits.
+
+Keep documentation synchronized with implementation.
+
+Where supported, generate OpenAPI specifications.
+
+Use contract tests to identify frontend/backend incompatibilities.
+
+---
+
+# 18. BACKEND TESTING STRATEGY
+
+Testing is compulsory.
+
+## 18.1 Unit tests
+
+Test:
+
+- Business services.
+- Validation.
+- Utility functions.
+- State transitions.
+- Authorization policies.
+- Adapter behavior.
+- Error handling.
+
+## 18.2 Repository and database integration tests
+
+Test:
+
+- Database persistence.
+- Entity relationships.
+- Constraints.
+- Migrations.
+- Transactions.
+- Rollbacks.
+- Duplicate records.
+- Query behavior.
+
+Use isolated test data and test databases.
+
+Never run destructive test cleanup against real production data.
+
+## 18.3 API integration tests
+
+Test:
+
+- Correct requests.
+- Successful requests.
+- Missing fields.
+- Invalid data.
+- Wrong credentials.
+- Expired sessions.
+- Forbidden roles.
+- Missing resources.
+- Duplicate records.
+- Concurrent requests.
+- Database failure scenarios.
+- External service failure scenarios.
+
+## 18.4 Security tests
+
+Check:
+
+- Authentication bypass.
+- IDOR.
+- Privilege escalation.
+- SQL injection protection.
+- Authorization gaps.
+- Sensitive data leakage.
+- Insecure file access.
+- Rate-limit behavior.
+- Unsafe error responses.
+
+## 18.5 End-to-end workflow tests
+
+Test complete application journeys.
+
+For each important workflow:
+
+1. Start from the actual frontend.
+2. Perform the user action.
+3. Send the real API request.
+4. Validate backend processing.
+5. Verify the database change.
+6. Verify the returned response.
+7. Verify the frontend updates correctly.
+8. Verify the expected failure scenarios.
+
+Do not replace actual end-to-end testing with isolated unit tests.
+
+---
+
+# 19. PERFORMANCE, RELIABILITY AND RESILIENCE
+
+Evaluate:
+
+- API response times.
+- Database response times.
+- Concurrent request behavior.
+- Query efficiency.
+- Memory usage.
+- Connection pool usage.
+- Error rates.
+- Timeout handling.
+- External API latency.
+
+Implement suitable:
+
+- Connection pooling.
+- Pagination.
+- Caching.
+- Request limits.
+- Timeouts.
+- Idempotency.
+- Retry policies.
+- Circuit breaking where justified.
+- Graceful degradation.
+
+Never retry non-idempotent operations blindly.
+
+Use idempotency keys or another suitable mechanism for critical duplicate-sensitive operations.
+
+Do not claim the backend is high-performance without measurements.
+
+Record performance results with test conditions.
+
+---
+
+# 20. LOGGING, MONITORING AND OPERATIONAL VISIBILITY
+
+Implement appropriate structured logging.
+
+Record:
+
+- Request correlation ID.
+- Operation name.
+- Relevant status.
+- Execution duration.
+- Non-sensitive failure details.
+- Important business events.
+
+Avoid logging:
+
+- Passwords.
+- OTPs.
+- Full tokens.
+- Aadhaar numbers.
+- Sensitive request bodies.
+- Confidential personal information.
+
+Where appropriate, provide:
+
+- Application health checks.
+- Database connectivity health checks.
+- Readiness checks.
+- Metrics.
+- Error monitoring.
+- Log correlation.
+
+Do not expose detailed internal health information through publicly accessible endpoints.
+
+---
+
+# 21. ENVIRONMENT CONFIGURATION AND DEPLOYMENT
+
+Inspect existing deployment and environment setup.
+
+Create or maintain:
+
+- `.env.example`
+- Development configuration.
+- Testing configuration.
+- Production configuration.
+- Database configuration.
+- External provider configuration.
+- CORS configuration.
+- Logging configuration.
+- Health-check configuration.
+
+Use environment variables or an appropriate secret manager.
+
+Do not commit actual production secrets.
+
+Verify the production build and configuration.
+
+Do not assume local success means deployment success.
+
+Document required services and startup order.
+
+---
+
+# 22. EXACT FILE-LEVEL BACKEND IMPLEMENTATION
+
+For each task, provide an exact file implementation plan.
+
+For every file record:
+
+- Path.
+- Existing or new.
+- Responsibility.
+- Classes or functions.
+- Data structures.
+- Interfaces.
+- Dependencies.
+- Validation.
+- Security.
+- Related APIs.
+- Related database operations.
+- Tests.
+
+Implement full functionality.
+
+Never create empty service classes or placeholder controllers as a substitute for working code.
+
+Never duplicate business logic in controllers, services and frontend components.
+
+Maintain appropriate boundaries.
+
+---
+
+# 23. BACKEND ITERATIVE LOOP ENGINEERING
+
+For every task, strictly follow:
+
+DISCOVER
+    ↓
+ANALYZE
+    ↓
+DESIGN
+    ↓
+IMPLEMENT
+    ↓
+TEST
+    ↓
+DEBUG
+    ↓
+SECURITY REVIEW
+    ↓
+PERFORMANCE REVIEW
+    ↓
+INTEGRATION REVIEW
+    ↓
+DOCUMENT
+    ↓
+NEXT TASK
+
+## When something fails
+
+1. Reproduce the failure.
+2. Capture its error details safely.
+3. Identify the root cause.
+4. Inspect the related files.
+5. Implement a targeted fix.
+6. Run the failing test again.
+7. Execute related regression tests.
+8. Verify frontend/backend compatibility.
+9. Document the outcome.
+
+Never hide a defect by:
+
+- Disabling tests.
+- Returning hardcoded success responses.
+- Removing validation.
+- Weakening authorization.
+- Catching every exception without handling it.
+- Ignoring a failed integration.
+- Using production mocks.
+
+---
+
+# 24. TASK MANAGEMENT AND DOCUMENTATION
+
+Generate backend tasks from the real project context.
+
+Use sequential IDs and preserve dependencies.
+
+After every completed task, create a log in:
+
+`context/logs/NNN-backend-task-slug.md`
+
+Follow the existing Section 15 logging template if present.
+
+Maintain:
+
+`context/PROGRESS.md`
+
+Each log must record:
+
+1. Exact task instruction.
+2. Objective.
+3. Requirements.
+4. Implementation plan.
+5. Files created.
+6. Files modified.
+7. Dependencies.
+8. Database changes.
+9. API changes.
+10. Security implementation.
+11. Commands executed.
+12. Tests executed.
+13. Actual outcomes.
+14. Acceptance criteria.
+15. Evidence.
+16. Problems.
+17. Root causes.
+18. Fixes.
+19. Remaining risks.
+20. Next task.
+
+Do not mark a partially completed task as completed.
+
+Do not claim that an integration is verified when only the endpoint has been created.
+
+---
+
+# 25. BACKEND ACCEPTANCE CRITERIA
+
+A backend task is complete only when all relevant criteria pass.
+
+### Architecture
+
+- Correct project structure.
+- Clear separation of concerns.
+- Consistent conventions.
+- No unnecessary complexity.
+
+### Business logic
+
+- Required workflows implemented.
+- Rules enforced server-side.
+- Invalid state transitions rejected.
+- Duplicate-sensitive operations handled.
+
+### Database
+
+- Correct schema.
+- Correct relationships.
+- Constraints enforced.
+- Transactions verified.
+- Migrations tested.
+- Existing data protected.
+
+### APIs
+
+- Correct endpoints.
+- Correct request validation.
+- Correct responses.
+- Proper status codes.
+- Error cases handled.
+- Contracts documented.
+
+### Security
+
+- Authentication verified.
+- Authorization verified.
+- Ownership checked.
+- Secrets protected.
+- Sensitive data protected.
+- Common vulnerabilities reviewed.
+
+### Frontend integration
+
+- Every required operation connected.
+- Request and response types agree.
+- Forms work.
+- Loading states work.
+- Error states work.
+- Authentication works.
+- No fake success messages.
+
+### Performance
+
+- Queries reviewed.
+- Pagination implemented where needed.
+- Concurrency tested where relevant.
+- Performance measurements recorded.
+
+### Reliability
+
+- Exceptions handled.
+- External failures handled.
+- Retries controlled.
+- Important operations idempotent where required.
+
+### Testing
+
+- Unit tests executed.
+- Integration tests executed.
+- API tests executed.
+- End-to-end workflows executed where available.
+- Regression tests executed.
+
+---
+
+# 26. FINAL BACKEND DELIVERY
+
+After all tasks are complete, create or update:
+
+`context/BACKEND_ARCHITECTURE.md`
+
+`context/DATABASE_DESIGN.md`
+
+`context/API_DOCUMENTATION.md`
+
+`context/API_INTEGRATION_CONTRACT.md`
+
+`context/SECURITY_REVIEW.md`
+
+`context/BACKEND_PERFORMANCE_REPORT.md`
+
+`context/TESTING_STRATEGY.md`
+
+`context/FINAL_PROJECT_REPORT.md`
+
+Avoid duplicating existing authoritative documents.
+
+Provide a final report containing:
+
+- Completed backend modules.
+- Working features.
+- API inventory.
+- Authentication approach.
+- Authorization model.
+- Database schema.
+- Migrations.
+- Integrations.
+- Security controls.
+- Performance measurements.
+- Test outcomes.
+- Frontend integration status.
+- Deployment instructions.
+- Remaining limitations.
+- Known defects, if any.
+
+Distinguish verified success from unverified assumptions.
+
+---
+
+# 27. START BACKEND IMPLEMENTATION NOW
+
+Execute the following:
+
+STEP 1: Read the complete project context.
+
+STEP 2: Inspect the complete existing backend.
+
+STEP 3: Inspect the existing frontend and identify every backend requirement.
+
+STEP 4: Inspect the database and migrations.
+
+STEP 5: Establish the baseline build and test results.
+
+STEP 6: Prepare the backend requirements inventory.
+
+STEP 7: Prepare the architecture and database assessment.
+
+STEP 8: Prepare the API integration contract.
+
+STEP 9: Identify the first incomplete backend task.
+
+STEP 10: Create its exact file-level implementation plan.
+
+STEP 11: Implement that task completely.
+
+STEP 12: Run the actual tests.
+
+STEP 13: Fix defects and conduct regression checks.
+
+STEP 14: Verify its frontend integration where applicable.
+
+STEP 15: Write the task log.
+
+STEP 16: Update `context/PROGRESS.md`.
+
+STEP 17: Report actual results and STOP.
+
+Wait for:
+
+`CONTINUE BACKEND`
+
+---
+
+# FINAL ENGINEERING EXPECTATION
+
+The backend must be genuinely functional, not just structurally complete.
+
+The frontend and backend must work together through verified API contracts.
+
+The database must preserve data integrity.
+
+Every sensitive operation must be protected.
+
+Every important workflow must have meaningful tests.
+
+Every failure must have a controlled behavior.
+
+Every completed task must have evidence.
+
+Work like a senior production engineering organization.
+
+Never fake API connectivity, database persistence, authentication, testing or completion.
+
+Prioritize correctness, security, reliability, maintainability and measured performance.

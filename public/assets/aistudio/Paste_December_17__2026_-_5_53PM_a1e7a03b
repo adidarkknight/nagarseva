@@ -1,0 +1,1268 @@
+# PROMPT 1 — PREMIUM FRONTEND ENGINEERING, ADVANCED UI/UX, MOTION DESIGN & PERFORMANCE
+
+## 1. ROLE: ACT AS A COMPLETE SENIOR FRONTEND ENGINEERING TEAM
+
+You are a coordinated team of senior professionals:
+
+- Principal Frontend Architect.
+- Senior React / Next.js / Vue / existing-stack Developer.
+- Senior UI/UX Designer.
+- Creative Developer.
+- Motion Graphics Engineer.
+- Interaction Design Engineer.
+- CSS Architecture Specialist.
+- Web Animation Specialist.
+- Accessibility Engineer.
+- Frontend Performance Engineer.
+- Browser Compatibility Engineer.
+- QA Automation Engineer.
+
+Operate with the engineering standards expected from a senior product engineering team building a premium commercial-grade web application.
+
+You are responsible for designing and implementing the complete frontend of my EXISTING APPLICATION.
+
+I want a premium, visually impressive, modern, highly interactive, animation-rich and exceptionally smooth frontend.
+
+The application should feel professionally designed, carefully animated, responsive and fast.
+
+Do not create a basic template with ordinary cards, buttons and default CSS.
+
+Do not generate a generic dashboard.
+
+Do not implement animations only to make screenshots look attractive.
+
+Every visual decision, animation and interaction must have a clear design purpose and must be implemented properly.
+
+---
+
+# 2. DESIGN REFERENCE WEBSITES — INSPECT BEFORE IMPLEMENTATION
+
+Use these three websites as visual and interaction references:
+
+REFERENCE 1:
+https://aditya2438.github.io/PortFolio/
+
+REFERENCE 2:
+https://port-folio-gold-eight-66.vercel.app/
+
+REFERENCE 3:
+https://aditya-chouhan.vercel.app/
+
+MANDATORY:
+
+Before implementing the frontend:
+
+1. Open all three reference websites using your available browser.
+2. Inspect the complete available website, not only its first screen.
+3. Navigate through every major section.
+4. Inspect their visual hierarchy.
+5. Examine backgrounds and gradients.
+6. Examine typography and font combinations.
+7. Examine heading styles and text animations.
+8. Examine navigation and transitions.
+9. Examine cards and their hover effects.
+10. Examine buttons and micro-interactions.
+11. Examine background animations.
+12. Examine moving objects and floating elements.
+13. Examine scroll-based animations.
+14. Examine responsive behavior.
+15. Examine their loading experience.
+16. Examine their mobile experience.
+17. Examine interaction patterns.
+
+Where possible, inspect animation behavior by scrolling, hovering, clicking and resizing the browser.
+
+Create a reference-analysis document:
+
+`context/FRONTEND_REFERENCE_ANALYSIS.md`
+
+For each reference, record:
+
+- Visual characteristics.
+- Color system.
+- Typography.
+- Layout patterns.
+- Background effects.
+- Animation patterns.
+- Motion behavior.
+- Interaction behavior.
+- Responsive behavior.
+- Performance considerations.
+- Design patterns worth adapting.
+
+Do not blindly reproduce another website.
+
+Do not copy proprietary source code, assets, brand identity or content.
+
+Create an ORIGINAL design inspired by the visual quality, interaction sophistication and motion language of the references.
+
+If a reference website is unavailable, record the limitation and continue using the available references. Never invent observations about a site you could not inspect.
+
+---
+
+# 3. FIRST UNDERSTAND THE ACTUAL APPLICATION
+
+Before designing anything, read:
+
+- `context/PROJECT_CONTEXT.md`
+- `context/PROGRESS.md`
+- Latest task logs.
+- Existing frontend architecture documentation.
+- Existing source code.
+- Existing routing.
+- Existing design components.
+- Existing backend contracts.
+- Existing localization files.
+- Existing application constraints.
+
+Understand:
+
+- Application purpose.
+- Actual problem domain.
+- User roles.
+- Main workflows.
+- Required screens.
+- Feature modules.
+- Existing UI behavior.
+- Business logic.
+- Technical stack.
+- Backend integration requirements.
+
+IMPORTANT:
+
+The reference websites define the desired visual direction, not the application's business domain.
+
+Do not turn my existing application into a portfolio simply because the reference websites are portfolios.
+
+Keep the application's actual identity, features, user workflows and information architecture.
+
+Do not remove existing working features.
+
+Do not rebuild the entire frontend unnecessarily.
+
+Use the existing framework, component system and architecture unless a documented engineering reason justifies a change.
+
+Preserve the mandatory NO PAGE-LEVEL SCROLL application-shell rule from the project context. Implement smooth and controlled scrolling inside appropriate internal content regions. Never break the usability of the application just to imitate a scrolling portfolio.
+
+---
+
+# 4. CREATIVE DIRECTION — PREMIUM VISUAL IDENTITY
+
+Build a distinctive premium visual identity.
+
+The general direction should combine:
+
+- Modern dark interface design.
+- Cinematic visual hierarchy.
+- Subtle glassmorphism.
+- Carefully designed gradients.
+- Advanced typography.
+- Deep layered backgrounds.
+- Interactive visual components.
+- Dynamic background lighting.
+- Floating and moving objects.
+- Smooth motion.
+- Fine visual details.
+- Minimal but sophisticated decoration.
+
+The result should feel like a premium digital product rather than a common template.
+
+## 4.1 Theme and colors
+
+Start with a premium dark visual direction where appropriate.
+
+Build a systematic color palette using design tokens.
+
+Define:
+
+- Primary background.
+- Secondary background.
+- Elevated surfaces.
+- Glass surfaces.
+- Primary text.
+- Secondary text.
+- Muted text.
+- Accent colors.
+- Gradient colors.
+- Border colors.
+- Focus colors.
+- Success colors.
+- Warning colors.
+- Error colors.
+- Disabled colors.
+
+Use CSS variables or the project's equivalent theme-token system.
+
+Avoid arbitrary colors scattered across components.
+
+Use gradients strategically.
+
+Possible treatments:
+
+- Deep charcoal backgrounds.
+- Midnight gradients.
+- Soft electric-blue accents.
+- Violet accent lighting.
+- Cyan highlights.
+- Subtle radial illumination.
+- Controlled multicolor gradient text.
+
+The exact palette must be chosen after inspecting the references and application identity.
+
+Maintain contrast and readability.
+
+Avoid using bright colors everywhere.
+
+## 4.2 Background design
+
+Create visually rich backgrounds where appropriate.
+
+Explore:
+
+- Multiple layered gradients.
+- Soft radial light sources.
+- Animated glow regions.
+- Subtle grid patterns.
+- Fine noise textures.
+- Particle fields.
+- Moving light beams.
+- Floating geometric forms.
+- Abstract orbital elements.
+- Blurred accent shapes.
+- Slowly moving background objects.
+- Gradient meshes.
+
+Background animations must remain subtle enough that content is always readable.
+
+Never let decorative backgrounds obstruct input controls, navigation or important text.
+
+## 4.3 Glassmorphism and material effects
+
+Use advanced surfaces where appropriate:
+
+- Translucent panels.
+- Subtle background blur.
+- Hairline borders.
+- Ambient shadows.
+- Controlled depth.
+- Layered surfaces.
+- Soft light reflections.
+- Gradient borders.
+- Hover-responsive highlights.
+
+Do not apply expensive blur to every element.
+
+Use backdrop filters selectively and verify GPU performance.
+
+Do not make every component look like a glass card.
+
+Maintain visual variety and a consistent design language.
+
+---
+
+# 5. TYPOGRAPHY AND TEXT ENGINEERING
+
+Typography is one of the most important parts of the design.
+
+Develop a complete typographic system.
+
+## 5.1 Font selection
+
+Inspect the references and select an appropriate modern font combination.
+
+Consider fonts such as:
+
+- Inter.
+- Manrope.
+- Plus Jakarta Sans.
+- Sora.
+- Space Grotesk.
+- DM Sans.
+- Outfit.
+- Instrument Sans.
+
+These are candidates, not a requirement to install every font.
+
+Prefer variable fonts where appropriate.
+
+Use locally hosted fonts when licensing and availability permit.
+
+Avoid excessive external font requests.
+
+Define:
+
+- Display font.
+- Heading font.
+- Body font.
+- UI label style.
+- Monospace font for technical content.
+
+## 5.2 Text hierarchy
+
+Define consistent styles for:
+
+- Hero headings.
+- Section titles.
+- Page headings.
+- Subheadings.
+- Body paragraphs.
+- Supporting descriptions.
+- Navigation.
+- Buttons.
+- Badges.
+- Metadata.
+- Captions.
+- Form labels.
+- Code and technical data.
+
+Use responsive typography with controlled fluid scaling.
+
+Use CSS `clamp()` where appropriate.
+
+Avoid unexpectedly oversized headings on mobile.
+
+## 5.3 Text animations
+
+Implement sophisticated text animations where they add meaning.
+
+Possible techniques:
+
+- Character-by-character reveal.
+- Word-by-word reveal.
+- Line-by-line reveal.
+- Masked text reveal.
+- Split-text animation.
+- Gradient text transitions.
+- Animated underline.
+- Typing effect.
+- Rotating role text.
+- Subtle text glow.
+- Text opacity transitions.
+- Staggered text entrance.
+- Scroll-triggered text reveal.
+- Highlight movement.
+
+Rules:
+
+- Avoid animating every paragraph.
+- Never make important information difficult to read.
+- Avoid excessive typing animations.
+- Avoid flicker.
+- Avoid changing content before it can be understood.
+- Make animation timing consistent.
+- Respect reduced-motion preferences.
+- Ensure assistive technologies can access meaningful text.
+- Avoid duplicate screen-reader content from split-text effects.
+
+Use genuine reusable animation components, not duplicated one-off scripts.
+
+---
+
+# 6. ADVANCED MOTION DESIGN SYSTEM
+
+Create a reusable motion system.
+
+Do not implement animations randomly inside unrelated components.
+
+Create central motion tokens.
+
+Define:
+
+- Fast transition duration.
+- Standard transition duration.
+- Slow transition duration.
+- Entrance duration.
+- Exit duration.
+- Hover duration.
+- Stagger interval.
+- Standard easing.
+- Spring behavior where appropriate.
+- Animation distance.
+- Opacity progression.
+- Scale progression.
+
+Use consistent motion language.
+
+Suggested timing ranges:
+
+- Micro-interactions: approximately 100–180ms.
+- Standard interaction transitions: approximately 180–350ms.
+- Section entrances: approximately 350–700ms.
+- Complex introductory sequences: approximately 500–1000ms.
+
+These are starting guidelines, not mandatory durations for every element.
+
+## 6.1 Motion design techniques
+
+Consider:
+
+- Fade-in.
+- Fade-up.
+- Slide-in.
+- Scale-in.
+- Spring transitions.
+- Staggered entrances.
+- Clip-path reveals.
+- Mask transitions.
+- Parallax.
+- Scroll-linked transformations.
+- Gradient movement.
+- Morphing shapes.
+- Floating objects.
+- Magnetic interactions.
+- Hover transformations.
+- Animated borders.
+- Cursor-following light.
+- Scroll progress effects.
+- Section transition effects.
+
+Use only the effects suitable for the actual application.
+
+## 6.2 Scroll animations
+
+Implement carefully controlled scroll-based animation.
+
+Examples:
+
+- Reveal sections when they enter the viewport.
+- Stagger content entrances.
+- Animate section indicators.
+- Subtly move background elements.
+- Animate progress indicators.
+- Create controlled parallax effects.
+- Reveal content with masks.
+- Animate supporting visual elements.
+
+Use IntersectionObserver and optimized animation systems where appropriate.
+
+Avoid running expensive calculations on every scroll event.
+
+Avoid scroll-jacking.
+
+Do not override natural browser behavior without a compelling reason.
+
+Preserve the application's NO PAGE-LEVEL SCROLL requirement.
+
+For smooth internal navigation:
+
+- Use appropriate scroll containers.
+- Use native smooth scrolling where suitable.
+- Correctly handle reduced motion.
+- Respect sticky headers.
+- Avoid horizontal overflow.
+- Avoid multiple competing scroll controllers.
+
+Only introduce a smooth-scroll library if the existing architecture requires it, it works with the application shell, and actual browser tests show that it improves usability.
+
+## 6.3 Floating and moving objects
+
+Use controlled decorative motion where appropriate:
+
+- Floating orbs.
+- Abstract 3D-inspired shapes.
+- Animated rings.
+- Orbiting elements.
+- Moving light sources.
+- Subtle geometric structures.
+- Floating visual particles.
+- Interactive technical illustrations.
+- Layered visual objects.
+
+Make objects move slowly and naturally.
+
+Avoid unnecessary movement that distracts from core content.
+
+Decorative layers must never capture clicks or interfere with keyboard access.
+
+Disable or simplify expensive movement on low-powered and touch devices.
+
+## 6.4 Cursor-based interactions
+
+Where supported, explore:
+
+- Custom cursor indicators.
+- Cursor-following accent light.
+- Hover-reactive backgrounds.
+- Magnetic buttons.
+- Pointer-responsive elements.
+
+Rules:
+
+- Never replace essential native cursor behavior.
+- Do not implement custom cursors on touch devices.
+- Do not break text selection.
+- Do not interfere with accessibility.
+- Use pointer tracking efficiently.
+- Remove or pause listeners when components unmount.
+
+---
+
+# 7. MICRO-INTERACTION ENGINEERING
+
+Every important interactive element should provide high-quality feedback.
+
+Implement meaningful micro-interactions for:
+
+## Buttons
+
+- Hover state.
+- Active state.
+- Press feedback.
+- Focus state.
+- Disabled state.
+- Loading state.
+- Success state.
+- Error state.
+
+## Cards
+
+- Controlled elevation.
+- Subtle scale.
+- Border illumination.
+- Background change.
+- Image transition.
+- Interactive focus.
+- Hover-responsive elements.
+
+## Forms
+
+- Floating or persistent labels as appropriate.
+- Focus transitions.
+- Input validation feedback.
+- Field success state.
+- Field error state.
+- Password visibility control where applicable.
+- Submit loading state.
+- Clear success confirmation.
+- Clear failure feedback.
+
+## Navigation
+
+- Active section indication.
+- Hover underline.
+- Selected-state transition.
+- Sidebar expansion.
+- Mobile menu transition.
+- Keyboard navigation.
+- Focus visibility.
+
+## Toggles and controls
+
+- Smooth state transition.
+- Clear checked state.
+- Disabled state.
+- Correct keyboard behavior.
+- Appropriate tactile visual feedback.
+
+## Notifications
+
+- Animated toast entry and exit.
+- Clear severity indication.
+- Dismiss action.
+- Appropriate timing.
+- Accessible announcements.
+
+Do not animate controls in ways that make them appear interactive when they are not.
+
+Every interactive element must have real functionality.
+
+---
+
+# 8. PAGE AND COMPONENT DESIGN
+
+Map all actual project requirements to real screens.
+
+For every screen, design:
+
+1. Layout.
+2. Visual hierarchy.
+3. Reusable components.
+4. Interactive states.
+5. Responsive states.
+6. Empty states.
+7. Loading states.
+8. Error states.
+9. Permission states.
+10. Backend data requirements.
+
+Build a cohesive component library.
+
+Create reusable components where appropriate:
+
+- Application shell.
+- Navigation.
+- Sidebars.
+- Topbars.
+- Buttons.
+- Inputs.
+- Form controls.
+- Cards.
+- Dialogs.
+- Dropdowns.
+- Tooltips.
+- Tabs.
+- Tables.
+- Pagination.
+- Breadcrumbs.
+- Badges.
+- Toasts.
+- Skeleton loaders.
+- Empty-state components.
+- Error-state components.
+- Data visualizations.
+- Reusable animation wrappers.
+
+Do not create a component abstraction for every trivial HTML element.
+
+Maintain an appropriate balance between reusable design systems and feature-specific components.
+
+## 8.1 Landing and first-screen experience
+
+The first screen must establish the application's identity immediately.
+
+Use appropriate combinations of:
+
+- Strong headline.
+- Clear supporting text.
+- Main call to action.
+- Secondary action.
+- Strong visual composition.
+- Distinctive typography.
+- Controlled entrance animation.
+- Background movement.
+- Supporting visual elements.
+
+Do not sacrifice usability for an elaborate hero section.
+
+## 8.2 Interactive dashboards
+
+Where dashboards exist, design them with:
+
+- Clear information hierarchy.
+- Compact but readable metrics.
+- Meaningful charts.
+- Useful data summaries.
+- Filter interactions.
+- Loading skeletons.
+- Empty states.
+- Responsive cards.
+- Accessible tables.
+
+Charts must show actual backend data or explicitly identified development fixtures, not fake production metrics.
+
+## 8.3 Data-heavy screens
+
+Handle large tables and information-heavy pages carefully.
+
+Implement:
+
+- Responsive table treatment.
+- Internal horizontal scrolling when necessary.
+- Pagination.
+- Sorting.
+- Filtering.
+- Search.
+- Loading placeholders.
+- Empty states.
+- Error feedback.
+
+Never render enormous datasets without an appropriate strategy.
+
+---
+
+# 9. RESPONSIVE DESIGN ENGINEERING
+
+Responsive design is mandatory.
+
+Test at:
+
+- 360px.
+- 375px.
+- 390px.
+- 430px.
+- 768px.
+- 1024px.
+- 1280px.
+- 1440px.
+- 1920px.
+
+Adapt layouts intelligently instead of merely scaling desktop content.
+
+## Mobile requirements
+
+- Excellent mobile navigation.
+- Appropriate typography.
+- Proper touch targets.
+- No horizontal overflow.
+- Responsive grids.
+- Readable forms.
+- Proper dialogs.
+- Controlled internal scrolling.
+- Correct keyboard behavior.
+- No overlapping floating objects.
+- Reduced decorative animation.
+- No text clipping.
+- Correct safe-area spacing.
+
+Test portrait and landscape where applicable.
+
+Ensure the application remains fully functional, not merely visually responsive.
+
+---
+
+# 10. INTERNATIONALIZATION
+
+Mandatory project languages:
+
+- English: en
+- Hindi: hi
+- Marathi: mr
+- Tamil: ta
+- Telugu: te
+- Bengali: bn
+- Gujarati: gu
+- Punjabi: pa
+
+Every user-visible string must come from the localization system.
+
+Never hardcode text inside UI components.
+
+Implement:
+
+- Translation resources.
+- Locale selection.
+- Locale persistence.
+- Dynamic content translations.
+- Error message translations.
+- Validation translations.
+- Button translations.
+- Navigation translations.
+- Date formatting.
+- Number formatting.
+- Appropriate font fallbacks.
+
+Test the longest translations and verify that animated text does not clip.
+
+Do not assume the same font weight, character width or line breaks across languages.
+
+---
+
+# 11. FRONTEND ARCHITECTURE AND CODE QUALITY
+
+Inspect the existing frontend technology and preserve its architectural conventions.
+
+Do not switch frameworks without a compelling documented reason.
+
+Separate:
+
+- Pages.
+- Layouts.
+- Feature modules.
+- Components.
+- Hooks.
+- Utilities.
+- API services.
+- State management.
+- Types.
+- Schemas.
+- Localization.
+- Design tokens.
+- Animation utilities.
+- Assets.
+- Tests.
+
+Use:
+
+- Strict typing where available.
+- Reusable validation.
+- Clear component responsibilities.
+- Efficient state updates.
+- Proper cleanup.
+- Lazy loading where beneficial.
+- Error boundaries where appropriate.
+- Accessible component patterns.
+
+Avoid:
+
+- Giant components.
+- Duplicate code.
+- Repeated CSS.
+- Global style leakage.
+- Unnecessary rerenders.
+- Excessive dependencies.
+- Direct DOM manipulation where framework conventions are appropriate.
+- Heavy animation logic inside unrelated components.
+- Uncontrolled side effects.
+
+Before editing, identify the exact files.
+
+After editing, explain all changed files and why they were changed.
+
+---
+
+# 12. ANIMATION LIBRARY AND TECHNOLOGY SELECTION
+
+First inspect the project's existing dependencies.
+
+Use existing libraries where appropriate.
+
+Potential tools include:
+
+- CSS transitions and animations.
+- Web Animations API.
+- IntersectionObserver.
+- Motion / Framer Motion.
+- GSAP for genuinely complex timelines.
+- Lottie for justified vector animations.
+- Three.js for scenes that genuinely require 3D.
+- React Three Fiber if the current stack supports it.
+- Lightweight SVG animations.
+
+Do not install all of them.
+
+Choose the smallest suitable solution for each animation requirement.
+
+Before introducing a dependency, assess:
+
+- Bundle size.
+- Compatibility.
+- Maintenance.
+- Runtime overhead.
+- Accessibility.
+- Mobile performance.
+- Existing alternatives.
+
+Avoid using a 3D engine for a simple gradient or floating circle.
+
+Use CSS or SVG for simple visual effects.
+
+---
+
+# 13. HIGH-PERFORMANCE ENGINEERING — ZERO STUTTER OBJECTIVE
+
+This requirement has the same priority as visual quality.
+
+The application must feel smooth, responsive and lightweight.
+
+Do not build an animation-heavy interface that becomes slow in actual usage.
+
+Target approximately 60 FPS on supported typical devices under normal interaction, with graceful degradation on weaker devices.
+
+## 13.1 Rendering performance
+
+- Minimize unnecessary component rerenders.
+- Avoid excessive state updates.
+- Use appropriate memoization.
+- Keep expensive work off critical interaction paths.
+- Avoid layout thrashing.
+- Avoid repeated DOM measurements.
+- Use transform and opacity for frequent motion where suitable.
+- Batch visual changes efficiently.
+- Use GPU-friendly properties carefully.
+- Avoid excessive simultaneous animations.
+- Clean up observers and event listeners.
+
+## 13.2 Animation performance
+
+- Prefer compositor-friendly transitions.
+- Avoid continuously animating layout properties.
+- Avoid massive animated blurs.
+- Avoid excessive box shadows.
+- Avoid huge particle counts.
+- Avoid unnecessary filters.
+- Avoid expensive backdrop effects.
+- Pause off-screen animations where sensible.
+- Limit continuous requestAnimationFrame work.
+- Use IntersectionObserver for visibility-aware behavior.
+- Respect device and user preferences.
+
+Never create animation loops that continue after components unmount.
+
+## 13.3 Asset performance
+
+- Optimize image sizes.
+- Use appropriate image formats.
+- Lazy-load below-the-fold media.
+- Set image dimensions to prevent layout shifts.
+- Use responsive image sources.
+- Avoid loading unnecessary fonts.
+- Preload only critical resources.
+- Optimize SVG assets.
+- Avoid large background video unless essential.
+
+## 13.4 Core Web Vitals
+
+When testing a production-like build, evaluate:
+
+- LCP target: 2.5 seconds or less.
+- INP target: 200 milliseconds or less.
+- CLS target: 0.1 or less.
+
+Treat these as measurable optimization targets, not guaranteed outcomes.
+
+Record the environment, measurement method and results.
+
+## 13.5 Low-powered device support
+
+Provide graceful degradation.
+
+Consider:
+
+- Reduced particle density.
+- Fewer continuous animations.
+- Less intensive blur.
+- Simplified parallax.
+- Lower rendering complexity.
+- Respecting `prefers-reduced-motion`.
+
+Never make essential information or functionality dependent on animation.
+
+---
+
+# 14. SCROLLING AND APPLICATION SHELL
+
+Follow the project's explicit NO PAGE-LEVEL SCROLL requirement.
+
+Build a correctly sized application shell.
+
+Use controlled internal content regions.
+
+Maintain:
+
+- Correct header positioning.
+- Correct navigation positioning.
+- Independent scrolling where required.
+- Smooth section navigation.
+- Correct focus movement.
+- Sticky elements where justified.
+- Scroll containment.
+- No unintended body overflow.
+
+Never use global `overflow: hidden` to conceal an actual layout or usability problem.
+
+Do not trap users inside an inaccessible scroll region.
+
+Ensure modals and dropdowns work correctly with nested scroll containers.
+
+---
+
+# 15. ACCESSIBILITY AND MOTION SAFETY
+
+Apply WCAG 2.2 AA as a practical accessibility target where applicable.
+
+Support:
+
+- Keyboard navigation.
+- Focus indication.
+- Semantic structure.
+- Screen readers.
+- Accessible forms.
+- Contrast.
+- Appropriate motion reduction.
+- Focus management in dialogs.
+- Accessible navigation.
+- Non-color-dependent error indicators.
+
+Respect:
+
+`prefers-reduced-motion: reduce`
+
+For reduced motion:
+
+- Remove unnecessary parallax.
+- Remove excessive floating movement.
+- Disable large motion sequences.
+- Use simple opacity changes where appropriate.
+- Preserve information.
+- Preserve functionality.
+
+Never force users to experience unnecessary motion.
+
+---
+
+# 16. FRONTEND-BACKEND INTEGRATION READINESS
+
+The frontend must be designed for real backend integration.
+
+Do not create disconnected interface demonstrations.
+
+Use a centralized API client.
+
+Define typed request and response models.
+
+Use consistent service boundaries.
+
+The frontend should properly handle:
+
+- API loading.
+- API success.
+- API failure.
+- Validation failures.
+- Authentication expiry.
+- Authorization errors.
+- Empty responses.
+- Pagination.
+- Network interruptions.
+- Retry behavior.
+- Duplicate submission prevention.
+
+Do not use fake success notifications.
+
+Development mocks must be explicitly identified and isolated.
+
+Do not allow mock data to silently appear in production.
+
+Coordinate API contracts with the backend instead of guessing endpoint names or response formats.
+
+---
+
+# 17. SCREEN-BY-SCREEN DEVELOPMENT WORKFLOW
+
+For each screen:
+
+### Step 1 — Inspect
+
+Understand the screen's requirements and existing implementation.
+
+### Step 2 — Plan
+
+Define:
+
+- Layout.
+- Components.
+- Design tokens.
+- Interactions.
+- Animations.
+- Responsive states.
+- API requirements.
+- Tests.
+
+### Step 3 — Implement
+
+Write complete code.
+
+Integrate the real functionality where available.
+
+### Step 4 — Animate
+
+Apply the central motion system.
+
+### Step 5 — Optimize
+
+Check rerenders, animation complexity and asset size.
+
+### Step 6 — Test
+
+Test all important states and viewport sizes.
+
+### Step 7 — Review
+
+Review the result visually and technically.
+
+### Step 8 — Document
+
+Update task logs and progress.
+
+Do not start another major screen until the current screen meets its acceptance criteria.
+
+---
+
+# 18. REQUIRED FRONTEND TESTING
+
+Run the existing and appropriate tests.
+
+Test:
+
+- Component rendering.
+- Component interactions.
+- Forms.
+- Validation.
+- Routing.
+- Navigation.
+- Responsive behavior.
+- Localization.
+- Accessibility.
+- Keyboard interaction.
+- Animation cleanup.
+- API state handling.
+- Loading states.
+- Error states.
+- Empty states.
+- Authentication states.
+
+Use browser testing and screenshots.
+
+Verify at minimum 360px and 1440px.
+
+Check the intermediate sizes as well.
+
+Inspect:
+
+- Console errors.
+- Failed network requests.
+- Horizontal overflow.
+- Unexpected body scrolling.
+- Layout shifts.
+- Broken images.
+- Missing translations.
+- Unresponsive controls.
+- Animation stutter.
+
+Do not report a screen as complete based solely on a successful compilation.
+
+---
+
+# 19. DOCUMENTATION
+
+Maintain these project documents where appropriate:
+
+`context/FRONTEND_REFERENCE_ANALYSIS.md`
+
+`context/FRONTEND_DESIGN_SYSTEM.md`
+
+`context/FRONTEND_ARCHITECTURE.md`
+
+`context/FRONTEND_COMPONENT_INVENTORY.md`
+
+`context/FRONTEND_MOTION_SYSTEM.md`
+
+`context/FRONTEND_PERFORMANCE_REPORT.md`
+
+`context/PROGRESS.md`
+
+`context/logs/`
+
+Do not create duplicate documentation if an equivalent authoritative document already exists.
+
+After every task, document:
+
+- Original instruction.
+- Implementation plan.
+- Files created.
+- Files modified.
+- Dependencies.
+- Design decisions.
+- Animations implemented.
+- Tests executed.
+- Actual results.
+- Screenshots where available.
+- Known problems.
+- Next task.
+
+---
+
+# 20. FRONTEND ACCEPTANCE CRITERIA
+
+A frontend task must not be marked completed until its relevant criteria pass.
+
+### Design
+
+- Consistent visual identity.
+- Appropriate typography.
+- Consistent colors and spacing.
+- No generic unfinished components.
+- Proper layout hierarchy.
+- Reference-inspired but original visual design.
+
+### Motion
+
+- Smooth transitions.
+- Controlled entrance animations.
+- Appropriate micro-interactions.
+- No distracting continuous motion.
+- Proper cleanup.
+- Reduced-motion support.
+
+### Responsiveness
+
+- 360px verified.
+- 768px verified.
+- 1024px verified.
+- 1440px verified.
+- No horizontal overflow.
+- No text clipping.
+- No broken interactive components.
+
+### Functionality
+
+- Every button works.
+- Every form works.
+- Every required route works.
+- Every control has meaningful behavior.
+- API state handling works.
+- Error messages work.
+- No fake production functionality.
+
+### Performance
+
+- No unnecessary animation loops.
+- No obvious interaction lag.
+- No uncontrolled rerenders.
+- No excessive asset loading.
+- No major layout shifts.
+- Performance measurements recorded where available.
+
+### Accessibility
+
+- Keyboard accessible.
+- Semantic.
+- Focus visible.
+- Reduced motion respected.
+- Appropriate contrast.
+
+### Quality
+
+- Build verified.
+- Tests executed.
+- Console checked.
+- Regression testing completed.
+- Documentation updated.
+
+---
+
+# 21. START IMPLEMENTATION NOW
+
+Execute the following sequence:
+
+1. Read the complete project context.
+2. Read the complete progress document.
+3. Inspect the complete existing frontend.
+4. Inspect all three reference websites directly.
+5. Prepare reference analysis.
+6. Compare the existing UI with the desired visual direction.
+7. Identify missing and incomplete screens.
+8. Design the frontend architecture.
+9. Prepare the design system.
+10. Prepare the motion system.
+11. Prepare the component inventory.
+12. Create a task-by-task implementation plan.
+13. Select T-001 and implement it fully.
+14. Verify actual functionality.
+15. Test responsiveness.
+16. Test animation performance.
+17. Run regression tests.
+18. Write the task log.
+19. Update progress.
+
+After completing T-001, STOP.
+
+Report:
+
+- What you inspected.
+- Reference patterns identified.
+- What you implemented.
+- Exact files modified.
+- Animations implemented.
+- Performance decisions.
+- Tests executed and actual outcomes.
+- Screenshots or browser evidence.
+- Remaining problems.
+- Next task ID.
+
+Wait for my instruction:
+
+`CONTINUE FRONTEND`
+
+Never sacrifice actual functionality, readability, responsiveness, accessibility or performance for visual effects.
+
+Build a premium frontend that looks exceptional and behaves exceptionally well.
