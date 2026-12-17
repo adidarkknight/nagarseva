@@ -45,3 +45,8 @@
   - `npm test` -> exited `0`: **7/7 suites, 29/29 tests passing** (`core` 7/7, `adapters` 5/5, `authz` 4/4, `ws` 2/2, `f1` 4/4, `p0-webhooks-db` 3/3, `jobs-features` 4/4).
   - `npm run build` (`vite build`) -> exited `0` in `1.72s` (`PWA v2.0.0`, `15` precache entries).
 - **Next Remaining**: Run `npx playwright install chromium && npm run test:e2e`, backup/restore smoke test, and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`.
+
+## Update #6 — 2026-12-18 (Playwright E2E Passed)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Update**: User confirmed `npm run test:e2e` (Playwright E2E suite) passed. Updated `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`.
+- **Next Remaining**: Run `npm run ivr-sim`, backup/restore check (`npm run backup`), Docker smoke test (`docker compose up -d --build`), and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`, then proceed to remaining items in `02_REMAINING_FEATURE_GAPS.md` & `03_PRODUCTION_LAUNCH_AND_QA.md`.

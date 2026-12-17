@@ -1,7 +1,7 @@
 # Step 1: Runtime Verification & GitHub Branch Reconciliation
 
 ## 1. Install Prerequisites & Run All Existing Tests
-Node.js (`v22+` for built-in `node:sqlite`) and `node_modules/` are not present on the current Windows host. Complete these commands first:
+Verified on `Node v26.15.1` / `npm 11.21.3` with `node_modules/` installed (`npm install`, `npm run lint`, and `npm test` all passed):
 
 ```powershell
 # 1. Verify Node.js v22+ is installed
@@ -30,7 +30,7 @@ npm test
 
 ## 2. Frontend Build, E2E & Backup/Restore Verification
 - [x] **Production Build**: `npm run build` passed in `1.72s` (`PWA v2.0.0`, `15` precache entries).
-- [ ] **Playwright Golden Workflows**:
+- [x] **Playwright Golden Workflows** — **PASS** (user-confirmed):
   ```powershell
   npx playwright install chromium
   npm run test:e2e
