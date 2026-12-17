@@ -29,8 +29,10 @@ from app.db.models import (
     Department,
     Escalation,
     Notification,
+    Rating,
     Subcategory,
     User,
+    Verification,
     Ward,
 )
 from app.schemas.complaints import (
@@ -50,6 +52,7 @@ from app.schemas.complaints import (
     UpdateComplaintStatusPayload,
 )
 from app.schemas.sla import EscalationItem
+from app.schemas.verification import RatingSummary, VerificationRecordSummary
 from app.services.priority import (
     CLOSED_STATUSES,
     compute_priority_score,
@@ -364,6 +367,9 @@ async def _hydrate_complaints(
                 breach_risk=breach_risk,
                 escalation_level=max_esc_levels.get(comp.id, 0),
                 delay_reason=comp.delay_reason,
+                verification_requested_at=comp.verification_requested_at,
+                unconfirmed_closure=comp.unconfirmed_closure,
+                reopen_count=comp.reopen_count,
                 lat=comp.lat,
                 lng=comp.lng,
                 address_text=comp.address_text,
@@ -647,6 +653,7 @@ async def list_complaints(
     priority_band: str | None = None,
     q: str | None = None,
     mine: bool = False,
+    unconfirmed_only: bool = False,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
     lat: float | None = None,
@@ -687,6 +694,8 @@ async def list_complaints(
 
     if status_filter:
         stmt = stmt.where(Complaint.status == status_filter.strip().lower())
+    if unconfirmed_only:
+        stmt = stmt.where(Complaint.unconfirmed_closure.is_(True))
     if priority_band:
         stmt = stmt.where(Complaint.priority_band == priority_band.strip().lower())
     if date_from is not None:
@@ -942,6 +951,83 @@ async def get_complaint_detail(
 
     proofs = await list_complaint_proofs(db, complaint_id=complaint.id)
 
+    ver_rows = list(
+        (
+            await db.scalars(
+                select(Verification)
+                .where(Verification.complaint_id == complaint.id)
+                .order_by(Verification.created_at.desc())
+            )
+        ).all()
+    )
+    ver_uids = {v.routed_to_user_id for v in ver_rows if v.routed_to_user_id}
+    ver_users = (
+        {u.id: u for u in (await db.scalars(select(User).where(User.id.in_(ver_uids)))).all()}
+        if ver_uids
+        else {}
+    )
+    verifications = [
+        VerificationRecordSummary(
+            id=v.id,
+            complaint_id=v.complaint_id,
+            decision=v.decision,
+            is_reporter=v.is_reporter,
+            comment=v.comment,
+            routed_to_username=(
+                ver_users[v.routed_to_user_id].username
+                if v.routed_to_user_id and v.routed_to_user_id in ver_users
+                else None
+            ),
+            routed_to_name=(
+                ver_users[v.routed_to_user_id].full_name
+                if v.routed_to_user_id and v.routed_to_user_id in ver_users
+                else None
+            ),
+            created_at=v.created_at,
+        )
+        for v in ver_rows
+    ]
+
+    rating_rows = list(
+        (
+            await db.scalars(
+                select(Rating)
+                .where(Rating.complaint_id == complaint.id)
+                .order_by(Rating.created_at.desc())
+            )
+        ).all()
+    )
+    r_uids = {r.citizen_user_id for r in rating_rows}
+    r_users = (
+        {u.id: u for u in (await db.scalars(select(User).where(User.id.in_(r_uids)))).all()}
+        if r_uids
+        else {}
+    )
+    ratings = [
+        RatingSummary(
+            id=rt.id,
+            complaint_id=rt.complaint_id,
+            citizen_username=(
+                None
+                if (
+                    complaint.is_anonymous
+                    and rt.citizen_user_id == complaint.user_id
+                    and not (
+                        viewer_is_staff or (viewer and viewer.id == complaint.user_id)
+                    )
+                )
+                else r_users[rt.citizen_user_id].username
+                if rt.citizen_user_id in r_users
+                else None
+            ),
+            stars=rt.stars,
+            tags=list(rt.tags or []),
+            comment=rt.comment,
+            created_at=rt.created_at,
+        )
+        for rt in rating_rows
+    ]
+
     return ComplaintDetailResponse(
         **summary.model_dump(),
         assigned_worker=assigned_worker,
@@ -950,6 +1036,8 @@ async def get_complaint_detail(
         links=links,
         escalations=escalations,
         proofs=proofs,
+        verifications=verifications,
+        ratings=ratings,
     )
 
 

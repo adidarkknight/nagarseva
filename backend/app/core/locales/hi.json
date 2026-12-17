@@ -75,5 +75,9 @@
   "complaint.sla_reminder_50": "{ticket_id} के लिए 50% SLA अनुस्मारक कर्मी को भेजा गया।",
   "complaint.sla_escalated": "शिकायत {ticket_id} को {level}% SLA पर उच्चाधिकारी ({target_role}) को भेजा गया।",
   "complaint.proof_uploaded": "{ticket_id} के लिए कार्य-पश्चात जियो-टैग फोटो प्रमाण अपलोड किया गया (स्थल से {distance} मी)।",
-  "complaint.verification_prompt": "क्या शिकायत {ticket_id} हल हो गई है? कृपया 72 घंटे के भीतर पुष्टि करें या पुनः खोलें।"
+  "complaint.verification_prompt": "क्या शिकायत {ticket_id} हल हो गई है? कृपया 72 घंटे के भीतर पुष्टि करें या पुनः खोलें।",
+  "complaint.verified_resolved": "नागरिक ने {ticket_id} के समाधान की पुष्टि की। शिकायत हल मानी गई।",
+  "complaint.reopened": "नागरिक द्वारा {ticket_id} पुनः खोली गई ({reason})। कम SLA के साथ वरिष्ठ अधिकारी को भेजा गया।",
+  "complaint.auto_resolved_unconfirmed": "72 घंटे तक प्रतिक्रिया न मिलने पर {ticket_id} स्वतः अपुष्ट रूप से हल मानी गई।",
+  "complaint.worker_strike_reopen": "{ticket_id} के पुनः खुलने पर कर्मी को स्ट्राइक दर्ज की गई।"
 }

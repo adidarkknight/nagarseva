@@ -916,6 +916,9 @@ export interface ComplaintSummary {
   breach_risk?: BreachRisk;
   escalation_level?: number;
   delay_reason: string | null;
+  verification_requested_at?: string | null;
+  unconfirmed_closure?: boolean;
+  reopen_count?: number;
   lat: number | null;
   lng: number | null;
   address_text: string | null;
@@ -945,6 +948,8 @@ export interface ComplaintDetailResponse extends ComplaintSummary {
   links?: ComplaintLinkItem[];
   escalations?: EscalationItem[];
   proofs?: WorkProofItem[];
+  verifications?: VerificationRecordSummary[];
+  ratings?: RatingSummary[];
 }
 
 export interface UpdateComplaintStatusPayload {
@@ -1682,6 +1687,108 @@ export async function submitWorkerProof(
   return apiFetch<SubmitProofResponse>(`/workers/tasks/${complaintId}/proof`, {
     method: "POST",
     body: formData,
+    cityCode,
+    lang,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// T-020: Citizen Verification, Reopen & Post-Resolution Ratings
+// ---------------------------------------------------------------------------
+
+export interface VerificationRecordSummary {
+  id: string;
+  complaint_id: string;
+  decision: string;
+  is_reporter: boolean;
+  comment?: string | null;
+  routed_to_username?: string | null;
+  routed_to_name?: string | null;
+  created_at: string;
+}
+
+export interface VerifyComplaintPayload {
+  decision: "confirmed" | "reopened";
+  reason?: string | null;
+  comment?: string | null;
+}
+
+export interface VerifyComplaintResponse {
+  complaint_id: string;
+  ticket_id: string;
+  complaint_status: ComplaintStage;
+  sla_hours: number;
+  sla_due_at?: string | null;
+  reopen_count: number;
+  points_awarded: number;
+  total_points: number;
+  verification: VerificationRecordSummary;
+  message: string;
+}
+
+export interface RatingSummary {
+  id: string;
+  complaint_id: string;
+  citizen_username?: string | null;
+  stars: number;
+  tags: string[];
+  comment?: string | null;
+  created_at: string;
+}
+
+export interface CreateRatingPayload {
+  stars: number;
+  tags?: string[];
+  comment?: string | null;
+}
+
+export interface CreateRatingResponse {
+  rating: RatingSummary;
+  worker_avg_rating: number;
+  worker_rating_count: number;
+  message: string;
+}
+
+export interface AutoResolveSweepResponse {
+  checked_count: number;
+  auto_resolved_count: number;
+  ticket_ids: string[];
+}
+
+export async function verifyComplaintClosure(
+  complaintId: string,
+  payload: VerifyComplaintPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<VerifyComplaintResponse> {
+  return apiFetch<VerifyComplaintResponse>(`/complaints/${complaintId}/verify`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function submitComplaintRating(
+  complaintId: string,
+  payload: CreateRatingPayload,
+  cityCode?: string,
+  lang?: string
+): Promise<CreateRatingResponse> {
+  return apiFetch<CreateRatingResponse>(`/complaints/${complaintId}/rating`, {
+    method: "POST",
+    body: JSON.stringify(payload),
+    cityCode,
+    lang,
+  });
+}
+
+export async function triggerAutoResolveSweep(
+  cityCode?: string,
+  lang?: string
+): Promise<AutoResolveSweepResponse> {
+  return apiFetch<AutoResolveSweepResponse>("/sla/auto-resolve-sweep", {
+    method: "POST",
     cityCode,
     lang,
   });

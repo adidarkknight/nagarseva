@@ -560,7 +560,36 @@
     "proofsTitle": "जियो-टैग समापन प्रमाण (कार्य पश्चात)",
     "proofDistance": "स्थल से {meters} मी",
     "proofCameraTag": "कैमरा कैप्चर",
-    "proofAdvisory": "सलाहकार जांच: {note}"
+    "proofAdvisory": "सलाहकार जांच: {note}",
+    "unconfirmedBadge": "अपुष्ट (72 घंटे में स्वतः हल)",
+    "verify": {
+      "title": "क्या यह समस्या ठीक हो गई है?",
+      "subtitle": "कृपया फील्ड टीम द्वारा अपलोड किए गए फोटो प्रमाण की जांच करें।",
+      "confirmBtn": "हाँ, समस्या हल हो गई",
+      "confirmingBtn": "पुष्टि जारी...",
+      "reopenToggleBtn": "नहीं, अभी बाकी है",
+      "reopenPlaceholder": "बताएं कि समस्या अभी क्यों बनी हुई है (कम से कम 4 अक्षर)...",
+      "reopenSubmitBtn": "कम SLA के साथ पुनः खोलें",
+      "reopeningBtn": "पुनः खोल रहे हैं...",
+      "confirmedNotice": "समाधान की पुष्टि हुई (+{points} अंक प्राप्त)।",
+      "reopenedNotice": "शिकायत पुनः खोली गई ({hours} घंटे SLA) और वरिष्ठ अधिकारी को भेजी गई।"
+    },
+    "rating": {
+      "title": "फील्ड कार्य को रेटिंग दें",
+      "subtitle": "नागरिक सेवा गुणवत्ता सुधारने के लिए 1-5 स्टार और टैग चुनें।",
+      "tagsLabel": "प्रतिक्रिया टैग",
+      "tags": {
+        "quick": "त्वरित",
+        "polite": "विनम्र",
+        "cleanWork": "साफ कार्य",
+        "needsImprovement": "सुधार आवश्यक"
+      },
+      "commentPlaceholder": "वैकल्पिक टिप्पणी...",
+      "submitBtn": "रेटिंग जमा करें",
+      "submittingBtn": "सहेज रहे हैं...",
+      "savedNotice": "धन्यवाद! रेटिंग दर्ज की गई।",
+      "recordedTitle": "नागरिक रेटिंग और प्रतिक्रिया"
+    }
   },
   "ops": {
     "title": "अधिकारी डिस्पैच कंसोल",
@@ -667,7 +696,9 @@
         "at_risk": "जोखिम में",
         "breached": "उल्लंघन",
         "severe": "गंभीर देरी"
-      }
+      },
+      "autoResolveBtn": "72 घंटे स्वतः समाधान",
+      "autoResolveResult": "{checked} जांचे · {resolved} अपुष्ट रूप से स्वतः हल।"
     }
   },
   "worker": {

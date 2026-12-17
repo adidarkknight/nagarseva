@@ -38,6 +38,7 @@ import {
   manualAssignComplaint,
   pauseComplaintSla,
   resumeComplaintSla,
+  triggerAutoResolveSweep,
   triggerSlaSweep,
   type AssignmentCandidateItem,
   type ComplaintStage,
@@ -125,6 +126,7 @@ export function OfficerConsole() {
   const [memberPick, setMemberPick] = React.useState<Record<string, string>>({});
   const [addingMemberTeamId, setAddingMemberTeamId] = React.useState<string | null>(null);
   const [sweepingSla, setSweepingSla] = React.useState(false);
+  const [autoResolving, setAutoResolving] = React.useState(false);
   const [pauseTargetId, setPauseTargetId] = React.useState<string | null>(null);
   const [pauseReasonInput, setPauseReasonInput] = React.useState("");
   const [savingPauseId, setSavingPauseId] = React.useState<string | null>(null);
@@ -201,6 +203,26 @@ export function OfficerConsole() {
       setErrorMsg(err instanceof Error ? err.message : "Failed to run SLA sweep");
     } finally {
       setSweepingSla(false);
+    }
+  };
+
+  const handleAutoResolveSweep = async () => {
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    setAutoResolving(true);
+    try {
+      const res = await triggerAutoResolveSweep(effectiveCity, locale);
+      setNoticeMsg(
+        tOps("sla.autoResolveResult", {
+          checked: res.checked_count,
+          resolved: res.auto_resolved_count,
+        })
+      );
+      await refreshAll();
+    } catch (err) {
+      setErrorMsg(err instanceof Error ? err.message : "Failed to auto-resolve");
+    } finally {
+      setAutoResolving(false);
     }
   };
 
@@ -466,6 +488,18 @@ export function OfficerConsole() {
                 >
                   <AlertTriangle className="h-3.5 w-3.5" />
                   {sweepingSla ? tOps("sla.sweepingBtn") : tOps("sla.sweepBtn")}
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  disabled={autoResolving}
+                  onClick={() => void handleAutoResolveSweep()}
+                  data-testid="ops-sla-auto-resolve-btn"
+                  className="h-8 text-xs"
+                >
+                  <CheckCircle2 className="h-3.5 w-3.5" />
+                  {tOps("sla.autoResolveBtn")}
                 </Button>
                 {slaData && (
                   <>

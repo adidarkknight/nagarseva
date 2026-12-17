@@ -560,7 +560,36 @@
     "proofsTitle": "Geotagged Closure Proof (After)",
     "proofDistance": "{meters} m from site",
     "proofCameraTag": "Camera Capture",
-    "proofAdvisory": "Advisory: {note}"
+    "proofAdvisory": "Advisory: {note}",
+    "unconfirmedBadge": "Unconfirmed (72h Auto-Resolved)",
+    "verify": {
+      "title": "Is this issue fixed?",
+      "subtitle": "Please verify the after-work proof uploaded by the field team.",
+      "confirmBtn": "Yes, It's Fixed",
+      "confirmingBtn": "Confirming...",
+      "reopenToggleBtn": "No, Still Broken",
+      "reopenPlaceholder": "Briefly describe why the issue is not fixed (min 4 chars)...",
+      "reopenSubmitBtn": "Reopen with Shorter SLA",
+      "reopeningBtn": "Reopening...",
+      "confirmedNotice": "Confirmed resolved (+{points} pts awarded).",
+      "reopenedNotice": "Complaint reopened ({hours}h short SLA) and routed to senior officer."
+    },
+    "rating": {
+      "title": "Rate Field Resolution",
+      "subtitle": "Share 1-5 stars and tags to help improve civic service quality.",
+      "tagsLabel": "Feedback Tags",
+      "tags": {
+        "quick": "Quick",
+        "polite": "Polite",
+        "cleanWork": "Clean work",
+        "needsImprovement": "Needs improvement"
+      },
+      "commentPlaceholder": "Optional feedback comment...",
+      "submitBtn": "Submit Rating",
+      "submittingBtn": "Saving...",
+      "savedNotice": "Thank you! Rating recorded.",
+      "recordedTitle": "Citizen Feedback & Rating"
+    }
   },
   "ops": {
     "title": "Officer Dispatch Console",
@@ -667,7 +696,9 @@
         "at_risk": "At Risk",
         "breached": "Breached",
         "severe": "Critical Breach"
-      }
+      },
+      "autoResolveBtn": "72h Auto-Resolve",
+      "autoResolveResult": "Checked {checked} pending · {resolved} auto-resolved unconfirmed."
     }
   },
   "worker": {

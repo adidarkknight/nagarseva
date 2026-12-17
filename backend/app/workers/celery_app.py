@@ -36,7 +36,11 @@ celery_app.conf.update(
         "sla-escalation-sweep-every-5-minutes": {
             "task": "app.workers.sla_tasks.run_sla_sweep_task",
             "schedule": 300.0,
-        }
+        },
+        "auto-resolve-unconfirmed-every-15-minutes": {
+            "task": "app.workers.sla_tasks.run_auto_resolve_task",
+            "schedule": 900.0,
+        },
     },
 )
 

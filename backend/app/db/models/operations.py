@@ -67,6 +67,12 @@ class WorkerProfile(Base, UUIDPrimaryKeyMixin, TimestampMixin):
     on_time_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     avg_rating: Mapped[float] = mapped_column(Float, nullable=False, default=0.0)
     rating_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    reopen_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
+    strike_count: Mapped[int] = mapped_column(
+        Integer, nullable=False, default=0, server_default="0"
+    )
     title_key: Mapped[str | None] = mapped_column(String(64), nullable=True)
 
 
@@ -222,6 +228,65 @@ class WorkProof(Base, UUIDPrimaryKeyMixin):
         String(32), nullable=False, default="mock_ok"
     )
     vision_advisory_note: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+
+
+class Verification(Base, UUIDPrimaryKeyMixin):
+    """Citizen confirm / reopen or 72h unconfirmed auto-resolution record (F13)."""
+
+    __tablename__ = "verifications"
+
+    complaint_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("complaints.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("cities.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    decision: Mapped[str] = mapped_column(String(24), nullable=False, index=True)
+    is_reporter: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+    comment: Mapped[str | None] = mapped_column(Text, nullable=True)
+    routed_to_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True
+    )
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
+    )
+
+
+class Rating(Base, UUIDPrimaryKeyMixin):
+    """Post-resolution 1-5 star rating and feedback tags on resolved complaint (F17)."""
+
+    __tablename__ = "ratings"
+    __table_args__ = (
+        UniqueConstraint("complaint_id", "citizen_user_id", name="uq_ratings_complaint_citizen"),
+    )
+
+    complaint_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True),
+        ForeignKey("complaints.id", ondelete="CASCADE"),
+        nullable=False,
+        index=True,
+    )
+    city_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("cities.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    citizen_user_id: Mapped[uuid.UUID] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    worker_user_id: Mapped[uuid.UUID | None] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True
+    )
+    stars: Mapped[int] = mapped_column(Integer, nullable=False)
+    tags: Mapped[list[str]] = mapped_column(JSONB, nullable=False, default=list)
+    comment: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), nullable=False, index=True
     )

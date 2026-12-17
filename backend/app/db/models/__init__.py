@@ -13,8 +13,10 @@ from app.db.models.kyc import KycRecord
 from app.db.models.operations import (
     Assignment,
     Escalation,
+    Rating,
     Team,
     TeamMember,
+    Verification,
     WorkerProfile,
     WorkProof,
 )
@@ -37,6 +39,7 @@ __all__ = [
     "KycRecord",
     "Notification",
     "OtpCode",
+    "Rating",
     "Role",
     "Session",
     "Subcategory",
@@ -44,6 +47,7 @@ __all__ = [
     "TeamMember",
     "User",
     "UserProfile",
+    "Verification",
     "Ward",
     "WorkProof",
     "WorkerProfile",

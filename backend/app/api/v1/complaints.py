@@ -34,6 +34,12 @@ from app.schemas.complaints import (
     SupportToggleResponse,
     UpdateComplaintStatusPayload,
 )
+from app.schemas.verification import (
+    CreateRatingPayload,
+    CreateRatingResponse,
+    VerifyComplaintPayload,
+    VerifyComplaintResponse,
+)
 from app.services.complaints import (
     add_complaint_note,
     create_complaint,
@@ -48,6 +54,7 @@ from app.services.duplicates import (
     toggle_complaint_support,
 )
 from app.services.priority import recompute_open_city_priorities
+from app.services.verification import submit_complaint_rating, verify_complaint_closure
 
 router = APIRouter(prefix="/complaints", tags=["complaints"])
 
@@ -114,6 +121,7 @@ async def list_city_complaints(
     priority_band: str | None = Query(default=None),
     q: str | None = Query(default=None, max_length=120),
     mine: bool = Query(default=False),
+    unconfirmed_only: bool = Query(default=False),
     date_from: datetime | None = Query(default=None),
     date_to: datetime | None = Query(default=None),
     lat: float | None = Query(default=None, ge=-90.0, le=90.0),
@@ -139,6 +147,7 @@ async def list_city_complaints(
         priority_band=priority_band,
         q=q,
         mine=mine,
+        unconfirmed_only=unconfirmed_only,
         date_from=date_from,
         date_to=date_to,
         lat=lat,
@@ -370,4 +379,59 @@ async def post_complaint_note(
         actor=staff,
         payload=payload,
         lang=lang,
+    )
+
+
+@router.post(
+    "/{complaint_id}/verify",
+    response_model=VerifyComplaintResponse,
+    summary="Citizen confirms fix (resolved) or reopens complaint (short SLA + strike)",
+)
+async def verify_complaint(
+    complaint_id: uuid.UUID,
+    payload: VerifyComplaintPayload,
+    request: Request,
+    actor: User = Depends(require_approved_account),
+    db: AsyncSession = Depends(get_db),
+) -> VerifyComplaintResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    return await verify_complaint_closure(
+        db,
+        complaint=comp,
+        actor=actor,
+        payload=payload,
+        lang=_req_lang(request, actor, extracted_city),
+    )
+
+
+@router.post(
+    "/{complaint_id}/rating",
+    response_model=CreateRatingResponse,
+    status_code=status.HTTP_201_CREATED,
+    summary="Submit 1-5 star rating and feedback tags for a resolved complaint",
+)
+async def rate_complaint(
+    complaint_id: uuid.UUID,
+    payload: CreateRatingPayload,
+    request: Request,
+    actor: User = Depends(require_approved_account),
+    db: AsyncSession = Depends(get_db),
+) -> CreateRatingResponse:
+    comp = await db.scalar(
+        select(Complaint).where(Complaint.id == complaint_id, Complaint.deleted_at.is_(None))
+    )
+    if comp is None:
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Complaint not found")
+    extracted_city, _ = extract_city_code(request, allow_all=False)
+    return await submit_complaint_rating(
+        db,
+        complaint=comp,
+        actor=actor,
+        payload=payload,
+        lang=_req_lang(request, actor, extracted_city),
     )

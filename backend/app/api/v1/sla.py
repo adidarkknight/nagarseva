@@ -19,12 +19,14 @@ from app.schemas.sla import (
     SlaStatusResponse,
     SlaSweepResponse,
 )
+from app.schemas.verification import AutoResolveSweepResponse
 from app.services.sla import (
     get_city_sla_overview,
     pause_complaint_sla,
     resume_complaint_sla,
     run_sla_escalation_sweep,
 )
+from app.services.verification import run_auto_resolve_unconfirmed_sweep
 
 router = APIRouter(prefix="/sla", tags=["sla"])
 
@@ -131,3 +133,28 @@ async def trigger_sweep(
             detail="Staff can only trigger SLA sweeps inside their assigned city.",
         )
     return await run_sla_escalation_sweep(db, city_id=city.id, triggered_by="manual_sweep")
+
+
+@router.post(
+    "/auto-resolve-sweep",
+    response_model=AutoResolveSweepResponse,
+    summary="Auto-resolve verification complaints untouched past 72h with unconfirmed flag",
+)
+async def trigger_auto_resolve_sweep(
+    request: Request,
+    staff: User = Depends(require_roles("dept_officer", "admin", "super_admin")),
+    db: AsyncSession = Depends(get_db),
+) -> AutoResolveSweepResponse:
+    city_code, _ = extract_city_code(request, allow_all=False)
+    city = await db.scalar(select(City).where(City.code == city_code.upper()))
+    if city is None:
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND, detail=f"Unknown city '{city_code}'"
+        )
+    role = staff.role.name if staff.role else "citizen"
+    if role != "super_admin" and staff.city_id != city.id:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Staff can only trigger sweeps inside their assigned city.",
+        )
+    return await run_auto_resolve_unconfirmed_sweep(db, city_id=city.id)

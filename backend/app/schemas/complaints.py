@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field
 
 from app.schemas.proofs import WorkProofItem
 from app.schemas.sla import EscalationItem
+from app.schemas.verification import RatingSummary, VerificationRecordSummary
 
 ComplaintSort = Literal["priority", "most_supported", "newest", "oldest_pending"]
 ComplaintSource = Literal["web", "voice", "ivr", "sms", "ai"]
@@ -141,6 +142,9 @@ class ComplaintSummary(BaseModel):
     breach_risk: str = "on_track"
     escalation_level: int = 0
     delay_reason: str | None = None
+    verification_requested_at: datetime | None = None
+    unconfirmed_closure: bool = False
+    reopen_count: int = 0
     lat: float | None = None
     lng: float | None = None
     address_text: str | None = None
@@ -160,6 +164,8 @@ class ComplaintDetailResponse(ComplaintSummary):
     links: list[ComplaintLinkItem] = Field(default_factory=list)
     escalations: list[EscalationItem] = Field(default_factory=list)
     proofs: list[WorkProofItem] = Field(default_factory=list)
+    verifications: list[VerificationRecordSummary] = Field(default_factory=list)
+    ratings: list[RatingSummary] = Field(default_factory=list)
 
 
 class UpdateComplaintStatusPayload(BaseModel):

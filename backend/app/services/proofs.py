@@ -9,6 +9,7 @@ from fastapi import HTTPException, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.adapters.sms import get_sms_provider
 from app.adapters.storage import get_storage_provider, resolve_bucket_for_purpose
 from app.core.config import settings
 from app.core.i18n import translate_key
@@ -305,6 +306,7 @@ async def submit_work_proof(
     db.add(proof)
 
     complaint.status = "citizen_verification"
+    complaint.verification_requested_at = datetime.now(UTC)
     score, band = await recompute_complaint_priority(db, complaint)
 
     details: dict[str, object] = {
@@ -337,9 +339,15 @@ async def submit_work_proof(
             details=details,
         )
     )
+    citizen_phone_for_sms: tuple[str, str, str] | None = None
     if complaint.user_id is not None:
         cit = await db.scalar(select(User).where(User.id == complaint.user_id))
         c_lang = cit.preferred_language if cit else lang
+        sms_msg = translate_key(
+            "complaint.verification_prompt",
+            c_lang,
+            ticket_id=complaint.ticket_id,
+        )
         db.add(
             Notification(
                 user_id=complaint.user_id,
@@ -348,17 +356,23 @@ async def submit_work_proof(
                 event_type="citizen_verification_requested",
                 lang=c_lang,
                 title=complaint.ticket_id,
-                body=translate_key(
-                    "complaint.verification_prompt",
-                    c_lang,
-                    ticket_id=complaint.ticket_id,
-                ),
+                body=sms_msg,
                 metadata_json={"complaint_id": str(complaint.id), "ticket_id": complaint.ticket_id},
             )
         )
+        if cit and cit.phone:
+            citizen_phone_for_sms = (cit.phone, sms_msg, c_lang)
 
     await db.commit()
     await db.refresh(proof)
+    if citizen_phone_for_sms is not None:
+        try:
+            ph, msg, s_lang = citizen_phone_for_sms
+            await get_sms_provider().send_sms(
+                ph, msg, lang=s_lang, template_id="verification_prompt"
+            )
+        except Exception:
+            pass
     await ticket_ws_manager.broadcast(
         str(complaint.id),
         "status_updated",

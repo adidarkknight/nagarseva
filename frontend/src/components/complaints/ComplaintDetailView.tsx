@@ -16,8 +16,10 @@ import {
   PhoneCall,
   PlayCircle,
   Radio,
+  RotateCcw,
   Send,
   Shield,
+  Star,
   ThumbsUp,
   UserCheck,
   Wrench,
@@ -44,10 +46,12 @@ import {
   getTicketWebSocketUrl,
   pauseComplaintSla,
   resumeComplaintSla,
+  submitComplaintRating,
   supportComplaint,
   trackComplaintByTicket,
   unsupportComplaint,
   updateComplaintStatus,
+  verifyComplaintClosure,
 } from "@/lib/api";
 import { useAuthStore } from "@/lib/auth-store";
 import { useShellStore } from "@/lib/store";
@@ -125,6 +129,15 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
   const [savingNote, setSavingNote] = React.useState(false);
   const [pauseReason, setPauseReason] = React.useState("");
   const [savingSlaPause, setSavingSlaPause] = React.useState(false);
+
+  // T-020 Citizen verification & rating state
+  const [verifying, setVerifying] = React.useState(false);
+  const [showReopenBox, setShowReopenBox] = React.useState(false);
+  const [reopenReason, setReopenReason] = React.useState("");
+  const [ratingStars, setRatingStars] = React.useState(5);
+  const [ratingTags, setRatingTags] = React.useState<string[]>([]);
+  const [ratingComment, setRatingComment] = React.useState("");
+  const [submittingRating, setSubmittingRating] = React.useState(false);
 
   const isStaff =
     user?.role === "admin" || user?.role === "super_admin" || user?.role === "dept_officer";
@@ -388,6 +401,95 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
     }
   };
 
+  const canCitizenVerifyOrRate = Boolean(
+    user &&
+      detail &&
+      ((detail.reporter_username && user.username === detail.reporter_username) ||
+        detail.viewer_has_supported)
+  );
+  const viewerAlreadyRated = Boolean(
+    user && detail?.ratings?.some((r) => r.citizen_username === user.username)
+  );
+
+  const handleConfirmFixed = async () => {
+    if (!detail) return;
+    setVerifying(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      const res = await verifyComplaintClosure(
+        detail.id,
+        { decision: "confirmed" },
+        cityCode,
+        locale
+      );
+      setShowReopenBox(false);
+      setNoticeMsg(t("verify.confirmedNotice", { points: res.points_awarded }));
+      await loadDetail();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("updateFailed"));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const handleReopenComplaint = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detail || reopenReason.trim().length < 4) return;
+    setVerifying(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      const res = await verifyComplaintClosure(
+        detail.id,
+        { decision: "reopened", reason: reopenReason.trim() },
+        cityCode,
+        locale
+      );
+      setShowReopenBox(false);
+      setReopenReason("");
+      setNoticeMsg(t("verify.reopenedNotice", { hours: res.sla_hours }));
+      await loadDetail();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("updateFailed"));
+    } finally {
+      setVerifying(false);
+    }
+  };
+
+  const toggleRatingTag = (tag: string) => {
+    setRatingTags((prev) =>
+      prev.includes(tag) ? prev.filter((item) => item !== tag) : [...prev, tag]
+    );
+  };
+
+  const handleSubmitRating = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!detail) return;
+    setSubmittingRating(true);
+    setErrorMsg(null);
+    setNoticeMsg(null);
+    try {
+      await submitComplaintRating(
+        detail.id,
+        {
+          stars: ratingStars,
+          tags: ratingTags,
+          comment: ratingComment.trim() || null,
+        },
+        cityCode,
+        locale
+      );
+      setRatingComment("");
+      setNoticeMsg(t("rating.savedNotice"));
+      await loadDetail();
+    } catch (err) {
+      setErrorMsg(err instanceof ApiError ? err.detail : t("updateFailed"));
+    } finally {
+      setSubmittingRating(false);
+    }
+  };
+
   const dateFmt = React.useMemo(
     () =>
       new Intl.DateTimeFormat(locale, {
@@ -503,6 +605,11 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                   {t("escalationBadge", { level: detail.escalation_level ?? 0 })}
                 </Badge>
               )}
+              {detail.unconfirmed_closure && (
+                <Badge variant="pending" data-testid="detail-unconfirmed-badge">
+                  {t("unconfirmedBadge")}
+                </Badge>
+              )}
               <Button
                 type="button"
                 size="sm"
@@ -553,6 +660,190 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                   {t("openMasterBtn")}
                 </Link>
               </div>
+            )}
+
+            {(detail.status === "citizen_verification" || detail.status === "proof_uploaded") &&
+              canCitizenVerifyOrRate && (
+                <Card
+                  className="border-primary/40 bg-primary/5"
+                  data-testid="detail-verification-card"
+                >
+                  <CardHeader className="pb-2">
+                    <CardTitle className="flex items-center gap-1.5 text-sm">
+                      <CheckCircle2 className="h-4 w-4 text-primary" />
+                      {t("verify.title")}
+                    </CardTitle>
+                    <CardDescription className="text-xs">{t("verify.subtitle")}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-2.5 text-xs">
+                    <div className="flex flex-wrap gap-2">
+                      <Button
+                        type="button"
+                        size="sm"
+                        disabled={verifying}
+                        onClick={() => void handleConfirmFixed()}
+                        data-testid="verify-confirm-btn"
+                        className="min-h-[38px]"
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        {verifying && !showReopenBox
+                          ? t("verify.confirmingBtn")
+                          : t("verify.confirmBtn")}
+                      </Button>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={showReopenBox ? "secondary" : "outline"}
+                        disabled={verifying}
+                        onClick={() => setShowReopenBox((v) => !v)}
+                        data-testid="verify-reopen-toggle-btn"
+                        className="min-h-[38px]"
+                      >
+                        <RotateCcw className="h-3.5 w-3.5" />
+                        {t("verify.reopenToggleBtn")}
+                      </Button>
+                    </div>
+                    {showReopenBox && (
+                      <form
+                        onSubmit={(e) => void handleReopenComplaint(e)}
+                        className="space-y-2 border-t border-border/60 pt-2"
+                      >
+                        <Input
+                          value={reopenReason}
+                          onChange={(e) => setReopenReason(e.target.value)}
+                          placeholder={t("verify.reopenPlaceholder")}
+                          data-testid="verify-reopen-reason-input"
+                          className="h-9 text-xs"
+                        />
+                        <Button
+                          type="submit"
+                          size="sm"
+                          variant="destructive"
+                          disabled={verifying || reopenReason.trim().length < 4}
+                          data-testid="verify-reopen-submit-btn"
+                        >
+                          {verifying ? t("verify.reopeningBtn") : t("verify.reopenSubmitBtn")}
+                        </Button>
+                      </form>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+            {detail.status === "resolved" && canCitizenVerifyOrRate && !viewerAlreadyRated && (
+              <Card data-testid="detail-rating-card">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm">
+                    <Star className="h-4 w-4 text-amber-500" />
+                    {t("rating.title")}
+                  </CardTitle>
+                  <CardDescription className="text-xs">{t("rating.subtitle")}</CardDescription>
+                </CardHeader>
+                <CardContent className="text-xs">
+                  <form onSubmit={(e) => void handleSubmitRating(e)} className="space-y-2.5">
+                    <div className="flex items-center gap-1">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <button
+                          key={star}
+                          type="button"
+                          onClick={() => setRatingStars(star)}
+                          data-testid={`rating-star-${star}`}
+                          aria-label={`${star} stars`}
+                          className="rounded-lg p-1.5 transition-transform hover:scale-105 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                          <Star
+                            className={
+                              star <= ratingStars
+                                ? "h-5 w-5 fill-amber-400 text-amber-500"
+                                : "h-5 w-5 text-muted-foreground"
+                            }
+                          />
+                        </button>
+                      ))}
+                    </div>
+
+                    <div className="space-y-1">
+                      <p className="font-medium text-muted-foreground">{t("rating.tagsLabel")}</p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {(
+                          [
+                            ["Quick", t("rating.tags.quick")],
+                            ["Polite", t("rating.tags.polite")],
+                            ["Clean work", t("rating.tags.cleanWork")],
+                            ["Needs improvement", t("rating.tags.needsImprovement")],
+                          ] as const
+                        ).map(([tagVal, tagLabel]) => {
+                          const selected = ratingTags.includes(tagVal);
+                          return (
+                            <Button
+                              key={tagVal}
+                              type="button"
+                              size="sm"
+                              variant={selected ? "default" : "outline"}
+                              onClick={() => toggleRatingTag(tagVal)}
+                              data-testid={`rating-tag-${tagVal}`}
+                              className="h-7 text-[11px]"
+                            >
+                              {tagLabel}
+                            </Button>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    <Input
+                      value={ratingComment}
+                      onChange={(e) => setRatingComment(e.target.value)}
+                      placeholder={t("rating.commentPlaceholder")}
+                      data-testid="rating-comment-input"
+                      className="h-9 text-xs"
+                    />
+                    <Button
+                      type="submit"
+                      size="sm"
+                      disabled={submittingRating}
+                      data-testid="rating-submit-btn"
+                    >
+                      {submittingRating ? t("rating.submittingBtn") : t("rating.submitBtn")}
+                    </Button>
+                  </form>
+                </CardContent>
+              </Card>
+            )}
+
+            {detail.ratings && detail.ratings.length > 0 && (
+              <Card data-testid="detail-ratings-list">
+                <CardHeader className="pb-2">
+                  <CardTitle className="flex items-center gap-1.5 text-sm">
+                    <Star className="h-4 w-4 fill-amber-400 text-amber-500" />
+                    {t("rating.recordedTitle")}
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-2 text-xs">
+                  {detail.ratings.map((rt) => (
+                    <div key={rt.id} className="space-y-1 rounded-xl border border-border p-2.5">
+                      <div className="flex flex-wrap items-center justify-between gap-1.5">
+                        <Badge variant="resolved">{rt.stars} / 5 ★</Badge>
+                        {rt.citizen_username && (
+                          <span className="text-[11px] text-muted-foreground">
+                            @{rt.citizen_username}
+                          </span>
+                        )}
+                      </div>
+                      {rt.tags.length > 0 && (
+                        <div className="flex flex-wrap gap-1">
+                          {rt.tags.map((tg) => (
+                            <Badge key={tg} variant="secondary" className="text-[10px]">
+                              {tg}
+                            </Badge>
+                          ))}
+                        </div>
+                      )}
+                      {rt.comment && <p className="text-foreground/90">{rt.comment}</p>}
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
             )}
 
             {/* Lifecycle Timeline Stepper */}

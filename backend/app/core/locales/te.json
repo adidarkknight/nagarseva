@@ -75,5 +75,9 @@
   "complaint.sla_reminder_50": "50% SLA reminder issued to worker for {ticket_id}.",
   "complaint.sla_escalated": "Ticket {ticket_id} escalated at {level}% SLA ({target_role}).",
   "complaint.proof_uploaded": "Geotagged after-work photo proof uploaded for {ticket_id} ({distance} m from site).",
-  "complaint.verification_prompt": "Is ticket {ticket_id} fixed? Please confirm completion or reopen within 72h."
+  "complaint.verification_prompt": "Is ticket {ticket_id} fixed? Please confirm completion or reopen within 72h.",
+  "complaint.verified_resolved": "Citizen confirmed fix for {ticket_id}. Complaint marked resolved.",
+  "complaint.reopened": "Complaint {ticket_id} reopened by citizen ({reason}). Routed to senior officer with shortened SLA.",
+  "complaint.auto_resolved_unconfirmed": "Ticket {ticket_id} auto-resolved after 72h with no citizen response (unconfirmed).",
+  "complaint.worker_strike_reopen": "Reopen strike recorded on {ticket_id}. Senior officer review triggered."
 }
