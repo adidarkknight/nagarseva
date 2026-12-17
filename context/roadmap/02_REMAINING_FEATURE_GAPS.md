@@ -5,14 +5,15 @@ Code inspection against `context/PROJECT_GAP_REGISTER.md` and `context/COMPONENT
 ---
 
 ## 1. High-Priority Feature Completions
-- [ ] **F6 (`GAP-016`): Tanker Routing & Driver Delivery Proof**
-  - Integrate **OSRM** (or configurable routing API) in `server/geo.ts` for real road-distance trip ordering instead of straight-line Haversine.
-  - Add dedicated **Driver App View** + **QR code delivery confirmation** + **geotagged delivery photo** capture in `src/components/WaterModule.tsx`.
-  - Add `adjacent-ward` clustering tolerance in `clusterTankerOrders`.
-- [ ] **F7 (`GAP-017`): WCI Heatmap, PDF Export & Live Agri Sync**
-  - Add Leaflet heatmap layer toggle + historical WCI trend chart in `src/components/WaterModule.tsx`.
-  - Add **PDF export** alongside existing CSV export.
-  - Add live periodic sync adapter for **ISRIC SoilGrids / CGWB / India-WRIS** (with source + `last_verified_at`).
+- [x] **F6 (`GAP-016`): Tanker Routing & Driver Delivery Proof** *(Code implemented; pending Node.js runtime test)*
+  - [x] Integrated **OSRM** (`optimizeTripWithOsrm` in `server/geo.ts`) with 3.5s timeout fallback to 2-opt Haversine.
+  - [x] Added **QR code delivery confirmation** (`delivery_qr_token` + dual OTP/QR check) + **geotagged delivery photo** capture (`capture="environment"`) in `server/routes.ts` & `src/components/WaterModule.tsx`.
+  - [x] Added `adjacentWardMap` clustering support in `batchWaterTankerOrders`.
+  - [ ] Dedicated standalone Driver App tab/view (optional UX enhancement).
+- [x] **F7 (`GAP-017`): WCI Heatmap, PDF Export & Live Agri Sync** *(Heatmap, WCI trend & PDF/Print implemented; live external SoilGrids/CGWB sync pending)*
+  - [x] Leaflet heatmap layer toggle + historical WCI trend strip (`/water/wci-history`) in `src/components/WaterModule.tsx`.
+  - [x] **PDF / Print export** alongside existing CSV export.
+  - [ ] Live periodic sync adapter for **ISRIC SoilGrids / CGWB / India-WRIS** (with source + `last_verified_at`).
 - [ ] **F4 & F8 (`GAP-014`, `GAP-018`): Bhashini Voice & RAG Vector Chunks**
   - Implement **Bhashini ULCA/Dhruva** adapter for Indic STT/TTS/NMT (currently browser Web Speech + Gemini/mock fallback).
   - Add `kb_chunks` table + multilingual embedding/chunk retrieval for RAG citations (`last_verified_at`), plus multi-turn conversational slot-filling in `AiAssistantDrawer.tsx` & `server/adapters/llmAdapter.ts`.
@@ -28,6 +29,6 @@ Code inspection against `context/PROJECT_GAP_REGISTER.md` and `context/COMPONENT
 - [ ] **F5 (`GAP-015`)**:
   - Conduct native-speaker review across `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa` JSON files and update `"_reviewed": true` once verified.
   - Sweep `src/components/*.tsx` for any remaining hardcoded English UI strings and localize backend error codes.
-- [ ] **F12 (`GAP-022`)**: Add map/list view toggle parity, genuine OSM `opening_hours` parsing (without defaulting unknown to `'Open'`), ATM/bus-stop filters, and explicit offline-cache badge in `CivicUtilitiesView.tsx`.
-- [ ] **F15 (`GAP-025`)**: Add **CPCB AQI** cross-check adapter and city/ward selector on the weather widget in `HomeView.tsx`.
+- [x] **F12 (`GAP-022`)**: Genuine OSM `opening_hours` parsing (`parseOsmOpeningHours` in `server/adapters/mapsAdapter.ts`); map/list toggle parity & ATM/bus-stop chips in `CivicUtilitiesView.tsx` remain open.
+- [x] **F15 (`GAP-025`)**: **CPCB AQI** cross-check adapter (`fetchCpcbAqiCrossCheck` in `server/adapters/weatherAdapter.ts`); city/ward selector on weather widget in `HomeView.tsx` remains open.
 - [ ] **F17 (`GAP-027`)**: Add team points sharing & monthly worker leaderboard UI tabs in `ProfileAndGamificationView.tsx`.

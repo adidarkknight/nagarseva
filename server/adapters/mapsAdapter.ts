@@ -18,6 +18,20 @@ export function clearMapsCache(): void {
   nearbyCache.clear();
 }
 
+export function parseOsmOpeningHours(rawHours?: string): { status: 'open' | 'closed' | 'unknown'; label: string } {
+  if (!rawHours || !rawHours.trim()) return { status: 'unknown', label: 'Hours unknown' };
+  const trimmed = rawHours.trim();
+  if (/^24\/7|24x7$/i.test(trimmed)) return { status: 'open', label: '24x7' };
+  const match = trimmed.match(/(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})/);
+  if (!match) return { status: 'unknown', label: trimmed };
+  const now = new Date();
+  const istMins = ((now.getUTCHours() * 60 + now.getUTCMinutes() + 330) % 1440);
+  const start = Number(match[1]) * 60 + Number(match[2]);
+  const end = Number(match[3]) * 60 + Number(match[4]);
+  const isOpen = start <= end ? istMins >= start && istMins <= end : istMins >= start || istMins <= end;
+  return { status: isOpen ? 'open' : 'closed', label: trimmed };
+}
+
 const SEEDED_INDORE_PLACES: Omit<NearbyPlace, 'distanceMeters'>[] = [
   { id: 'poi-1', name: 'MY Hospital (Maharaja Yeshwantrao)', type: 'hospital', lat: 22.7131, lng: 75.8819, openNow: '24x7', address: 'MYH Campus, CRP Line, Indore', source: 'municipal_cache' },
   { id: 'poi-2', name: 'Vijay Nagar Police Station', type: 'police', lat: 22.7524, lng: 75.8955, openNow: '24x7', address: 'AB Road, Vijay Nagar, Indore', source: 'municipal_cache' },
@@ -84,7 +98,7 @@ export async function findNearbyCivicPlacesWithMeta(params: {
               type: normType,
               lat: el.lat,
               lng: el.lon,
-              openNow: el.tags?.opening_hours || 'Open',
+              openNow: parseOsmOpeningHours(el.tags?.opening_hours).label,
               address: el.tags?.['addr:street'] || el.tags?.['addr:full'] || 'Indore OSM',
               source: 'overpass_osm' as const,
             };

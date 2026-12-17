@@ -84,6 +84,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   const [trips, setTrips] = useState<TankerTrip[]>([]);
   const [zones, setZones] = useState<CrisisZone[]>([]);
   const [selectedZone, setSelectedZone] = useState<CrisisZone | null>(null);
+  const [wciHistory, setWciHistory] = useState<Array<{ ward_id: string; wci: number; level: string; recorded_at: string }>>([]);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [showAgri, setShowAgri] = useState(false);
 
@@ -102,6 +103,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   // Track & verify state
   const [activeOrderId, setActiveOrderId] = useState<string>('');
   const [otpInput, setOtpInput] = useState<Record<string, string>>({});
+  const [deliveryPhotos, setDeliveryPhotos] = useState<Record<string, string>>({});
   const [batchResult, setBatchResult] = useState<BatchResult | null>(null);
 
   const savedAddresses: SavedAddress[] = useMemo(() => {
@@ -132,6 +134,9 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
       if (!selectedZone && zoneRes.zones.length) {
         setSelectedZone(zoneRes.zones[0]);
       }
+      apiFetch<{ history: Array<{ ward_id: string; wci: number; level: string; recorded_at: string }> }>('/water/wci-history')
+        .then((h) => setWciHistory(h.history || []))
+        .catch(() => {});
 
       if (!user) {
         setOrders([]);
@@ -222,11 +227,17 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   };
 
   const handleVerifyDelivery = async (orderId: string) => {
-    const otp = otpInput[orderId] || '';
+    const val = (otpInput[orderId] || '').trim();
+    const isQr = val.toUpperCase().startsWith('QR-');
     try {
       await apiFetch('/water/deliver-confirm', {
         method: 'POST',
-        body: JSON.stringify({ orderId, otp }),
+        body: JSON.stringify({
+          orderId,
+          otp: isQr ? undefined : val,
+          qrToken: isQr ? val : undefined,
+          proofPhotoUrl: deliveryPhotos[orderId],
+        }),
       });
       onNotify(t('water.verify_delivery'));
       await loadWaterData();
@@ -485,6 +496,14 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   <span>{ord.ward_name}</span>
                   <span>·</span>
                   <span className="font-mono-tabular">OTP: {ord.delivery_otp}</span>
+                  {(ord as Record<string, unknown>).delivery_qr_token ? (
+                    <>
+                      <span>·</span>
+                      <span className="font-mono-tabular text-[11px] text-sky-700 dark:text-sky-300">
+                        QR: {String((ord as Record<string, unknown>).delivery_qr_token)}
+                      </span>
+                    </>
+                  ) : null}
                   {ord.trip_code && (
                     <>
                       <span>·</span>
@@ -519,9 +538,32 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                       value={otpInput[ord.id] || ''}
                       onClick={(e) => e.stopPropagation()}
                       onChange={(e) => setOtpInput((prev) => ({ ...prev, [ord.id]: e.target.value }))}
-                      placeholder={t('water.otp_label')}
-                      className="w-32 min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161f33] text-xs font-mono-tabular"
+                      placeholder="OTP / QR-..."
+                      className="w-36 min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161f33] text-xs font-mono-tabular"
                     />
+                    <label
+                      onClick={(e) => e.stopPropagation()}
+                      className="min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      {deliveryPhotos[ord.id] ? 'Photo Ready' : 'Photo'}
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        className="hidden"
+                        onChange={(e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') {
+                              setDeliveryPhotos((p) => ({ ...p, [ord.id]: reader.result as string }));
+                            }
+                          };
+                          reader.readAsDataURL(file);
+                        }}
+                      />
+                    </label>
                     <button
                       type="button"
                       onClick={(e) => {
@@ -681,6 +723,14 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   <Download className="w-3.5 h-3.5" />
                   {t('water.export_csv')}
                 </a>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="min-h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                >
+                  <Download className="w-3.5 h-3.5" />
+                  PDF / Print
+                </button>
               </div>
             </div>
 
@@ -734,6 +784,21 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                         </div>
                         <div className="text-[11px] text-slate-500">
                           {selectedZone.agri_source} · {selectedZone.agri_measured_at}
+                        </div>
+                      </div>
+                    )}
+                    {wciHistory.filter((h) => h.ward_id === selectedZone.id).length > 0 && (
+                      <div className="mt-2 pt-2 border-t border-slate-200 dark:border-slate-700 space-y-1 text-xs">
+                        <div className="font-bold text-slate-700 dark:text-slate-200">WCI Trend History</div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {wciHistory
+                            .filter((h) => h.ward_id === selectedZone.id)
+                            .slice(0, 5)
+                            .map((h, idx) => (
+                              <span key={idx} className="px-2 py-0.5 rounded bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 font-mono-tabular text-[11px]">
+                                {h.recorded_at.slice(0, 10)}: {h.wci}
+                              </span>
+                            ))}
                         </div>
                       </div>
                     )}

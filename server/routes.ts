@@ -1,6 +1,6 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
 import crypto from 'node:crypto';
-import { APP_CONFIG, SUPPORTED_LANGS, isProductionEnv, resolveLanguage, type SupportedLang } from './config';
+import { APP_CONFIG, SUPPORTED_LANGS, getSecretKey, isProductionEnv, resolveLanguage, type SupportedLang } from './config';
 import { getDb, hoursFromNowIso, nowIso, uuid } from './db';
 import { decryptPii, hashPassword, hashToken, maskPhone, signJwt, verifyJwt, verifyPassword } from './crypto';
 import {
@@ -19,6 +19,7 @@ import {
   computePriorityScore,
   computeWaterCrisisIndex,
   haversineMeters,
+  optimizeTripWithOsrm,
   pointInPolygon,
   textSimilarity,
   validateClosureProof,
@@ -1949,10 +1950,19 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
 
     const orders = rawOrders.map((o) => {
       const isOwner = String(o.citizen_id) === req.user!.id;
+      const qrToken = isOwner || canViewAll
+        ? `QR-${String(o.order_code)}-${crypto
+            .createHmac('sha256', getSecretKey())
+            .update(`${String(o.id)}:${String(o.delivery_otp)}`)
+            .digest('hex')
+            .slice(0, 10)
+            .toUpperCase()}`
+        : undefined;
       return {
         ...o,
         phone: isOwner ? o.phone : maskPhone(String(o.phone || '')),
         delivery_otp: isOwner ? o.delivery_otp : '****',
+        delivery_qr_token: qrToken,
       };
     });
 
@@ -2069,7 +2079,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     res.status(201).json({ order: created });
   });
 
-  router.post('/water/run-batch', requirePermission('water:batch_dispatch'), (req, res) => {
+  router.post('/water/run-batch', requirePermission('water:batch_dispatch'), async (req, res) => {
     const db = getDb();
     const pending = db
       .prepare("SELECT id, order_code, ward_id, lat, lng, quantity_litres, urgency, created_at, address, citizen_name FROM tanker_orders WHERE status IN ('placed','accepted') AND trip_id IS NULL")
@@ -2117,6 +2127,14 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     );
 
     const now = nowIso();
+    const tankerById = new Map(tankers.map((t) => [t.id, t]));
+    const optimizedTrips = await Promise.all(
+      batchResult.trips.map((trip) => {
+        const t = tankerById.get(trip.tankerId);
+        return optimizeTripWithOsrm({ lat: t?.depot_lat ?? 22.7196, lng: t?.depot_lng ?? 75.8577 }, trip);
+      })
+    );
+    batchResult.trips = optimizedTrips;
     const broadcasts: Array<{ orderId: string; tripCode: string; etaMinutes: number; neighbors: number }> = [];
 
     withTransaction(db, () => {
@@ -2193,8 +2211,15 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     res.json(payload);
   });
 
-  router.post('/water/deliver-confirm', requireAuth, (req, res) => {
-    const { orderId, otp, proofPhotoUrl } = req.body as { orderId: string; otp: string; proofPhotoUrl?: string };
+  router.post('/water/deliver-confirm', requireAuth, async (req, res) => {
+    const { orderId, otp, qrToken, proofPhotoUrl, deliveryLat, deliveryLng } = req.body as {
+      orderId: string;
+      otp?: string;
+      qrToken?: string;
+      proofPhotoUrl?: string;
+      deliveryLat?: number;
+      deliveryLng?: number;
+    };
     const db = getDb();
     const order = db.prepare('SELECT * FROM tanker_orders WHERE id = ?').get(orderId) as Record<string, unknown> | undefined;
     if (!order) return res.status(404).json({ error: 'order_not_found' });
@@ -2208,17 +2233,41 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     if (String(order.status) === 'confirmed_by_citizen') {
       return res.status(400).json({ error: 'already_confirmed' });
     }
-    if (String(order.delivery_otp) !== String(otp).trim()) {
+    const expectedQr = `QR-${String(order.order_code)}-${crypto
+      .createHmac('sha256', getSecretKey())
+      .update(`${String(order.id)}:${String(order.delivery_otp)}`)
+      .digest('hex')
+      .slice(0, 10)
+      .toUpperCase()}`;
+    const otpMatches = Boolean(otp && String(order.delivery_otp) === String(otp).trim());
+    const qrMatches = Boolean(qrToken && String(qrToken).trim().toUpperCase() === expectedQr);
+    if (!otpMatches && !qrMatches) {
       return res.status(400).json({ error: 'invalid_delivery_otp' });
+    }
+
+    let storedProofUrl = '/src/assets/images/water_conservation_card_1797506912305.jpg';
+    if (proofPhotoUrl) {
+      if (proofPhotoUrl.startsWith('data:image/')) {
+        const validated = validateComplaintImages([proofPhotoUrl]);
+        const persisted = await persistMediaObject({ kind: 'tanker_proof', dataUrl: validated[0], ownerId: orderId });
+        storedProofUrl = persisted.url;
+      } else {
+        storedProofUrl = proofPhotoUrl;
+      }
     }
 
     withTransaction(db, () => {
       db.prepare("UPDATE tanker_orders SET status = 'confirmed_by_citizen', delivery_proof_url = ?, eta_minutes = 0, updated_at = ? WHERE id = ?").run(
-        proofPhotoUrl || '/src/assets/images/water_conservation_card_1797506912305.jpg', nowIso(), orderId
+        storedProofUrl, nowIso(), orderId
       );
     });
-    broadcast(`tanker:${orderId}`, { type: 'delivered', status: 'confirmed_by_citizen' });
-    res.json({ confirmed: true, status: 'confirmed_by_citizen' });
+    logSecurityAudit(req.user!.id, 'tanker_delivery_confirmed', 'tanker_order', orderId, {
+      method: qrMatches ? 'qr' : 'otp',
+      deliveryLat: deliveryLat ?? null,
+      deliveryLng: deliveryLng ?? null,
+    });
+    broadcast(`tanker:${orderId}`, { type: 'delivered', status: 'confirmed_by_citizen', method: qrMatches ? 'qr' : 'otp' });
+    res.json({ confirmed: true, status: 'confirmed_by_citizen', method: qrMatches ? 'qr' : 'otp', deliveryProofUrl: storedProofUrl });
   });
 
   router.get('/water/crisis-zones', (req, res) => {

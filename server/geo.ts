@@ -289,7 +289,8 @@ export function batchWaterTankerOrders(
   orders: BatchableOrder[],
   tankers: AvailableTanker[],
   radiusMeters = APP_CONFIG.tankerBatchRadiusMeters,
-  windowHours = APP_CONFIG.tankerBatchWindowHours
+  windowHours = APP_CONFIG.tankerBatchWindowHours,
+  adjacentWardMap?: Record<string, string[]>
 ): BatchingResult {
   if (orders.length === 0 || tankers.length === 0) {
     return {
@@ -374,8 +375,12 @@ export function batchWaterTankerOrders(
       const dist = haversineMeters(seed, cand);
       const timeDiff = Math.abs(Date.parse(cand.createdAtIso) - seedTime);
       const canFit = clusterLitres + cand.quantityLitres <= maxCap;
+      const wardAllowed =
+        !adjacentWardMap ||
+        cand.wardId === seed.wardId ||
+        (adjacentWardMap[seed.wardId] || []).includes(cand.wardId);
 
-      if (dist <= radiusMeters && timeDiff <= windowMs && canFit) {
+      if (dist <= radiusMeters && timeDiff <= windowMs && canFit && wardAllowed) {
         cluster.push(cand);
         clusterLitres += cand.quantityLitres;
         remaining.splice(i, 1);
@@ -442,4 +447,52 @@ export function batchWaterTankerOrders(
     litresSavedEquivalent,
     capacityUtilizationPct: totalCapacityUsed > 0 ? Math.round((litresDelivered / totalCapacityUsed) * 100) : 0,
   };
+}
+
+export async function optimizeTripWithOsrm(
+  depot: LatLng,
+  trip: PlannedTrip,
+  osrmBaseUrl = process.env.OSRM_URL || ''
+): Promise<PlannedTrip & { routingProvider: 'osrm' | 'haversine_2opt' }> {
+  const enabled = process.env.OSRM_ENABLED === 'true' || Boolean(osrmBaseUrl.trim());
+  if (!enabled || trip.routeStops.length === 0) {
+    return { ...trip, routingProvider: 'haversine_2opt' };
+  }
+  const base = (osrmBaseUrl.trim() || 'https://router.project-osrm.org').replace(/\/+$/, '');
+  const coords = [`${depot.lng},${depot.lat}`, ...trip.routeStops.map((s) => `${s.lng},${s.lat}`)].join(';');
+  try {
+    const resp = await fetch(`${base}/trip/v1/driving/${coords}?source=first&roundtrip=false`, {
+      signal: AbortSignal.timeout(3500),
+    });
+    if (!resp.ok) return { ...trip, routingProvider: 'haversine_2opt' };
+    const data = (await resp.json()) as {
+      code?: string;
+      trips?: Array<{ distance?: number; duration?: number }>;
+      waypoints?: Array<{ waypoint_index?: number }>;
+    };
+    const osrmTrip = data.trips?.[0];
+    if (data.code !== 'Ok' || !osrmTrip || !Array.isArray(data.waypoints) || data.waypoints.length !== trip.routeStops.length + 1) {
+      return { ...trip, routingProvider: 'haversine_2opt' };
+    }
+    const stopOrder = data.waypoints.slice(1).map((w, idx) => ({ origIdx: idx, wpOrder: w.waypoint_index ?? idx + 1 }));
+    stopOrder.sort((a, b) => a.wpOrder - b.wpOrder);
+    const totalMeters = osrmTrip.distance ?? trip.estimatedDistanceKm * 1000;
+    const totalDurationMin = Math.max(8, Math.round((osrmTrip.duration ?? (totalMeters / 1000 / 24) * 3600) / 60));
+    const reorderedStops = stopOrder.map((entry, idx) => {
+      const stop = trip.routeStops[entry.origIdx];
+      return {
+        ...stop,
+        stopSequence: idx + 1,
+        etaMinutes: Math.max(5, Math.round(((idx + 1) / stopOrder.length) * totalDurationMin)),
+      };
+    });
+    return {
+      ...trip,
+      routeStops: reorderedStops,
+      estimatedDistanceKm: Math.round((totalMeters / 1000) * 10) / 10,
+      routingProvider: 'osrm',
+    };
+  } catch {
+    return { ...trip, routingProvider: 'haversine_2opt' };
+  }
 }

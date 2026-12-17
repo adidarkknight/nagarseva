@@ -5,6 +5,9 @@ import { getDb, nowIso, uuid } from './db';
 import { createApiRouter } from './routes';
 import { ALL_JOB_NAMES, executeIdempotentJob, runNamedJob } from './jobs/scheduler';
 import { validateComplaintImages, validateVoiceNote } from './adapters/storageAdapter';
+import { batchWaterTankerOrders, optimizeTripWithOsrm } from './geo';
+import { parseOsmOpeningHours } from './adapters/mapsAdapter';
+import { fetchCpcbAqiCrossCheck } from './adapters/weatherAdapter';
 
 test('GAP-010: storageAdapter enforces 5-image cap, valid image MIME, and 120s voice limit', () => {
   const validPng =
@@ -171,4 +174,27 @@ test('F2-F17 integration: admin analytics, tanker CRUD, Glance CMS, job API & ch
   } finally {
     server.close();
   }
+});
+
+test('F6/F12/F15: adjacent-ward tanker clustering, OSRM fallback, OSM hours & CPCB check', async () => {
+  const res = batchWaterTankerOrders(
+    [
+      { id: 'o1', orderCode: 'WT-1', wardId: 'ward-1', lat: 22.7196, lng: 75.8577, quantityLitres: 2000, urgency: 'normal', createdAtIso: nowIso(), address: 'A', citizenName: 'A' },
+      { id: 'o2', orderCode: 'WT-2', wardId: 'ward-far', lat: 22.7200, lng: 75.8580, quantityLitres: 2000, urgency: 'normal', createdAtIso: nowIso(), address: 'B', citizenName: 'B' },
+    ],
+    [{ id: 't1', registrationNo: 'MP09-1', capacityLitres: 10000, depotLat: 22.71, depotLng: 75.85 }],
+    500,
+    2,
+    { 'ward-1': ['ward-2'] }
+  );
+  assert.equal(res.trips.length, 2);
+
+  const opt = await optimizeTripWithOsrm({ lat: 22.71, lng: 75.85 }, res.trips[0], '');
+  assert.equal(opt.routingProvider, 'haversine_2opt');
+
+  assert.equal(parseOsmOpeningHours(undefined).status, 'unknown');
+  assert.equal(parseOsmOpeningHours('24x7').status, 'open');
+
+  delete process.env.CPCB_API_KEY;
+  assert.equal(await fetchCpcbAqiCrossCheck('Indore'), null);
 });

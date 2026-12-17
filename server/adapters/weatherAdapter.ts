@@ -9,6 +9,7 @@ export interface WeatherAqiData {
   windKph: number;
   aqi: number;
   aqiCategory: 'good' | 'moderate' | 'poor' | 'severe';
+  aqiSource?: string;
   pm25: number;
   alerts: string[];
   forecast: Array<{ day: string; maxC: number; minC: number; rainPct: number }>;
@@ -21,6 +22,24 @@ const weatherCache = new Map<string, { data: WeatherAqiData; expiresAt: number }
 
 export function clearWeatherCache(): void {
   weatherCache.clear();
+}
+
+export async function fetchCpcbAqiCrossCheck(city: string): Promise<{ aqi: number; source: string } | null> {
+  const apiKey = process.env.CPCB_API_KEY?.trim();
+  if (!apiKey) return null;
+  try {
+    const resourceId = process.env.CPCB_RESOURCE_ID?.trim() || '3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69';
+    const url = `https://api.data.gov.in/resource/${resourceId}?api-key=${encodeURIComponent(apiKey)}&format=json&limit=5&filters[city]=${encodeURIComponent(city)}`;
+    const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+    if (!res.ok) return null;
+    const json = (await res.json()) as { records?: Array<{ pollutant_avg?: string }> };
+    const values = (json.records || []).map((r) => Number(r.pollutant_avg)).filter((n) => Number.isFinite(n) && n > 0);
+    if (values.length === 0) return null;
+    const avg = Math.round(values.reduce((a, b) => a + b, 0) / values.length);
+    return { aqi: avg, source: 'CPCB data.gov.in Live Cross-Check' };
+  } catch {
+    return null;
+  }
 }
 
 export async function getWeatherAndAqi(lat = 22.7196, lng = 75.8577, city = 'Indore'): Promise<WeatherAqiData> {
@@ -63,8 +82,9 @@ export async function getWeatherAndAqi(lat = 22.7196, lng = 75.8577, city = 'Ind
         };
         const aq = (await aqiRes.json()) as { current?: { us_aqi?: number; pm2_5?: number } };
 
+        const cpcb = await fetchCpcbAqiCrossCheck(city);
         const temp = Math.round(wx.current?.temperature_2m ?? 27);
-        const aqi = Math.round(aq.current?.us_aqi ?? 88);
+        const aqi = cpcb ? cpcb.aqi : Math.round(aq.current?.us_aqi ?? 88);
         const rainPct = Math.round(wx.current?.precipitation_probability ?? 10);
         const alerts: string[] = [];
         if (temp >= 40) alerts.push('heat_wave_advisory');
@@ -90,6 +110,7 @@ export async function getWeatherAndAqi(lat = 22.7196, lng = 75.8577, city = 'Ind
           windKph: Math.round(wx.current?.wind_speed_10m ?? 11),
           aqi,
           aqiCategory,
+          aqiSource: cpcb ? cpcb.source : 'Open-Meteo Air Quality',
           pm25: Math.round(aq.current?.pm2_5 ?? 28),
           alerts,
           forecast,
