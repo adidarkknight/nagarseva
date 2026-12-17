@@ -17,9 +17,9 @@ Code inspection against `context/PROJECT_GAP_REGISTER.md` and `context/COMPONENT
 - [x] **F4 & F8 (`GAP-014`, `GAP-018`): Bhashini Voice & RAG Vector Chunks** *(Code implemented; pending Node.js runtime test & live credentials)*
   - [x] Implemented **Bhashini ULCA/Dhruva** adapter (`server/adapters/bhashiniAdapter.ts`) for Indic STT/TTS/NMT and wired into `llmAdapter.ts`.
   - [x] Added `kb_chunks` table (`server/db.ts`) and chunk-first RAG retrieval (`searchKnowledgeBase` in `llmAdapter.ts`).
-  - [ ] Multi-turn conversational slot-filling UI polish in `AiAssistantDrawer.tsx` and pre-generated 8-language IVR audio cache (`telephonySmsAdapter.ts`).
-- [ ] **F13 (`GAP-023`): AI Vision Before/After Check**
-  - Replace advisory placeholder in `server/adapters/llmAdapter.ts` with real Gemini Vision comparison on before/after complaint photos, while keeping geofence (`<=75m`) + timestamp (`<=20m`) + `capture="environment"` hard-enforced.
+  - [x] Multi-turn conversational slot-filling UI polish in `AiAssistantDrawer.tsx` (passes `history` and prompts for missing ward/location or tanker quantity with quick-reply chips); pre-generated 8-language IVR audio cache (`telephonySmsAdapter.ts`) remains open.
+- [x] **F13 (`GAP-023`): AI Vision Before/After Check** *(Implemented in `server/adapters/llmAdapter.ts` & wired into `/operations/worker/proof`)*
+  - [x] Added `compareBeforeAfterPhotos` using Gemini multimodal Vision (when `GEMINI_API_KEY` is configured) with advisory fallback, while keeping geofence (`<=75m`), timestamp (`<=20m`), and `capture="environment"` hard-enforced.
 
 ---
 
@@ -29,6 +29,6 @@ Code inspection against `context/PROJECT_GAP_REGISTER.md` and `context/COMPONENT
 - [ ] **F5 (`GAP-015`)**:
   - Conduct native-speaker review across `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa` JSON files and update `"_reviewed": true` once verified.
   - Sweep `src/components/*.tsx` for any remaining hardcoded English UI strings and localize backend error codes.
-- [x] **F12 (`GAP-022`)**: Genuine OSM `opening_hours` parsing (`parseOsmOpeningHours` in `server/adapters/mapsAdapter.ts`); map/list toggle parity & ATM/bus-stop chips in `CivicUtilitiesView.tsx` remain open.
-- [x] **F15 (`GAP-025`)**: **CPCB AQI** cross-check adapter (`fetchCpcbAqiCrossCheck` in `server/adapters/weatherAdapter.ts`); city/ward selector on weather widget in `HomeView.tsx` remains open.
+- [x] **F12 (`GAP-022`)**: Genuine OSM `opening_hours` parsing (`parseOsmOpeningHours`), `bus_stop` support, map/list/split view toggle, and `water_atm`/`bus_stop` filter chips implemented in `server/adapters/mapsAdapter.ts` & `src/components/CivicUtilitiesView.tsx`.
+- [x] **F15 (`GAP-025`)**: **CPCB AQI** cross-check adapter (`fetchCpcbAqiCrossCheck`) and city/ward weather selector implemented in `server/adapters/weatherAdapter.ts`, `server/routes.ts`, & `src/components/HomeView.tsx`.
 - [ ] **F17 (`GAP-027`)**: Add team points sharing & monthly worker leaderboard UI tabs in `ProfileAndGamificationView.tsx`.

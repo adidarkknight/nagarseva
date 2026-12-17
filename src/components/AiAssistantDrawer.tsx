@@ -6,6 +6,7 @@ import { useI18n } from '../i18n';
 interface ChatMessage {
   role: 'user' | 'assistant';
   text: string;
+  slotOptions?: string[];
   citations?: Array<{ title: string; sourceName: string; lastVerifiedAt: string }>;
   proposedAction?: {
     type: 'complaint_draft' | 'tanker_draft';
@@ -41,6 +42,10 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
   const [input, setInput] = useState('');
   const [speakReplies, setSpeakReplies] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [pendingSlot, setPendingSlot] = useState<{
+    kind: 'complaint_location' | 'tanker_quantity';
+    draft: NonNullable<ChatMessage['proposedAction']>;
+  } | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: 'assistant',
@@ -75,7 +80,40 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
     const text = (raw ?? input).trim();
     if (!text || loading) return;
     if (!raw) setInput('');
+    const history = messages.slice(-8).map((m) => ({ role: m.role, text: m.text }));
     setMessages((prev) => [...prev, { role: 'user', text }]);
+
+    if (pendingSlot) {
+      if (pendingSlot.kind === 'complaint_location') {
+        const mergedDraft = {
+          ...pendingSlot.draft,
+          description: `${pendingSlot.draft.description || ''} Location/Ward: ${text}`.trim(),
+        };
+        setPendingSlot(null);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            text: `Got it — added "${text}". Please confirm below to open the prefilled complaint form.`,
+            proposedAction: mergedDraft,
+          },
+        ]);
+        return;
+      }
+      const litres = text.includes('10000') || text.includes('10,000') ? 10000 : text.includes('1000') || text.includes('1,000') ? 1000 : 5000;
+      const mergedDraft = { ...pendingSlot.draft, quantityLitres: litres };
+      setPendingSlot(null);
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: `Prepared a ${litres}L tanker order draft. Confirm below to proceed.`,
+          proposedAction: mergedDraft,
+        },
+      ]);
+      return;
+    }
+
     setLoading(true);
     try {
       const res = await apiFetch<{
@@ -84,17 +122,43 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
         proposedAction?: ChatMessage['proposedAction'];
       }>('/ai/chat', {
         method: 'POST',
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, history }),
       });
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: 'assistant',
-          text: res.reply,
-          citations: res.citations,
-          proposedAction: res.proposedAction,
-        },
-      ]);
+
+      const hasLocationHint = /\b(ward|road|lane|chowk|nagar|pura|rajwada|palasia|near|sector|street|colonies|colony)\b/i.test(text);
+      const hasLitreHint = /\b(1000|1,000|5000|5,000|10000|10,000)\s*l?\b/i.test(text);
+
+      if (res.proposedAction?.type === 'complaint_draft' && !hasLocationHint) {
+        setPendingSlot({ kind: 'complaint_location', draft: res.proposedAction });
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            text: `${res.reply} Which ward or landmark is this issue near?`,
+            slotOptions: ['Rajwada Ward 1', 'Vijay Nagar Ward 3', 'Bhagirathpura Ward 4'],
+          },
+        ]);
+      } else if (res.proposedAction?.type === 'tanker_draft' && !hasLitreHint) {
+        setPendingSlot({ kind: 'tanker_quantity', draft: res.proposedAction });
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            text: `${res.reply} Select tanker capacity (1,000L, 5,000L, or 10,000L):`,
+            slotOptions: ['1,000 L', '5,000 L', '10,000 L'],
+          },
+        ]);
+      } else {
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: 'assistant',
+            text: res.reply,
+            citations: res.citations,
+            proposedAction: res.proposedAction,
+          },
+        ]);
+      }
       if (speakReplies) speakText(res.reply);
     } catch (e) {
       setMessages((prev) => [
@@ -186,6 +250,21 @@ export const AiAssistantDrawer: React.FC<AiAssistantDrawerProps> = ({
                     <div key={idx} className="text-[11px] text-slate-500 dark:text-slate-400">
                       {c.sourceName} · {t('civic.verified_at')} {c.lastVerifiedAt}
                     </div>
+                  ))}
+                </div>
+              )}
+
+              {m.slotOptions && m.slotOptions.length > 0 && (
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {m.slotOptions.map((opt) => (
+                    <button
+                      key={opt}
+                      type="button"
+                      onClick={() => sendMessage(opt)}
+                      className="text-xs px-2.5 py-1 rounded-full border border-teal-300 dark:border-teal-700 bg-teal-50 dark:bg-teal-950/40 text-teal-800 dark:text-teal-200 cursor-pointer"
+                    >
+                      {opt}
+                    </button>
                   ))}
                 </div>
               )}

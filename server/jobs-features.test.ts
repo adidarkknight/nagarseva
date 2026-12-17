@@ -9,7 +9,7 @@ import { batchWaterTankerOrders, optimizeTripWithOsrm } from './geo';
 import { parseOsmOpeningHours } from './adapters/mapsAdapter';
 import { fetchCpcbAqiCrossCheck } from './adapters/weatherAdapter';
 import { hasBhashiniCredentials, transcribeWithBhashini } from './adapters/bhashiniAdapter';
-import { searchKnowledgeBase } from './adapters/llmAdapter';
+import { searchKnowledgeBase, compareBeforeAfterPhotos } from './adapters/llmAdapter';
 
 test('GAP-010: storageAdapter enforces 5-image cap, valid image MIME, and 120s voice limit', () => {
   const validPng =
@@ -216,4 +216,13 @@ test('F6/F12/F15: adjacent-ward tanker clustering, OSRM fallback, OSM hours & CP
   );
   const hits = searchKnowledgeBase('piped drinking water policy');
   assert.ok(hits.some((h) => h.title === 'Jal Jeevan Chunk Doc'));
+
+  const vision = await compareBeforeAfterPhotos({
+    beforeDataUrl: 'data:image/png;base64,AAAA',
+    afterDataUrl: 'data:image/png;base64,BBBB',
+    complaintTitle: 'Broken main valve',
+    distanceMeters: 22,
+  });
+  assert.equal(vision.provider, 'advisory_fallback');
+  assert.ok(vision.verdict.includes('22m'));
 });

@@ -26,6 +26,7 @@ import {
   type LatLng,
 } from './geo';
 import {
+  compareBeforeAfterPhotos,
   describeComplaintWithAi,
   resolveLlmProvider,
   runCivicAgentChat,
@@ -1677,7 +1678,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     });
   });
 
-  router.post('/operations/worker/proof', requirePermission('worker:proof_upload'), (req, res) => {
+  router.post('/operations/worker/proof', requirePermission('worker:proof_upload'), asyncHandler(async (req, res) => {
     const { complaintId, photoDataUrl, lat, lng, capturedAt, deviceInfo } = req.body as {
       complaintId: string;
       photoDataUrl: string;
@@ -1729,6 +1730,16 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
       });
     }
 
+    const beforeMedia = db
+      .prepare("SELECT data_url FROM complaint_media WHERE complaint_id = ? AND media_type = 'image' LIMIT 1")
+      .get(complaintId) as { data_url?: string } | undefined;
+    const visionCheck = await compareBeforeAfterPhotos({
+      beforeDataUrl: beforeMedia?.data_url || null,
+      afterDataUrl: photoDataUrl,
+      complaintTitle: String(cmp.title || ''),
+      distanceMeters: validation.distanceMeters,
+    });
+
     const now = nowIso();
     const proofId = uuid();
     withTransaction(db, () => {
@@ -1737,7 +1748,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
          VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       ).run(
         proofId, complaintId, req.user!.id, photoDataUrl, lat, lng, validation.distanceMeters, capturedAt,
-        deviceInfo || 'In-App Geotagged Camera', 'Advisory: Location & timestamp verified within 75m geofence.', now
+        deviceInfo || 'In-App Geotagged Camera', visionCheck.verdict, now
       );
 
       db.prepare("UPDATE complaints SET status = 'citizen_verification', updated_at = ? WHERE id = ?").run(now, complaintId);
@@ -1761,8 +1772,8 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     });
 
     broadcast(`ticket:${complaintId}`, { type: 'proof_uploaded', status: 'citizen_verification' });
-    res.json({ ok: true, proofId, distanceMeters: validation.distanceMeters, status: 'citizen_verification' });
-  });
+    res.json({ ok: true, proofId, distanceMeters: validation.distanceMeters, status: 'citizen_verification', aiAdvisory: visionCheck });
+  }));
 
   router.post('/operations/citizen/verify', requireAuth, (req, res) => {
     const { complaintId, confirmed, stars, tags = [], comment = '' } = req.body as {
@@ -2510,7 +2521,8 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
   router.get('/civic/weather', asyncHandler(async (req, res) => {
     const lat = Number(req.query.lat || 22.7196);
     const lng = Number(req.query.lng || 75.8577);
-    const data = await getWeatherAndAqi(lat, lng, APP_CONFIG.defaultCity);
+    const city = String(req.query.city || APP_CONFIG.defaultCity).trim() || APP_CONFIG.defaultCity;
+    const data = await getWeatherAndAqi(lat, lng, city);
     res.json({ weather: data });
   }));
 

@@ -40,6 +40,7 @@ interface NearbyPlace {
   lat: number;
   lng: number;
   distanceMeters: number;
+  openNow?: string;
   address: string;
 }
 
@@ -63,6 +64,7 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
   const [glance, setGlance] = useState<GlanceData | null>(null);
   const [places, setPlaces] = useState<NearbyPlace[]>([]);
   const [placeType, setPlaceType] = useState('all');
+  const [nearMeView, setNearMeView] = useState<'split' | 'list' | 'map'>('split');
   const [stats, setStats] = useState<PublicStats | null>(null);
 
   const [ivrPhone, setIvrPhone] = useState(user?.phone || '+919826011001');
@@ -236,10 +238,10 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
 
       {/* WHAT'S NEAR ME */}
       {subTab === 'nearme' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-5 space-y-3">
+        <div className="space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex flex-wrap gap-1.5">
-              {['all', 'water_atm', 'hospital', 'police', 'sanitation', 'shelter'].map((tp) => (
+              {['all', 'water_atm', 'bus_stop', 'hospital', 'police', 'sanitation', 'shelter'].map((tp) => (
                 <button
                   key={tp}
                   type="button"
@@ -254,42 +256,64 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
                 </button>
               ))}
             </div>
-
-            <div className="space-y-2 max-h-80 panel-scroll">
-              {places.map((p) => (
-                <div key={p.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
-                  <div className="min-w-0">
-                    <div className="text-sm font-bold truncate">{p.name}</div>
-                    <div className="text-xs text-slate-500">
-                      {p.address} · <span className="font-mono-tabular">{p.distanceMeters}m</span>
-                    </div>
-                  </div>
-                  <a
-                    href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="shrink-0 min-h-9 px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1"
-                  >
-                    <Navigation className="w-3.5 h-3.5" />
-                    {t('civic.navigate')}
-                  </a>
-                </div>
+            <div className="inline-flex rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-0.5 text-xs">
+              {(['split', 'list', 'map'] as const).map((mode) => (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setNearMeView(mode)}
+                  className={`px-2.5 py-1.5 rounded-lg font-semibold capitalize cursor-pointer ${
+                    nearMeView === mode ? 'bg-[#0F3D5E] text-white' : 'text-slate-600 dark:text-slate-300'
+                  }`}
+                >
+                  {mode}
+                </button>
               ))}
             </div>
           </div>
 
-          <div className="lg:col-span-7 surface-card p-4">
-            <LeafletMap
-              center={[22.7196, 75.8577]}
-              markers={places.map((p) => ({
-                id: p.id,
-                lat: p.lat,
-                lng: p.lng,
-                label: `${p.name} (${p.distanceMeters}m)`,
-                color: '#0284C7',
-              }))}
-              className="h-80 w-full rounded-xl"
-            />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            {nearMeView !== 'map' && (
+              <div className={`${nearMeView === 'list' ? 'lg:col-span-12' : 'lg:col-span-5'} space-y-2 max-h-80 panel-scroll`}>
+                {places.map((p) => (
+                  <div key={p.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-sm font-bold truncate">{p.name}</div>
+                      <div className="text-xs text-slate-500">
+                        {p.address} · <span className="font-mono-tabular">{p.distanceMeters}m</span>
+                        {' · '}
+                        <span>{p.openNow}</span>
+                      </div>
+                    </div>
+                    <a
+                      href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="shrink-0 min-h-9 px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                    >
+                      <Navigation className="w-3.5 h-3.5" />
+                      {t('civic.navigate')}
+                    </a>
+                  </div>
+                ))}
+              </div>
+            )}
+
+            {nearMeView !== 'list' && (
+              <div className={`${nearMeView === 'map' ? 'lg:col-span-12' : 'lg:col-span-7'} surface-card p-4`}>
+                <LeafletMap
+                  center={[22.7196, 75.8577]}
+                  markers={places.map((p) => ({
+                    id: p.id,
+                    lat: p.lat,
+                    lng: p.lng,
+                    label: `${p.name} (${p.distanceMeters}m)`,
+                    color: '#0284C7',
+                  }))}
+                  className="h-80 w-full rounded-xl"
+                />
+              </div>
+            )}
           </div>
         </div>
       )}

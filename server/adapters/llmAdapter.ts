@@ -503,3 +503,58 @@ export async function translateComplaintText(params: {
     isMockFallback: true,
   };
 }
+
+export async function compareBeforeAfterPhotos(params: {
+  beforeDataUrl?: string | null;
+  afterDataUrl: string;
+  complaintTitle: string;
+  distanceMeters: number;
+}): Promise<{ verdict: string; confidence: number; provider: 'gemini' | 'advisory_fallback'; isMockFallback: boolean }> {
+  const parseImageData = (url?: string | null) => {
+    if (!url) return null;
+    const match = url.match(/^data:(image\/[a-zA-Z0-9.+-]+);base64,([A-Za-z0-9+/=\s]+)$/);
+    return match ? { mimeType: match[1], data: match[2].replace(/\s+/g, '') } : null;
+  };
+
+  const afterImg = parseImageData(params.afterDataUrl);
+  const beforeImg = parseImageData(params.beforeDataUrl);
+  const aiClient = resolveLlmProvider() === 'gemini' ? getGeminiClient('v1beta') : null;
+
+  if (aiClient && afterImg) {
+    try {
+      const inputParts: Array<Record<string, string>> = [
+        {
+          type: 'text',
+          text: `Compare the municipal complaint ("${params.complaintTitle}") before/after resolution photos. Summarize in 1 short sentence whether the after-photo appears to show completed field work. Note: GPS geofence (${params.distanceMeters}m) is already enforced separately.`,
+        },
+      ];
+      if (beforeImg) inputParts.push({ type: 'image', data: beforeImg.data, mime_type: beforeImg.mimeType });
+      inputParts.push({ type: 'image', data: afterImg.data, mime_type: afterImg.mimeType });
+
+      const res = await withTimeout(
+        aiClient.interactions.create({
+          model: 'gemini-4-hydrogen',
+          input: inputParts as unknown as string,
+          store: false,
+        })
+      );
+      if (res.output_text) {
+        return {
+          verdict: `Gemini Vision Advisory: ${res.output_text.trim().slice(0, 220)}`,
+          confidence: 0.85,
+          provider: 'gemini',
+          isMockFallback: false,
+        };
+      }
+    } catch {
+      // fall through to advisory fallback
+    }
+  }
+
+  return {
+    verdict: `Advisory: ${beforeImg ? 'Before/after photos attached; ' : ''}location & timestamp verified within ${params.distanceMeters}m geofence.`,
+    confidence: 0.7,
+    provider: 'advisory_fallback',
+    isMockFallback: true,
+  };
+}

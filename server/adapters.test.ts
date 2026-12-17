@@ -327,6 +327,6 @@ test('mapsAdapter: falls back seamlessly to municipal_cache sorted by distance w
     });
     assert.equal(resAll.isMockFallback, true);
     assert.equal(resAll.source, 'municipal_cache');
-    assert.equal(resAll.places.length, 9);
+    assert.equal(resAll.places.length, 10);
   });
 });

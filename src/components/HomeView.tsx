@@ -39,6 +39,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
 }) => {
   const { t, formatNumber } = useI18n();
   const [weather, setWeather] = useState<WeatherAqiData | null>(null);
+  const [weatherRegion, setWeatherRegion] = useState('Indore Central');
   const [stats, setStats] = useState<{
     totals: { total: number; pending: number; ongoing: number; resolved: number };
     slaCompliancePct: number;
@@ -49,10 +50,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
     checkedToday: false,
   });
 
+  const WEATHER_REGIONS: Array<{ label: string; city: string; lat: number; lng: number }> = [
+    { label: 'Indore Central', city: 'Indore', lat: 22.7196, lng: 75.8577 },
+    { label: 'Bhagirathpura (Ward 4)', city: 'Indore - Bhagirathpura', lat: 22.7435, lng: 75.8572 },
+    { label: 'Vijay Nagar (Ward 3)', city: 'Indore - Vijay Nagar', lat: 22.7524, lng: 75.8955 },
+    { label: 'Bhopal', city: 'Bhopal', lat: 23.2599, lng: 77.4126 },
+    { label: 'Ujjain', city: 'Ujjain', lat: 23.1765, lng: 75.7885 },
+  ];
+
   useEffect(() => {
-    apiFetch<{ weather: WeatherAqiData }>('/civic/weather')
+    const reg = WEATHER_REGIONS.find((r) => r.label === weatherRegion) || WEATHER_REGIONS[0];
+    apiFetch<{ weather: WeatherAqiData }>(
+      `/civic/weather?lat=${reg.lat}&lng=${reg.lng}&city=${encodeURIComponent(reg.city)}`
+    )
       .then((r) => setWeather(r.weather))
       .catch(() => {});
+  }, [weatherRegion]);
+
+  useEffect(() => {
     apiFetch<{ totals: { total: number; pending: number; ongoing: number; resolved: number }; slaCompliancePct: number }>(
       '/civic/stats/public'
     )
@@ -261,12 +276,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
           {/* Weather + Water Conservation Card */}
           <section className="lg:col-span-5 space-y-4">
             <div className="surface-card rounded-2xl p-4 sm:p-5 space-y-3">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h2 className="text-base font-bold tracking-tight flex items-center gap-2">
                   <ThermometerSun className="w-4 h-4 text-amber-500" />
                   {t('home.weather_title')}
                 </h2>
-                <span className="text-xs text-slate-500 dark:text-slate-400">{weather?.city || 'Indore'}</span>
+                <select
+                  value={weatherRegion}
+                  onChange={(e) => setWeatherRegion(e.target.value)}
+                  aria-label="City or Ward"
+                  className="text-xs rounded-lg border border-slate-200 dark:border-white/10 bg-white dark:bg-[#161f33] px-2 py-1 text-slate-700 dark:text-slate-200"
+                >
+                  {WEATHER_REGIONS.map((r) => (
+                    <option key={r.label} value={r.label}>
+                      {r.label}
+                    </option>
+                  ))}
+                </select>
               </div>
               {weather ? (
                 <div className="space-y-3">

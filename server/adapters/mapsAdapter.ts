@@ -3,7 +3,7 @@ import { haversineMeters } from '../geo';
 export interface NearbyPlace {
   id: string;
   name: string;
-  type: 'hospital' | 'police' | 'fire_station' | 'toilet' | 'pharmacy' | 'water_atm' | 'shelter' | 'municipal_office';
+  type: 'hospital' | 'police' | 'fire_station' | 'toilet' | 'pharmacy' | 'water_atm' | 'bus_stop' | 'shelter' | 'municipal_office';
   lat: number;
   lng: number;
   distanceMeters: number;
@@ -42,6 +42,7 @@ const SEEDED_INDORE_PLACES: Omit<NearbyPlace, 'distanceMeters'>[] = [
   { id: 'poi-7', name: 'Rain Basera Night Shelter — Gangwal', type: 'shelter', lat: 22.7125, lng: 75.8398, openNow: '24x7', address: 'Near Gangwal Bus Stand, Indore', source: 'municipal_cache' },
   { id: 'poi-8', name: 'Indore Municipal Corporation HQ', type: 'municipal_office', lat: 22.7219, lng: 75.8617, openNow: '10:00-18:00', address: 'Narayan Singh Sapoot Marg, Shivaji Market', source: 'municipal_cache' },
   { id: 'poi-9', name: 'Water ATM — Khajrana Temple Rd', type: 'water_atm', lat: 22.7289, lng: 75.9089, openNow: '06:00-22:00', address: 'Khajrana Main Gate, Indore', source: 'municipal_cache' },
+  { id: 'poi-10', name: 'Sarwate Central Bus Stand', type: 'bus_stop', lat: 22.7129, lng: 75.8705, openNow: '24x7', address: 'Sarwate Bus Stand, Chhoti Gwaltoli, Indore', source: 'municipal_cache' },
 ];
 
 export async function findNearbyCivicPlacesWithMeta(params: {
@@ -64,7 +65,7 @@ export async function findNearbyCivicPlacesWithMeta(params: {
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), 3000);
     try {
-      const q = `[out:json][timeout:4];(node["amenity"~"hospital|police|fire_station|toilets|pharmacy|drinking_water|townhall"](around:${radiusMeters},${lat},${lng}););out body 25;`;
+      const q = `[out:json][timeout:4];(node["amenity"~"hospital|police|fire_station|toilets|pharmacy|drinking_water|townhall|bus_station"](around:${radiusMeters},${lat},${lng});node["highway"="bus_stop"](around:${radiusMeters},${lat},${lng}););out body 25;`;
       const res = await fetch('https://overpass-api.de/api/interpreter', {
         method: 'POST',
         body: q,
@@ -77,7 +78,7 @@ export async function findNearbyCivicPlacesWithMeta(params: {
         const mapped: Omit<NearbyPlace, 'distanceMeters'>[] = (json.elements || [])
           .filter((el) => el.tags?.name)
           .map((el) => {
-            const am = el.tags?.amenity || 'municipal_office';
+            const am = el.tags?.amenity || (el.tags?.highway === 'bus_stop' ? 'bus_stop' : 'municipal_office');
             const normType: NearbyPlace['type'] =
               am === 'hospital'
                 ? 'hospital'
@@ -91,7 +92,9 @@ export async function findNearbyCivicPlacesWithMeta(params: {
                         ? 'pharmacy'
                         : am === 'drinking_water'
                           ? 'water_atm'
-                          : 'municipal_office';
+                          : am === 'bus_stop' || am === 'bus_station'
+                            ? 'bus_stop'
+                            : 'municipal_office';
             return {
               id: `osm-${el.id}`,
               name: el.tags!.name!,

@@ -50,3 +50,11 @@
 - **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
 - **Update**: User confirmed `npm run test:e2e` (Playwright E2E suite) passed. Updated `context/roadmap/01_RUNTIME_AND_GITHUB_SYNC.md`.
 - **Next Remaining**: Run `npm run ivr-sim`, backup/restore check (`npm run backup`), Docker smoke test (`docker compose up -d --build`), and reconcile `origin/main` vs `feature/fullstack-p0-f17-hardening`, then proceed to remaining items in `02_REMAINING_FEATURE_GAPS.md` & `03_PRODUCTION_LAUNCH_AND_QA.md`.
+
+## Update #7 — 2026-12-18 (UI/Adapter Polish: F4 Slot-Filling, F12 Map/List & Bus Stop, F15 Weather Selector, F13 Gemini Vision)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **F4 (`AiAssistantDrawer.tsx`)**: Wired conversation `history` into `/ai/chat` and added multi-turn slot-filling (`pendingSlot` + quick-reply chips for missing complaint location/ward and tanker volume).
+  - **F12 (`CivicUtilitiesView.tsx`, `mapsAdapter.ts`)**: Added `bus_stop` Overpass/seeded support, `water_atm` + `bus_stop` filter chips, `split | list | map` view toggle, and `openNow` display.
+  - **F15 (`HomeView.tsx`, `server/routes.ts`)**: Added city/ward region selector on the weather card fetching `/civic/weather?lat=...&lng=...&city=...`.
+  - **F13 (`llmAdapter.ts`, `server/routes.ts`, `jobs-features.test.ts`)**: Implemented `compareBeforeAfterPhotos` (Gemini multimodal Vision with advisory fallback) and wired it into `POST /operations/worker/proof`.
