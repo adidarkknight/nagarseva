@@ -322,15 +322,23 @@ export const OperationsConsole: React.FC<OperationsConsoleProps> = ({ user, onRe
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           <div className="lg:col-span-6 space-y-3">
             {workerStats && (
-              <div className="surface-card p-4 flex items-center justify-between text-xs">
-                <div>
-                  <div className="font-bold text-sm">{t(workerStats.titleKey)}</div>
-                  <div className="text-slate-500 dark:text-slate-400">
-                    Solved: {formatNumber(workerStats.solvedCount)} · Rating {workerStats.avgRating}★
+              <div className="surface-card p-4 space-y-2 border-l-4 border-l-[#FF9933] text-xs">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <div className="font-bold text-sm">{t(workerStats.titleKey)}</div>
+                    <div className="text-slate-500 dark:text-slate-400">
+                      Solved: {formatNumber(workerStats.solvedCount)} · Rating {workerStats.avgRating}★
+                    </div>
+                  </div>
+                  <div className="font-mono-tabular font-bold text-lg text-[#138808] dark:text-emerald-400">
+                    {formatNumber(workerStats.points)} pts
                   </div>
                 </div>
-                <div className="font-mono-tabular font-bold text-lg text-teal-600 dark:text-teal-400">
-                  {formatNumber(workerStats.points)} pts
+                <div className="h-2 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+                  <div
+                    className="h-full rounded-full tricolor-bar transition-all duration-300"
+                    style={{ width: `${Math.min(100, Math.max(10, Math.round((workerStats.points % 500) / 5)))}%` }}
+                  />
                 </div>
               </div>
             )}

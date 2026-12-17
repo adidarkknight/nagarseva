@@ -36,7 +36,7 @@ npm test
   npm run test:e2e
   ```
   Verify all 4 golden paths (Complaint Filing & Proof Closure, Water Tanker Batching & Tracking, IVR/SMS Flow, Admin Operations).
-- [ ] **IVR CLI Simulator**: Run `npm run ivr-sim` and verify complete 8-language IVR journey.
+- [x] **IVR CLI Simulator** — **PASS**: `npm run ivr-sim` executed full 8-step DTMF flow (`NS-IND-2612-281525`, `WT-IND-72060`).
 - [x] **Backup Integrity (`GAP-006`)**: `npm run backup` created `nagarseva-2026-12-17T20-48-53-548Z.db` (`647,168` bytes, SHA-256 verified); restore drill optional via `npx tsx server/scripts/backup-restore.ts restore <backup.db> <target.db>`.
 - [ ] **Docker Smoke Test (`GAP-009`)**:
   ```powershell

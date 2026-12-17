@@ -11,7 +11,14 @@
   --ns-text-muted: #475569;
   --ns-accent-civic: #0f3d5e;
   --ns-accent-teal: #0d9488;
+  --ns-india-saffron: #ff9933;
+  --ns-india-green: #138808;
+  --ns-india-navy: #000080;
   --ns-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.tricolor-bar {
+  background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.33%, #ffffff 33.33%, #ffffff 66.66%, #138808 66.66%, #138808 100%);
 }
 
 html.dark {

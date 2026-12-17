@@ -67,3 +67,10 @@
   - **Config & Security**: Verified `docker-compose.yml` `/app/data` volume & `/api/v1/ready` probe; updated `.env.example`; excluded `frontend/` & `backend/` from `tsconfig.json`.
 - **Verified Passing Commands**:
   - `npm run lint` (`0` errors), `npm test` (**7/7 suites, 29/29 tests passing**), `npm run build` (`1.95s`), `npm run ivr-audio`, `npm run backup` (`647,168` bytes, SHA-256 verified), secrets scan (`0` leaked secrets).
+
+## Update #9 — 2026-12-18 (Indian Tricolor Theme, Citizen/Worker Gamification & IVR Sim Verified)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **Indian Flag Theme**: Added `--ns-india-saffron`, `--ns-india-green`, `--ns-india-navy`, and `.tricolor-bar` in `src/index.css`; mounted top tricolor bar in `src/App.tsx`; styled Hero (`Raise • Track • Resolve Every Sphere`) with Saffron/Navy/Green CTAs (`Raise Complaint`, `Complaints`, `Water Tanker`) in `src/components/HomeView.tsx`.
+  - **Gamification Polish**: Added Citizen XP rank & tricolor progress bar + Top-3 podium badges in `src/components/ProfileAndGamificationView.tsx`, and Worker Karma tricolor progress bar in `src/components/OperationsConsole.tsx`.
+  - **IVR & Gemini Check**: Added `dotenv/config` to `server/scripts/pregen-ivr-audio.ts`; verified `npm run ivr-sim`, `npm run ivr-audio`, `LLM_PROVIDER=gemini` detection from `.env`, `npm run lint`, `npm test` (29/29 passing), and `npm run build` (2.90s).
