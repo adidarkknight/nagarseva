@@ -832,11 +832,23 @@ export function ComplaintDetailView({ idOrTicket }: { idOrTicket: string }) {
                       </div>
                       {rt.tags.length > 0 && (
                         <div className="flex flex-wrap gap-1">
-                          {rt.tags.map((tg) => (
-                            <Badge key={tg} variant="secondary" className="text-[10px]">
-                              {tg}
-                            </Badge>
-                          ))}
+                          {rt.tags.map((tg) => {
+                            const tagText =
+                              tg === "Quick"
+                                ? t("rating.tags.quick")
+                                : tg === "Polite"
+                                ? t("rating.tags.polite")
+                                : tg === "Clean work"
+                                ? t("rating.tags.cleanWork")
+                                : tg === "Needs improvement"
+                                ? t("rating.tags.needsImprovement")
+                                : tg;
+                            return (
+                              <Badge key={tg} variant="secondary" className="text-[10px]">
+                                {tagText}
+                              </Badge>
+                            );
+                          })}
                         </div>
                       )}
                       {rt.comment && <p className="text-foreground/90">{rt.comment}</p>}

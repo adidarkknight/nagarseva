@@ -108,6 +108,7 @@ export function WorkerTasksView() {
     queryKey: ["worker-tasks", user?.id, includeClosed, effectiveCity, locale],
     queryFn: () => fetchWorkerTasks(includeClosed, effectiveCity, locale),
     enabled: Boolean(accessToken) && isWorkerUser,
+    placeholderData: (prev) => prev,
   });
 
   const handleToggleAvailability = async () => {
@@ -188,10 +189,11 @@ export function WorkerTasksView() {
               <Button
                 type="button"
                 size="sm"
-                variant={data?.is_available ? "default" : "outline"}
+                variant={data?.is_available === false ? "outline" : "default"}
                 disabled={togglingShift || !data}
                 onClick={() => void handleToggleAvailability()}
                 data-testid="worker-availability-toggle"
+                className="transition-none"
               >
                 {data?.is_available ? tW("toggleBtnAvailable") : tW("toggleBtnBusy")}
               </Button>

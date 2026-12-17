@@ -82,6 +82,8 @@ def load_locale_bundle(lang: str) -> dict[str, Any]:
 
 
 def _lookup_dot_key(bundle: dict[str, Any], key: str) -> str | None:
+    if key in bundle and isinstance(bundle[key], str):
+        return bundle[key]
     cur: Any = bundle
     for segment in key.split("."):
         if not isinstance(cur, dict) or segment not in cur:

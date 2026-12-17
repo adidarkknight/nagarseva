@@ -499,7 +499,9 @@
     "mergeNotePlaceholder": "Reason or field verification note",
     "cancelBtn": "Cancel",
     "mergeConfirmBtn": "Confirm Merge",
-    "mergeFailed": "Failed to merge complaint."
+    "mergeFailed": "Failed to merge complaint.",
+    "unconfirmedAuditBtn": "Unconfirmed Audit",
+    "statusCitizenVerification": "Citizen Review"
   },
   "detail": {
     "notFound": "Complaint not found",

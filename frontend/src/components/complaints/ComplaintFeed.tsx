@@ -63,6 +63,7 @@ export function ComplaintFeed() {
   const locale = useLocale();
   const t = useTranslations("feed");
   const tNav = useTranslations("nav");
+  const tDetail = useTranslations("detail");
   const { cityCode } = useShellStore();
   const user = useAuthStore((s) => s.user);
   const fallbackCity = React.useMemo(() => getFallbackCity(cityCode), [cityCode]);
@@ -78,6 +79,7 @@ export function ComplaintFeed() {
   const [priorityBand, setPriorityBand] = React.useState("");
   const [datePreset, setDatePreset] = React.useState<DatePreset>("all");
   const [mineOnly, setMineOnly] = React.useState(false);
+  const [unconfirmedOnly, setUnconfirmedOnly] = React.useState(false);
   const [nearMeCoords, setNearMeCoords] = React.useState<{ lat: number; lng: number } | null>(null);
   const [sort, setSort] = React.useState<ComplaintSort>("priority");
   const [page, setPage] = React.useState(1);
@@ -145,6 +147,7 @@ export function ComplaintFeed() {
           priorityBand: priorityBand || undefined,
           q: appliedSearch || undefined,
           mine: mineOnly && Boolean(user),
+          unconfirmedOnly: unconfirmedOnly && isStaff,
           dateFrom: dateFromIso,
           lat: nearMeCoords?.lat ?? null,
           lng: nearMeCoords?.lng ?? null,
@@ -170,6 +173,8 @@ export function ComplaintFeed() {
     priorityBand,
     appliedSearch,
     mineOnly,
+    unconfirmedOnly,
+    isStaff,
     user,
     dateFromIso,
     nearMeCoords,
@@ -190,6 +195,7 @@ export function ComplaintFeed() {
     Boolean(priorityBand),
     datePreset !== "all",
     mineOnly,
+    unconfirmedOnly,
     nearMeCoords !== null,
     Boolean(appliedSearch),
   ].filter(Boolean).length;
@@ -233,6 +239,7 @@ export function ComplaintFeed() {
     setPriorityBand("");
     setDatePreset("all");
     setMineOnly(false);
+    setUnconfirmedOnly(false);
     setNearMeCoords(null);
     setSort("priority");
     setPage(1);
@@ -358,6 +365,7 @@ export function ComplaintFeed() {
       submitted: t("statusSubmitted"),
       assigned: t("statusAssigned"),
       in_progress: t("statusInProgress"),
+      citizen_verification: t("statusCitizenVerification"),
       resolved: t("statusResolved"),
       reopened: t("statusReopened"),
       escalated: t("statusEscalated"),
@@ -496,6 +504,7 @@ export function ComplaintFeed() {
             <option value="submitted">{t("statusSubmitted")}</option>
             <option value="assigned">{t("statusAssigned")}</option>
             <option value="in_progress">{t("statusInProgress")}</option>
+            <option value="citizen_verification">{t("statusCitizenVerification")}</option>
             <option value="resolved">{t("statusResolved")}</option>
             <option value="reopened">{t("statusReopened")}</option>
             <option value="escalated">{t("statusEscalated")}</option>
@@ -566,6 +575,24 @@ export function ComplaintFeed() {
               >
                 <UserCheck className="h-3 w-3" />
                 {t("myComplaintsBtn")}
+              </button>
+            )}
+            {isStaff && (
+              <button
+                type="button"
+                onClick={() => {
+                  setUnconfirmedOnly((v) => !v);
+                  setPage(1);
+                }}
+                data-testid="feed-unconfirmed-toggle"
+                className={
+                  unconfirmedOnly
+                    ? "inline-flex items-center gap-1 rounded-full bg-amber-600 px-2 py-0.5 font-medium text-white"
+                    : "inline-flex items-center gap-1 rounded-full border border-border px-2 py-0.5 hover:bg-muted"
+                }
+              >
+                <Clock className="h-3 w-3" />
+                {t("unconfirmedAuditBtn")}
               </button>
             )}
             {activeFilterCount > 0 && (
@@ -701,6 +728,14 @@ export function ComplaintFeed() {
                       >
                         <GitMerge className="mr-0.5 h-3 w-3" />
                         {t("mergedIntoBadge", { ticketId: item.master_ticket_id })}
+                      </Badge>
+                    )}
+                    {item.unconfirmed_closure && (
+                      <Badge
+                        variant="pending"
+                        data-testid={`feed-unconfirmed-badge-${item.ticket_id}`}
+                      >
+                        {tDetail("unconfirmedBadge")}
                       </Badge>
                     )}
                   </div>

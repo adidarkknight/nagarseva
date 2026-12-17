@@ -499,7 +499,9 @@
     "mergeNotePlaceholder": "कारण या सत्यापन टिप्पणी",
     "cancelBtn": "रद्द करें",
     "mergeConfirmBtn": "मर्ज की पुष्टि करें",
-    "mergeFailed": "शिकायत मर्ज करने में विफल।"
+    "mergeFailed": "शिकायत मर्ज करने में विफल।",
+    "unconfirmedAuditBtn": "अपुष्ट ऑडिट",
+    "statusCitizenVerification": "नागरिक समीक्षा"
   },
   "detail": {
     "notFound": "शिकायत नहीं मिली",

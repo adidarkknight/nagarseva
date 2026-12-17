@@ -31,7 +31,17 @@
     "stage_reopened": "ਸ਼ਿਕਾਇਤ {ticket_id} ਦੁਬਾਰਾ ਖੋਲ੍ਹੀ ਗਈ।",
     "stage_escalated": "ਸ਼ਿਕਾਇਤ {ticket_id} ਉੱਚ ਅਧਿਕਾਰੀ ਨੂੰ ਭੇਜੀ ਗਈ।",
     "worker_assigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਕਰਮਚਾਰੀ {worker_name} ਨੂੰ ਸੌਂਪੀ ਗਈ।",
-    "reassigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਮੁੜ {worker_name} ਨੂੰ ਸੌਂਪੀ ਗਈ।"
+    "reassigned": "ਸ਼ਿਕਾਇਤ {ticket_id} ਮੁੜ {worker_name} ਨੂੰ ਸੌਂਪੀ ਗਈ।",
+    "sla_paused": "{ticket_id} ਦੀ SLA ਘੜੀ ਰੋਕੀ ਗਈ: {reason}",
+    "sla_resumed": "{ticket_id} ਦੀ SLA ਘੜੀ ਮੁੜ ਸ਼ੁਰੂ ਕੀਤੀ ਗਈ।",
+    "sla_reminder_50": "{ticket_id} ਲਈ 50% SLA ਰੀਮਾਈਂਡਰ ਕਰਮਚਾਰੀ ਨੂੰ ਭੇਜਿਆ ਗਿਆ।",
+    "sla_escalated": "ਸ਼ਿਕਾਇਤ {ticket_id} {level}% SLA ਤੇ ({target_role}) ਨੂੰ ਭੇਜੀ ਗਈ।",
+    "proof_uploaded": "{ticket_id} ਲਈ ਕੰਮ ਬਾਅਦ ਦਾ ਜੀਓ-ਟੈਗ ਸਬੂਤ ਅੱਪਲੋਡ ਹੋਇਆ ({distance} ਮੀ)।",
+    "verification_prompt": "ਕੀ ਸ਼ਿਕਾਇਤ {ticket_id} ਹੱਲ ਹੋ ਗਈ ਹੈ? 72 ਘੰਟਿਆਂ ਵਿੱਚ ਪੁਸ਼ਟੀ ਕਰੋ ਜਾਂ ਮੁੜ ਖੋਲ੍ਹੋ।",
+    "verified_resolved": "ਨਾਗਰਿਕ ਨੇ {ticket_id} ਦੇ ਹੱਲ ਦੀ ਪੁਸ਼ਟੀ ਕੀਤੀ। ਸ਼ਿਕਾਇਤ ਹੱਲ ਮੰਨੀ ਗਈ।",
+    "reopened": "ਨਾਗਰਿਕ ਵੱਲੋਂ {ticket_id} ਮੁੜ ਖੋਲ੍ਹੀ ਗਈ ({reason})। ਘੱਟ SLA ਨਾਲ ਸੀਨੀਅਰ ਅਧਿਕਾਰੀ ਨੂੰ ਭੇਜੀ ਗਈ।",
+    "auto_resolved_unconfirmed": "72 ਘੰਟਿਆਂ ਵਿੱਚ ਜਵਾਬ ਨਾ ਮਿਲਣ ਕਰਕੇ {ticket_id} ਅਪੁਸ਼ਟ ਵਜੋਂ ਆਪਣੇ-ਆਪ ਹੱਲ ਹੋ ਗਈ।",
+    "worker_strike_reopen": "{ticket_id} ਮੁੜ ਖੁੱਲ੍ਹਣ ਤੇ ਕਰਮਚਾਰੀ ਤੇ ਸਟ੍ਰਾਈਕ ਦਰਜ ਕੀਤੀ ਗਈ।"
   },
   "tanker": {
     "created": "ਪਾਣੀ ਦੇ ਟੈਂਕਰ ਆਰਡਰ {order_id} ਸਫਲਤਾਪੂਰਵਕ ਦਰਜ ਹੋਇਆ।",
@@ -69,15 +79,5 @@
     "reason_doc_expired": "ਜਮ੍ਹਾਂ ਕੀਤਾ ਦਸਤਾਵੇਜ਼ ਮਿਆਦ ਪੁੱਗ ਚੁੱਕਾ ਜਾਂ ਅਵੈਧ ਹੈ",
     "reason_employee_id_invalid": "ਨਗਰ ਨਿਗਮ ਕਰਮਚਾਰੀ ID ਤਸਦੀਕ ਨਹੀਂ ਹੋ ਸਕੀ",
     "reason_incomplete_info": "ਅਧੂਰਾ ਪ੍ਰੋਫਾਈਲ ਜਾਂ ਤਸਦੀਕ ਵੇਰਵੇ"
-  },
-  "complaint.sla_paused": "SLA clock paused for {ticket_id}: {reason}",
-  "complaint.sla_resumed": "SLA clock resumed for {ticket_id}.",
-  "complaint.sla_reminder_50": "50% SLA reminder issued to worker for {ticket_id}.",
-  "complaint.sla_escalated": "Ticket {ticket_id} escalated at {level}% SLA ({target_role}).",
-  "complaint.proof_uploaded": "Geotagged after-work photo proof uploaded for {ticket_id} ({distance} m from site).",
-  "complaint.verification_prompt": "Is ticket {ticket_id} fixed? Please confirm completion or reopen within 72h.",
-  "complaint.verified_resolved": "Citizen confirmed fix for {ticket_id}. Complaint marked resolved.",
-  "complaint.reopened": "Complaint {ticket_id} reopened by citizen ({reason}). Routed to senior officer with shortened SLA.",
-  "complaint.auto_resolved_unconfirmed": "Ticket {ticket_id} auto-resolved after 72h with no citizen response (unconfirmed).",
-  "complaint.worker_strike_reopen": "Reopen strike recorded on {ticket_id}. Senior officer review triggered."
+  }
 }

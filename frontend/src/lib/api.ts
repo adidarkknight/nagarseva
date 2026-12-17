@@ -1091,6 +1091,7 @@ export async function fetchComplaints(
     priorityBand?: string;
     q?: string;
     mine?: boolean;
+    unconfirmedOnly?: boolean;
     dateFrom?: string;
     dateTo?: string;
     lat?: number | null;
@@ -1110,6 +1111,7 @@ export async function fetchComplaints(
   if (params.priorityBand) qs.set("priority_band", params.priorityBand);
   if (params.q?.trim()) qs.set("q", params.q.trim());
   if (params.mine) qs.set("mine", "true");
+  if (params.unconfirmedOnly) qs.set("unconfirmed_only", "true");
   if (params.dateFrom) qs.set("date_from", params.dateFrom);
   if (params.dateTo) qs.set("date_to", params.dateTo);
   if (params.lat != null && params.lng != null) {

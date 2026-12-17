@@ -31,7 +31,17 @@
     "stage_reopened": "ఫిర్యాదు {ticket_id} మళ్ళీ తెరవబడింది.",
     "stage_escalated": "ఫిర్యాదు {ticket_id} ఉన్నతాధికారికి పంపబడింది.",
     "worker_assigned": "ఫిర్యాదు {ticket_id} కార్మికుడు {worker_name}కు కేటాయించబడింది.",
-    "reassigned": "ఫిర్యాదు {ticket_id} తిరిగి {worker_name}కు కేటాయించబడింది."
+    "reassigned": "ఫిర్యాదు {ticket_id} తిరిగి {worker_name}కు కేటాయించబడింది.",
+    "sla_paused": "{ticket_id} SLA గడియారం ఆపబడింది: {reason}",
+    "sla_resumed": "{ticket_id} SLA గడియారం కొనసాగించబడింది.",
+    "sla_reminder_50": "{ticket_id} కోసం 50% SLA రిమైండర్ కార్మికుడికి పంపబడింది.",
+    "sla_escalated": "ఫిర్యాదు {ticket_id} {level}% SLA వద్ద ({target_role}) కు ఎస్కలేట్ చేయబడింది.",
+    "proof_uploaded": "{ticket_id} కోసం జియో-ట్యాగ్ పని తర్వాత రుజువు అప్‌లోడ్ అయింది ({distance} మీ).",
+    "verification_prompt": "ఫిర్యాదు {ticket_id} పరిష్కారమైందా? 72 గం.లో నిర్ధారించండి లేదా మళ్లీ తెరవండి.",
+    "verified_resolved": "పౌరుడు {ticket_id} పరిష్కారాన్ని నిర్ధారించారు. ఫిర్యాదు పరిష్కారమైంది.",
+    "reopened": "పౌరుడు {ticket_id} ను మళ్లీ తెరిచారు ({reason}). తక్కువ SLA తో సీనియర్ అధికారికి పంపబడింది.",
+    "auto_resolved_unconfirmed": "72 గం.లో స్పందన లేకపోవడంతో {ticket_id} నిర్ధారించబడనిదిగా స్వయంగా పరిష్కారమైంది.",
+    "worker_strike_reopen": "{ticket_id} మళ్లీ తెరవడంతో కార్మికుడిపై స్ట్రైక్ నమోదైంది."
   },
   "tanker": {
     "created": "వాటర్ ట్యాంకర్ ఆర్డర్ {order_id} విజయవంతంగా నమోదైంది.",
@@ -69,15 +79,5 @@
     "reason_doc_expired": "సమర్పించిన పత్రం గడువు ముగిసింది లేదా చెల్లదు",
     "reason_employee_id_invalid": "మునిసిపల్ ఉద్యోగి ఐడిని ధృవీకరించలేకపోయాము",
     "reason_incomplete_info": "అసంపూర్తి ప్రొఫైల్ లేదా ధృవీకరణ వివరాలు"
-  },
-  "complaint.sla_paused": "SLA clock paused for {ticket_id}: {reason}",
-  "complaint.sla_resumed": "SLA clock resumed for {ticket_id}.",
-  "complaint.sla_reminder_50": "50% SLA reminder issued to worker for {ticket_id}.",
-  "complaint.sla_escalated": "Ticket {ticket_id} escalated at {level}% SLA ({target_role}).",
-  "complaint.proof_uploaded": "Geotagged after-work photo proof uploaded for {ticket_id} ({distance} m from site).",
-  "complaint.verification_prompt": "Is ticket {ticket_id} fixed? Please confirm completion or reopen within 72h.",
-  "complaint.verified_resolved": "Citizen confirmed fix for {ticket_id}. Complaint marked resolved.",
-  "complaint.reopened": "Complaint {ticket_id} reopened by citizen ({reason}). Routed to senior officer with shortened SLA.",
-  "complaint.auto_resolved_unconfirmed": "Ticket {ticket_id} auto-resolved after 72h with no citizen response (unconfirmed).",
-  "complaint.worker_strike_reopen": "Reopen strike recorded on {ticket_id}. Senior officer review triggered."
+  }
 }
