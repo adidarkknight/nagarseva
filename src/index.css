@@ -473,3 +473,96 @@
     display: none;
   }
 }
+
+/* Rotating Ashoka Chakra Background Watermark */
+@keyframes ns-chakra-spin {
+  from { transform: translate(-50%, -50%) rotate(0deg); }
+  to { transform: translate(-50%, -50%) rotate(360deg); }
+}
+
+.chakra-watermark {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  color: var(--accent);
+  opacity: 0.045;
+  pointer-events: none;
+  animation: ns-chakra-spin 70s linear infinite;
+}
+
+html.dark .chakra-watermark {
+  opacity: 0.065;
+}
+
+/* Weather Particle Effects (Snow, Fire Embers, Rain, Autumn Leaves) */
+@keyframes ns-snow-fall {
+  0% { transform: translate3d(0, -10px, 0) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate3d(18px, 190px, 0) rotate(180deg); opacity: 0; }
+}
+
+@keyframes ns-fire-rise {
+  0% { transform: translate3d(0, 180px, 0) scale(1); opacity: 0; }
+  25% { opacity: 0.9; }
+  100% { transform: translate3d(-12px, -10px, 0) scale(0.4); opacity: 0; }
+}
+
+@keyframes ns-rain-drop {
+  0% { transform: translate3d(0, -20px, 0); opacity: 0; }
+  20% { opacity: 0.7; }
+  100% { transform: translate3d(-14px, 200px, 0); opacity: 0; }
+}
+
+@keyframes ns-leaf-drift {
+  0% { transform: translate3d(-10px, -10px, 0) rotate(0deg); opacity: 0; }
+  20% { opacity: 0.85; }
+  100% { transform: translate3d(34px, 190px, 0) rotate(240deg); opacity: 0; }
+}
+
+.wx-particle-snow {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: #ffffff;
+  animation: ns-snow-fall 3.8s linear infinite;
+}
+
+.wx-particle-fire {
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border-radius: 9999px 9999px 2px 9999px;
+  background: #ff9933;
+  animation: ns-fire-rise 2.4s ease-out infinite;
+}
+
+.wx-particle-rain {
+  position: absolute;
+  width: 1.5px;
+  height: 14px;
+  background: rgba(114, 185, 245, 0.75);
+  transform: rotate(12deg);
+  animation: ns-rain-drop 1.1s linear infinite;
+}
+
+.wx-particle-leaf {
+  position: absolute;
+  width: 9px;
+  height: 5px;
+  border-radius: 9999px 0 9999px 0;
+  background: #ff9933;
+  animation: ns-leaf-drift 4.4s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chakra-watermark,
+  .wx-particle-snow,
+  .wx-particle-fire,
+  .wx-particle-rain,
+  .wx-particle-leaf {
+    animation: none !important;
+    display: none;
+  }
+}

@@ -174,6 +174,23 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const firstName = user?.full_name?.split(' ')[0] || '';
   const aqiInfo = weather ? AQI_META[weather.aqiCategory] || AQI_META.moderate : AQI_META.good;
   const warningText = deriveWeatherWarning(weather);
+  const wxMood: 'snow' | 'fire' | 'rain' | 'leaf' = !weather
+    ? 'leaf'
+    : weather.temperatureC <= 18
+      ? 'snow'
+      : weather.temperatureC >= 34
+        ? 'fire'
+        : weather.rainChancePct >= 45
+          ? 'rain'
+          : 'leaf';
+  const wxParticleClass =
+    wxMood === 'snow'
+      ? 'wx-particle-snow'
+      : wxMood === 'fire'
+        ? 'wx-particle-fire'
+        : wxMood === 'rain'
+          ? 'wx-particle-rain'
+          : 'wx-particle-leaf';
 
   return (
     <div className="max-w-5xl mx-auto space-y-3.5 pb-16 lg:pb-4 animate-fade-up">
@@ -271,8 +288,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {/* Left Column: Liquid-Glass Weather+AQI Card + 1 Primary CTA + 4 Secondary Tiles */}
         <div className="lg:col-span-6 space-y-3 stagger-2">
-          <section className="rounded-xl bg-[#000080]/95 text-[#F8FAFC] liquid-glass overflow-hidden">
-            <div className="h-1 w-full tricolor-bar" aria-hidden="true" />
+          <section className="relative rounded-xl bg-[#000080]/95 text-[#F8FAFC] liquid-glass overflow-hidden">
+            <div className="h-1 w-full tricolor-bar relative z-10" aria-hidden="true" />
+            {/* Seasonal / Weather Particle Layer */}
+            <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+              {Array.from({ length: 12 }).map((_, i) => (
+                <span
+                  key={i}
+                  className={wxParticleClass}
+                  style={{
+                    left: `${(i * 8.5 + 4) % 94}%`,
+                    animationDelay: `${(i % 5) * 0.45}s`,
+                  }}
+                />
+              ))}
+            </div>
             {weatherLoading && !weather ? (
               <div className="p-4 space-y-3">
                 <div className="h-8 w-1/2 rounded-lg bg-[#102B55] animate-pulse" />

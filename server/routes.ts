@@ -1247,14 +1247,110 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     res.json({ kyc: { maskedId: result.maskedId, status: 'approved', provider: kyc.provider, providerRef: result.providerRef } });
   }));
 
-  router.get('/auth/google/start', (_req, res) => {
+  router.get('/auth/google/start', (req, res) => {
     const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
-    if (!clientId) {
-      return res.json({ configured: false, message: 'Google OAuth requires GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.' });
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+    const demoAvailable = !isProductionEnv() || process.env.AUTO_SEED === 'true';
+    if (!clientId || !clientSecret) {
+      return res.json({
+        configured: false,
+        demoAvailable,
+        message: 'Google OAuth requires GOOGLE_CLIENT_ID & GOOGLE_CLIENT_SECRET.',
+      });
     }
-    const redirectUri = `${process.env.APP_URL || 'http://localhost:3000'}/api/v1/auth/google/callback`;
-    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile`;
-    res.json({ configured: true, authUrl });
+    const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+    const redirectUri = `${baseUrl}/api/v1/auth/google/callback`;
+    const authUrl = `https://accounts.google.com/o/oauth2/v2/auth?client_id=${encodeURIComponent(clientId)}&redirect_uri=${encodeURIComponent(redirectUri)}&response_type=code&scope=openid%20email%20profile&prompt=select_account`;
+    res.json({ configured: true, demoAvailable, authUrl });
+  });
+
+  router.get('/auth/google/callback', asyncHandler(async (req, res) => {
+    const code = String(req.query.code || '');
+    const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+    const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+    const clientUrl = (process.env.CLIENT_URL || process.env.APP_URL || 'http://localhost:3000').replace(/\/$/, '');
+    if (!code || !clientId || !clientSecret) {
+      return res.redirect(`${clientUrl}/?oauth_error=google_oauth_unavailable`);
+    }
+    const baseUrl = process.env.APP_URL || `${req.protocol}://${req.get('host')}`;
+    const redirectUri = `${baseUrl}/api/v1/auth/google/callback`;
+
+    const tokResp = await fetch('https://oauth2.googleapis.com/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        code,
+        client_id: clientId,
+        client_secret: clientSecret,
+        redirect_uri: redirectUri,
+        grant_type: 'authorization_code',
+      }),
+    });
+    const tokJson = (await tokResp.json()) as { access_token?: string };
+    if (!tokResp.ok || !tokJson.access_token) {
+      return res.redirect(`${clientUrl}/?oauth_error=google_token_exchange_failed`);
+    }
+
+    const uResp = await fetch('https://www.googleapis.com/oauth2/v3/userinfo', {
+      headers: { Authorization: `Bearer ${tokJson.access_token}` },
+    });
+    const profile = (await uResp.json()) as { email?: string; name?: string; sub?: string };
+    if (!uResp.ok || !profile.email) {
+      return res.redirect(`${clientUrl}/?oauth_error=google_userinfo_failed`);
+    }
+
+    const db = getDb();
+    let user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?)').get(profile.email) as
+      | (AuthedUser & Record<string, unknown>)
+      | undefined;
+
+    if (!user) {
+      const id = uuid();
+      const now = nowIso();
+      const baseUsername = profile.email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 14) || 'citizen';
+      const username = `${baseUsername}_${Math.floor(100 + Math.random() * 899)}`;
+      db.prepare(
+        `INSERT INTO users (id, username, full_name, phone, email, password_hash, role, account_state, preferred_lang, ward_id, dpdp_consent_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, NULL, 'citizen', 'approved', 'en', 'ward-1', ?, ?, ?)`
+      ).run(id, username, profile.name || baseUsername, `+919000${Math.floor(100000 + Math.random() * 899999)}`, profile.email, now, now, now);
+      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as AuthedUser & Record<string, unknown>;
+    }
+
+    const session = createUserSession(req, res, user);
+    logSecurityAudit(user.id, 'auth_login_success', 'session', session.sessionId, { method: 'google_oauth' });
+    res.redirect(`${clientUrl}/?oauth_token=${encodeURIComponent(session.token)}`);
+  }));
+
+  router.post('/auth/google/demo', (req, res) => {
+    const demoAllowed = !isProductionEnv() || process.env.AUTO_SEED === 'true';
+    if (!demoAllowed) {
+      return res.status(403).json({ error: 'google_demo_disabled_in_production' });
+    }
+    const email = String(req.body?.email || 'aarav@nagarseva.in').trim().toLowerCase();
+    const fullName = String(req.body?.name || 'Aarav Sharma').trim();
+    const db = getDb();
+    let user = db.prepare('SELECT * FROM users WHERE lower(email) = lower(?) OR username = ?').get(email, 'aarav_civic') as
+      | (AuthedUser & Record<string, unknown>)
+      | undefined;
+
+    if (!user) {
+      const id = uuid();
+      const now = nowIso();
+      const username = `${email.split('@')[0].replace(/[^a-zA-Z0-9_]/g, '').slice(0, 12) || 'citizen'}_${Math.floor(100 + Math.random() * 899)}`;
+      db.prepare(
+        `INSERT INTO users (id, username, full_name, phone, email, password_hash, role, account_state, preferred_lang, ward_id, dpdp_consent_at, created_at, updated_at)
+         VALUES (?, ?, ?, ?, ?, NULL, 'citizen', 'approved', 'en', 'ward-1', ?, ?, ?)`
+      ).run(id, username, fullName, `+919000${Math.floor(100000 + Math.random() * 899999)}`, email, now, now, now);
+      user = db.prepare('SELECT * FROM users WHERE id = ?').get(id) as AuthedUser & Record<string, unknown>;
+    }
+
+    const session = createUserSession(req, res, user);
+    logSecurityAudit(user.id, 'auth_login_success', 'session', session.sessionId, { method: 'google_demo' });
+    res.json({
+      token: session.token,
+      user: sanitizeUserPayload(user),
+      auth: getPermissionsForUser(user),
+    });
   });
 
   router.post('/media/presign', requireAuth, (req, res) => {

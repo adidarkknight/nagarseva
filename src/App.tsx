@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Command,
   Compass,
+  Download,
   Droplets,
   FilePlus2,
   Home,
@@ -37,6 +38,7 @@ import { CivicUtilitiesView } from './components/CivicUtilitiesView';
 import { ProfileAndGamificationView } from './components/ProfileAndGamificationView';
 import { SosDrawer } from './components/SosDrawer';
 import { AiAssistantDrawer } from './components/AiAssistantDrawer';
+import { ApkInstallModal } from './components/ApkInstallModal';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { CivicWheelMark } from './components/ui/GameUI';
 import { playSosWarning, playTap, unlockAudio } from './lib/sound';
@@ -98,6 +100,7 @@ const ShellInner: React.FC = () => {
   const [aiOpen, setAiOpen] = useState(false);
   const [phoneFrame, setPhoneFrame] = useState(false);
   const [cmdOpen, setCmdOpen] = useState(false);
+  const [apkOpen, setApkOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   // Short branded intro/loader (<1.5s, once per session, skippable)
@@ -202,6 +205,20 @@ const ShellInner: React.FC = () => {
       .catch(() => {});
 
     const restore = async () => {
+      try {
+        const sp = new URLSearchParams(window.location.search);
+        const oauthToken = sp.get('oauth_token');
+        const oauthErr = sp.get('oauth_error');
+        if (oauthToken) {
+          setAuthToken(oauthToken);
+          window.history.replaceState({}, '', window.location.pathname);
+        } else if (oauthErr) {
+          window.history.replaceState({}, '', window.location.pathname);
+          notify(oauthErr.replace(/_/g, ' '));
+        }
+      } catch {
+        // ignore
+      }
       if (getAuthToken()) {
         try {
           const r = await apiFetch<{ user: User; auth?: AuthInfo }>('/auth/me');
@@ -392,6 +409,22 @@ const ShellInner: React.FC = () => {
             {/* Command Palette Trigger */}
             <button
               type="button"
+              onClick={() => setApkOpen(true)}
+              title="Install App / APK"
+              aria-label="Install App / APK"
+              style={{
+                backgroundColor: 'var(--surface-2)',
+                borderColor: 'var(--border)',
+                color: 'var(--accent)',
+              }}
+              className="inline-flex min-h-10 px-2.5 rounded-lg border text-xs font-semibold items-center gap-1 cursor-pointer"
+            >
+              <Download className="w-3.5 h-3.5" />
+              <span className="hidden sm:inline">APK</span>
+            </button>
+
+            <button
+              type="button"
               onClick={() => setCmdOpen(true)}
               title="Quick commands (Ctrl+K)"
               aria-label="Quick commands"
@@ -523,8 +556,10 @@ const ShellInner: React.FC = () => {
             )}
           </aside>
 
-          {/* Internal Scrollable Workspace */}
-          <main className="flex-1 min-w-0 panel-scroll p-3 sm:p-5">
+          {/* Internal Scrollable Workspace with Ashoka Chakra Watermark */}
+          <main className="relative flex-1 min-w-0 panel-scroll p-3 sm:p-5">
+            <CivicWheelMark size={520} className="chakra-watermark" />
+            <div className="relative z-10">
             <ErrorBoundary
               fallbackTitle={t('common.error_generic')}
               retryLabel={t('common.retry')}
@@ -598,6 +633,7 @@ const ShellInner: React.FC = () => {
                 />
               )}
             </ErrorBoundary>
+            </div>
           </main>
         </div>
 
@@ -738,6 +774,12 @@ const ShellInner: React.FC = () => {
         )}
 
         <SosDrawer open={sosOpen} onClose={() => setSosOpen(false)} onNotify={notify} />
+        <ApkInstallModal
+          open={apkOpen}
+          onClose={() => setApkOpen(false)}
+          isInstallable={isInstallable}
+          onInstallPwa={install}
+        />
         <AiAssistantDrawer
           open={aiOpen}
           onClose={() => setAiOpen(false)}

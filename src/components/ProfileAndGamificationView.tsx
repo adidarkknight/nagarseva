@@ -1142,14 +1142,25 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                     type="button"
                     onClick={async () => {
                       try {
-                        const r = await apiFetch<{ configured: boolean; authUrl?: string; message?: string }>('/auth/google/start');
-                        if (r.configured && r.authUrl) window.location.href = r.authUrl;
-                        else onNotify(r.message || 'Google OAuth not configured');
+                        const r = await apiFetch<{ configured: boolean; demoAvailable?: boolean; authUrl?: string; message?: string }>('/auth/google/start');
+                        if (r.configured && r.authUrl) {
+                          window.location.href = r.authUrl;
+                          return;
+                        }
+                        if (r.demoAvailable) {
+                          const demoRes = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/google/demo', {
+                            method: 'POST',
+                            body: JSON.stringify({ email: 'aarav@nagarseva.in', name: 'Aarav Sharma' }),
+                          });
+                          completeAuthSuccess(demoRes.token, demoRes.user, demoRes.auth);
+                          return;
+                        }
+                        onNotify(r.message || 'Google OAuth not configured');
                       } catch (e) {
                         onNotify(e instanceof Error ? e.message : t('common.error_generic'));
                       }
                     }}
-                    className="w-full min-h-11 rounded-xl border-2 border-[var(--ns-border-solid)] text-xs font-bold hover:bg-[var(--ns-bg-elevated)] cursor-pointer"
+                    className="w-full min-h-11 rounded-lg border border-[var(--border)] text-xs font-semibold hover:bg-[var(--surface-2)] cursor-pointer"
                   >
                     {t('auth.continue_google')}
                   </button>
