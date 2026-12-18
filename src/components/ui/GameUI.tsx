@@ -427,3 +427,54 @@ export const LiveCivicAvatar: React.FC<{
     </div>
   );
 };
+
+export const SnapchatCivicAvatar: React.FC<{
+  name: string;
+  role?: string;
+  size?: number;
+}> = ({ name, role = 'citizen', size = 72 }) => {
+  const isWorker = role === 'worker';
+  const isAdmin = role === 'admin' || role === 'dept_officer' || role === 'super_admin';
+  const shirt = isWorker ? '#138808' : isAdmin ? '#000080' : '#0F2A6B';
+  const hair = isAdmin ? '#1E293B' : isWorker ? '#292524' : '#0F172A';
+  const skin = isWorker ? '#D99B66' : isAdmin ? '#E5B285' : '#ECC19C';
+
+  return (
+    <div
+      style={{ width: size, height: size }}
+      className="relative inline-flex items-center justify-center shrink-0 avatar-float"
+      title={name}
+    >
+      <svg viewBox="0 0 80 80" className="w-full h-full drop-shadow-sm" fill="none">
+        <g className="avatar-orbit" style={{ transformOrigin: '40px 40px' }}>
+          <circle cx="40" cy="40" r="37" stroke="#FF9933" strokeWidth="2.5" strokeDasharray="48 184" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="37" stroke="#138808" strokeWidth="2.5" strokeDasharray="48 184" strokeDashoffset="-78" strokeLinecap="round" />
+          <circle cx="40" cy="40" r="37" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="48 184" strokeDashoffset="-156" strokeLinecap="round" />
+        </g>
+
+        <circle cx="40" cy="40" r="32" fill="#F0F4FA" stroke="#FFFFFF" strokeWidth="2" />
+
+        <path d="M18 67c2-11 11-16 22-16s20 5 22 16" fill={shirt} />
+        {isWorker && <path d="M29 53h22v14H29z" fill="#FF9933" opacity="0.85" />}
+        {isAdmin && <path d="M37 52l3 10 3-10" fill="#FF9933" />}
+
+        <rect x="35" y="42" width="10" height="10" rx="4" fill={skin} />
+        <circle cx="40" cy="33" r="14" fill={skin} />
+
+        {isWorker ? (
+          <path d="M25 30c0-9 7-15 15-15s15 6 15 15H25z" fill="#FF9933" stroke="#9A3412" strokeWidth="1.2" />
+        ) : (
+          <path d="M26 31c0-10 6-16 14-16s14 6 14 16c-3-4-8-6-14-6s-11 2-14 6z" fill={hair} />
+        )}
+
+        <circle cx="35" cy="33" r="2" fill="#0F172A" className="snap-eye" />
+        <circle cx="45" cy="33" r="2" fill="#0F172A" className="snap-eye" />
+        <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#7C2D12" strokeWidth="1.8" strokeLinecap="round" />
+
+        <g className="snap-wave">
+          <circle cx="63" cy="49" r="5" fill={skin} stroke="#FFFFFF" strokeWidth="1.2" />
+        </g>
+      </svg>
+    </div>
+  );
+};

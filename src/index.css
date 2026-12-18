@@ -649,3 +649,35 @@ html.dark .chakra-watermark {
     animation: none !important;
   }
 }
+
+/* Snapchat-style Live Avatar Blink & Wave */
+@keyframes ns-eye-blink {
+  0%, 92%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+
+@keyframes ns-hand-wave {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(18deg); }
+  50% { transform: rotate(-10deg); }
+  75% { transform: rotate(14deg); }
+}
+
+.snap-eye {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation: ns-eye-blink 4s ease-in-out infinite;
+}
+
+.snap-wave {
+  transform-origin: 80% 80%;
+  transform-box: fill-box;
+  animation: ns-hand-wave 2.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snap-eye,
+  .snap-wave {
+    animation: none !important;
+  }
+}

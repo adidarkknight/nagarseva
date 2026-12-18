@@ -6,7 +6,7 @@ import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { OperationsConsole } from './OperationsConsole';
 import type { AppTab } from './HomeView';
-import { CivicWheelMark, ConfettiBurst, CountUpNumber, LiveCivicAvatar, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
+import { CivicWheelMark, ConfettiBurst, CountUpNumber, LiveCivicAvatar, RankMedal, SnapchatCivicAvatar, TierBadge, type TierLevel } from './ui/GameUI';
 
 function getTierFromPoints(pts: number): TierLevel {
   if (pts >= 1000) return 'diamond';
@@ -456,7 +456,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
         {user ? (
           <div className="flex items-center gap-3.5 min-w-0">
-            <LiveCivicAvatar name={user.full_name} role={user.role} size={60} />
+            <SnapchatCivicAvatar name={user.full_name} role={user.role} size={64} />
             <div className="min-w-0 space-y-1">
               <div className="flex items-center gap-2 flex-wrap">
                 {isDemoMode ? (
@@ -582,17 +582,17 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       {subTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {!user ? (
-            <div className="lg:col-span-12 surface-card p-6 text-center space-y-4">
-              <div className="mx-auto w-14 h-14 rounded-full border border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center" style={{ color: 'var(--accent)' }}>
-                <CivicWheelMark size={28} />
-              </div>
-              <div className="space-y-1">
-                <div className="text-base font-bold">{t('profile.tab_profile')}</div>
-                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-                  Sign in to view your XP, badges, missions, and civic rank.
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-2.5">
+            <div className="lg:col-span-12 space-y-4">
+              <div className="surface-card p-5 flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3.5 min-w-0">
+                  <SnapchatCivicAvatar name="Citizen" role="citizen" size={62} />
+                  <div className="min-w-0">
+                    <h2 className="text-base sm:text-lg font-bold">{t('profile.tab_profile')}</h2>
+                    <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                      Track your civic XP, badges, streaks, and verified resolutions across Indore.
+                    </p>
+                  </div>
+                </div>
                 <button
                   type="button"
                   onClick={() => setSubTab('auth')}
@@ -601,16 +601,41 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 >
                   {t('topbar.signin')}
                 </button>
-                {isDemoMode && (
-                  <button
-                    type="button"
-                    onClick={() => handleDemoSwitch('aarav_civic')}
-                    style={{ borderColor: 'var(--border)', color: 'var(--text)', backgroundColor: 'var(--surface-2)' }}
-                    className="btn-game px-4 border text-sm"
-                  >
-                    Quick Demo Citizen
-                  </button>
-                )}
+              </div>
+
+              {/* Presentable Public Civic Profiles with Live Moving Avatars */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+                {[
+                  { username: 'aarav_civic', name: 'Aarav Sharma', role: 'citizen', badge: 'Gold Tier · 140 XP', ward: 'Ward 12 · Rajwada' },
+                  { username: 'ramesh_water', name: 'Ramesh Verma', role: 'worker', badge: 'Water Ops · 4.8★', ward: 'Ward 04 · Bhagirathpura' },
+                  { username: 'admin_vikram', name: 'Vikram Kulkarni', role: 'admin', badge: 'Nodal Officer', ward: 'Indore Municipal HQ' },
+                ].map((card) => (
+                  <div key={card.username} className="surface-card p-4 flex flex-col items-center text-center gap-2.5">
+                    <SnapchatCivicAvatar name={card.name} role={card.role} size={74} />
+                    <div>
+                      <div className="text-sm font-bold">{card.name}</div>
+                      <div className="text-xs font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
+                        @{card.username}
+                      </div>
+                    </div>
+                    <div className="text-xs font-semibold px-2.5 py-1 rounded-full border border-[var(--border)] bg-[var(--surface-2)]">
+                      {card.badge}
+                    </div>
+                    <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+                      {card.ward}
+                    </div>
+                    {isDemoMode && (
+                      <button
+                        type="button"
+                        onClick={() => handleDemoSwitch(card.username)}
+                        style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                        className="w-full min-h-9 rounded-lg text-xs font-bold cursor-pointer mt-1"
+                      >
+                        Enter as {card.role === 'worker' ? 'Worker' : card.role === 'admin' ? 'Admin' : 'Citizen'}
+                      </button>
+                    )}
+                  </div>
+                ))}
               </div>
             </div>
           ) : (
@@ -1080,6 +1105,19 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               </div>
               <h2 className="text-xl font-bold tracking-tight">{t('app.name')}</h2>
             </div>
+
+            {/* Live Moving Snapchat-Style Civic Avatar Trio */}
+            <div className="my-4 rounded-xl bg-white/10 border border-white/15 p-4 text-center space-y-2">
+              <div className="flex items-center justify-center gap-3">
+                <SnapchatCivicAvatar name="Aarav" role="citizen" size={64} />
+                <SnapchatCivicAvatar name="Ramesh" role="worker" size={72} />
+                <SnapchatCivicAvatar name="Vikram" role="admin" size={64} />
+              </div>
+              <div className="text-xs font-semibold text-[#F8FAFC]">
+                Citizens · Field Workers · Officers
+              </div>
+            </div>
+
             <div className="grid grid-cols-1 gap-2.5">
               <div className="rounded-lg bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
                 <span className="text-xs text-[#CBD5E1]">{t('home.kpi_submitted')}</span>
