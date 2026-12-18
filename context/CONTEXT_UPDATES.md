@@ -172,3 +172,12 @@
 ## Update #20 — Refined UI Stage 3 (Dark-Navy Electric-Blue Leaderboard & Level-Up Confetti)
 - `src/components/ProfileAndGamificationView.tsx`: Upgraded Leaderboard to dark-navy (`#0C1A24`) with thin electric-blue frame (`#38BDF8/60`), separate Citizens and Workers boards (`Monthly` / `All-time`), month reset countdown, Top 3 podium (gold/silver/bronze + crown), numbered neon-blue rank frames, rank-change arrows, worker star ratings & solved counts, pinned user row, and automatic level-up confetti.
 - Verified `npm run lint`, `npm test` (7/7 suites, 29/29 tests), `npm run build` (`2.08s`), and Playwright at `360px`, `768px`, and `1440px` across `en`, `hi`, and `ta` (`0` errors, `0` horizontal overflow; screenshots updated in `docs/ui-review/`).
+
+
+---
+
+## Update #21 — Gov-Tech Visual System Redesign (6-Step Tonal Ramps, Liquid Glass, Intro & Cmd+K)
+- `index.html`, `src/index.css`, `src/components/ui/GameUI.tsx`: Implemented `data-role="citizen|worker|admin"` × `data-theme="light|dark"` CSS variables (`--bg`, `--surface`, `--surface-2`, `--border`, `--text`, `--text-muted`, `--accent`, `--accent-hover`, `--accent-contrast`, `--success`, `--warning`, `--danger`) using Cyber Abyss, Midnight Emerald, Chrome Storm, and Solar Flare (warnings/SLA only). Added `Inter` + 8-script `Noto Sans`, `40px`/`44px` `8px`-radius buttons, `40x22px` `.ns-switch`, `12px` cards, `.liquid-glass`, `.liquid-wave-card`, `CountUpNumber`, and `LifecycleFlow`.
+- `src/App.tsx`: Added segmented `Light / Dark / System` theme switch, `<1.5s` skippable intro loader with progress counter, and `Cmd/Ctrl+K` quick navigation palette.
+- `src/components/HomeView.tsx`, `src/components/ComplaintsView.tsx`, `src/components/ProfileAndGamificationView.tsx`: Migrated to token-only gov-tech surfaces, Solar Flare SLA warnings, and `CountUpNumber` KPIs.
+- Verified `npm run lint`, `npm test` (7/7 suites, 29/29 tests), `npm run build` (`2.46s`), and 12-case Playwright matrix (`1440px` & `390px` × 3 roles × light/dark: 0 errors, 0 overflow).

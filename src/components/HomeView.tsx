@@ -17,6 +17,19 @@ import {
 } from 'lucide-react';
 import { apiFetch } from '../lib/api';
 import type { Complaint, User, WeatherAqiData } from '../lib/types';
+import { useI18n } from '../i18n';
+import {
+  CivicWheelMark,
+  CountUpNumber,
+  EmptyState,
+  ErrorBanner,
+  GameButton,
+  LifecycleFlow,
+  RankMedal,
+  SkeletonList,
+} from './ui/GameUI';
+
+export type AppTab = 'home' | 'complaints' | 'file' | 'water' | 'civic' | 'ops' | 'profile';
 
 interface NoticeItem {
   id: string;
@@ -25,10 +38,6 @@ interface NoticeItem {
   summary_en: string;
   last_verified_at: string;
 }
-import { useI18n } from '../i18n';
-import { CivicWheelMark, EmptyState, ErrorBanner, GameButton, RankMedal, SkeletonList } from './ui/GameUI';
-
-export type AppTab = 'home' | 'complaints' | 'file' | 'water' | 'civic' | 'ops' | 'profile';
 
 interface HomeViewProps {
   user: User | null;
@@ -47,10 +56,10 @@ const WEATHER_REGIONS: Array<{ label: string; city: string; lat: number; lng: nu
 ];
 
 const AQI_META: Record<WeatherAqiData['aqiCategory'], { bg: string; label: string; tip: string }> = {
-  good: { bg: '#1F6B4A', label: 'Good', tip: 'Air quality is clean for outdoor work.' },
-  moderate: { bg: '#B45F06', label: 'Moderate', tip: 'Sensitive groups should limit long exertion.' },
-  poor: { bg: '#B3261E', label: 'Poor', tip: 'Wear a mask near heavy traffic corridors.' },
-  severe: { bg: '#7A1F3D', label: 'Severe', tip: 'Avoid outdoor exertion; keep windows closed.' },
+  good: { bg: 'var(--success)', label: 'Good', tip: 'Air quality is clean for outdoor work.' },
+  moderate: { bg: 'var(--warning)', label: 'Moderate', tip: 'Sensitive groups should limit long exertion.' },
+  poor: { bg: 'var(--warning)', label: 'Poor', tip: 'Wear a mask near heavy traffic corridors.' },
+  severe: { bg: 'var(--danger)', label: 'Severe', tip: 'Avoid outdoor exertion; keep windows closed.' },
 };
 
 function deriveWeatherWarning(w: WeatherAqiData | null): string | null {
@@ -135,20 +144,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
 
   return (
     <div className="max-w-5xl mx-auto space-y-3.5 pb-16 lg:pb-4 animate-fade-up">
-      {/* a. Greeting Row */}
+      {/* Greeting Row */}
       <section className="flex items-center justify-between gap-3 px-1">
         <div className="flex items-center gap-2.5 min-w-0">
           <span
-            style={{ color: 'var(--ns-role-accent)' }}
-            className="w-9 h-9 rounded-xl border border-[var(--ns-border-solid)] bg-[var(--ns-bg-surface)] flex items-center justify-center shrink-0"
+            style={{
+              color: 'var(--accent)',
+              backgroundColor: 'var(--surface)',
+              borderColor: 'var(--border)',
+            }}
+            className="w-9 h-9 rounded-lg border flex items-center justify-center shrink-0"
           >
-            <CivicWheelMark size={22} />
+            <CivicWheelMark size={20} />
           </span>
           <div className="min-w-0">
-            <h1 className="text-base sm:text-lg font-bold leading-tight truncate">
-              {firstName ? `Namaste, ${firstName}` : t('app.name')}
+            <h1 className="text-base sm:text-lg font-semibold leading-tight truncate">
+              {firstName ? `Welcome, ${firstName}` : t('app.name')}
             </h1>
-            <p className="text-xs font-medium truncate" style={{ color: 'var(--ns-text-muted)' }}>
+            <p className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>
               {weatherRegion} · Madhya Pradesh
             </p>
           </div>
@@ -159,10 +172,11 @@ export const HomeView: React.FC<HomeViewProps> = ({
           onChange={(e) => setWeatherRegion(e.target.value)}
           aria-label="City or Ward"
           style={{
-            backgroundColor: 'var(--ns-bg-surface)',
-            borderColor: 'var(--ns-border-solid)',
+            backgroundColor: 'var(--surface)',
+            borderColor: 'var(--border)',
+            color: 'var(--text)',
           }}
-          className="min-h-9 px-2.5 rounded-lg border text-xs font-semibold cursor-pointer"
+          className="min-h-9 px-2.5 rounded-lg border text-xs font-medium cursor-pointer"
         >
           {WEATHER_REGIONS.map((r) => (
             <option key={r.label} value={r.label}>
@@ -172,38 +186,40 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </select>
       </section>
 
+      {/* Animated Complaint Lifecycle Flow */}
+      <LifecycleFlow activeStep={2} />
+
       {/* Main Calm 2-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
-        {/* Left Column: Bhumi-Setu Dark Navy Weather + AQI Card + Actions */}
+        {/* Left Column: Liquid-Glass Weather+AQI Card + 1 Primary CTA + 4 Secondary Tiles */}
         <div className="lg:col-span-6 space-y-3">
-          {/* b. Bhumi-Setu Weather + AQI Card */}
-          <section className="rounded-2xl bg-[#0F2A43] text-white border border-[#24486B] shadow-sm overflow-hidden jali-bg">
+          <section className="rounded-xl bg-[#080F24]/95 text-[#F1F4F6] liquid-glass overflow-hidden">
             {weatherLoading && !weather ? (
               <div className="p-4 space-y-3">
-                <div className="h-8 w-1/2 rounded-lg bg-white/10 animate-pulse" />
-                <div className="h-14 w-full rounded-lg bg-white/10 animate-pulse" />
+                <div className="h-8 w-1/2 rounded-lg bg-[#102B55] animate-pulse" />
+                <div className="h-14 w-full rounded-lg bg-[#102B55] animate-pulse" />
               </div>
             ) : weather ? (
               <div className="p-4 space-y-3">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <div className="font-num text-3xl sm:text-4xl font-bold leading-none">
+                    <div className="text-3xl font-semibold tabular-nums leading-none">
                       {weather.temperatureC}°C
                     </div>
-                    <div className="text-xs text-[#BFD3E6] mt-1">
-                      Feels {weather.feelsLikeC}°C · {weather.source}
+                    <div className="text-xs text-[#C1CAD2] mt-1">
+                      Feels like {weather.feelsLikeC}°C · {weather.source}
                     </div>
                   </div>
                   <div className="text-right space-y-1">
                     <span
                       style={{ backgroundColor: aqiInfo.bg }}
-                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold text-white"
+                      className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold text-white"
                     >
                       <Wind className="w-3.5 h-3.5" />
-                      <span className="font-num text-sm">AQI {weather.aqi}</span>
+                      <span className="tabular-nums">AQI {weather.aqi}</span>
                       <span>· {aqiInfo.label}</span>
                     </span>
-                    <div className="text-[11px] text-[#BFD3E6] max-w-[210px] truncate">{aqiInfo.tip}</div>
+                    <div className="text-[11px] text-[#C1CAD2] max-w-[210px] truncate">{aqiInfo.tip}</div>
                   </div>
                 </div>
 
@@ -212,42 +228,42 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   {(weather.forecast || []).slice(0, 5).map((d, idx) => (
                     <div
                       key={d.day}
-                      className={`rounded-xl px-1.5 py-2 text-center border ${
+                      className={`rounded-lg px-1.5 py-2 text-center border ${
                         idx === 0
-                          ? 'bg-[#173D5E] border-[#E8962E]'
-                          : 'bg-[#0C2135] border-white/10'
+                          ? 'bg-[#102B55] border-[#72B9F5]'
+                          : 'bg-[#0C1836] border-white/10'
                       }`}
                     >
-                      <div className="text-[11px] font-bold">{idx === 0 ? 'Today' : d.day}</div>
+                      <div className="text-[11px] font-medium">{idx === 0 ? 'Today' : d.day}</div>
                       <div className="my-1 flex justify-center">
                         {d.rainPct >= 40 ? (
-                          <CloudRain className="w-4 h-4 text-[#7DD3FC]" />
+                          <CloudRain className="w-4 h-4 text-[#72B9F5]" />
                         ) : (
-                          <Sun className="w-4 h-4 text-[#E8962E]" />
+                          <Sun className="w-4 h-4 text-[#FFB13B]" />
                         )}
                       </div>
-                      <div className="font-num text-xs font-bold">
-                        {d.maxC}° <span className="text-[#94B3CE]">{d.minC}°</span>
+                      <div className="text-xs font-semibold tabular-nums">
+                        {d.maxC}° <span className="text-[#858F99]">{d.minC}°</span>
                       </div>
                       <div className="mt-1 h-1 w-full rounded-full bg-white/15 overflow-hidden">
-                        <div className="h-full bg-[#38BDF8]" style={{ width: `${Math.min(100, d.rainPct)}%` }} />
+                        <div className="h-full bg-[#72B9F5]" style={{ width: `${Math.min(100, d.rainPct)}%` }} />
                       </div>
                     </div>
                   ))}
                 </div>
 
-                {/* Details Toggle (Humidity + Wind) */}
+                {/* Details Toggle */}
                 <div className="flex items-center justify-between pt-0.5">
                   <button
                     type="button"
                     onClick={() => setWeatherDetails((v) => !v)}
-                    className="text-xs font-bold text-[#BFD3E6] hover:text-white inline-flex items-center gap-1 cursor-pointer"
+                    className="text-xs font-medium text-[#72B9F5] hover:underline inline-flex items-center gap-1 cursor-pointer"
                   >
                     <span>Details</span>
                     {weatherDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                   </button>
                   {weatherDetails && (
-                    <div className="text-xs font-num text-[#E2EEF8] flex items-center gap-3">
+                    <div className="text-xs tabular-nums text-[#D9EEFF] flex items-center gap-3">
                       <span>Humidity {weather.humidityPct}%</span>
                       <span>Wind {weather.windKph} km/h</span>
                       <span>Rain {weather.rainChancePct}%</span>
@@ -256,49 +272,74 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 </div>
               </div>
             ) : (
-              <div className="p-4 text-xs text-[#BFD3E6]">Weather offline — showing cached baseline</div>
+              <div className="p-4 text-xs text-[#C1CAD2]">Weather offline — showing cached baseline</div>
             )}
 
             {warningText && (
-              <div className="px-4 py-2 bg-[#163654] border-t border-white/10 flex items-center gap-2 text-xs text-[#FDE68A] font-medium">
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#E8962E]" />
+              <div
+                style={{ borderTop: '1px solid rgba(255,255,255,0.12)', color: '#FFE7AE' }}
+                className="px-4 py-2 bg-[#241000]/80 flex items-center gap-2 text-xs font-medium"
+              >
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-[#FFB13B]" />
                 <span className="truncate">{warningText}</span>
               </div>
             )}
           </section>
 
-          {/* c. Main CTA + 4 Muted Feature Tiles */}
+          {/* 1 Primary CTA + 4 Liquid-Wave Secondary Tiles */}
           <div className="space-y-2.5">
             <GameButton
-              variant="report"
+              variant="role"
               fullWidth
-              icon={<PlusCircle className="w-5 h-5" />}
+              icon={<PlusCircle className="w-4 h-4" />}
               onClick={() => onNavigate('file')}
-              className="text-base"
             >
               {t('home.file_cta')}
             </GameButton>
 
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-              <GameButton variant="water" icon={<Droplets className="w-4 h-4" />} onClick={() => onNavigate('water')}>
+              <GameButton
+                variant="outline"
+                className="liquid-wave-card"
+                icon={<Droplets className="w-4 h-4" />}
+                onClick={() => onNavigate('water')}
+              >
                 {t('home.tanker_cta')}
               </GameButton>
-              <GameButton variant="track" icon={<CheckCircle2 className="w-4 h-4" />} onClick={() => onNavigate('complaints')}>
+              <GameButton
+                variant="outline"
+                className="liquid-wave-card"
+                icon={<CheckCircle2 className="w-4 h-4" />}
+                onClick={() => onNavigate('complaints')}
+              >
                 {t('nav.complaints')}
               </GameButton>
-              <GameButton variant="near" icon={<Compass className="w-4 h-4" />} onClick={() => onNavigate('civic')}>
+              <GameButton
+                variant="outline"
+                className="liquid-wave-card"
+                icon={<Compass className="w-4 h-4" />}
+                onClick={() => onNavigate('civic')}
+              >
                 {t('nav.civic')}
               </GameButton>
-              <GameButton variant="sos" icon={<ShieldAlert className="w-4 h-4" />} onClick={onOpenSos}>
+              <GameButton
+                variant="sos"
+                className="liquid-wave-card"
+                icon={<ShieldAlert className="w-4 h-4" />}
+                onClick={onOpenSos}
+              >
                 {t('topbar.sos')}
               </GameButton>
             </div>
           </div>
         </div>
 
-        {/* Right Column: d. Tabbed Ward / City Notices / Top Citizens Panel */}
+        {/* Right Column: Tabbed Ward / City Notices / Top Citizens Panel */}
         <section className="lg:col-span-6 surface-card p-4 space-y-3">
-          <div className="grid grid-cols-3 gap-1.5 p-1 rounded-xl bg-[var(--ns-bg-elevated)] border border-[var(--ns-border-solid)]">
+          <div
+            style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+            className="grid grid-cols-3 gap-1 p-1 rounded-lg border"
+          >
             {(
               [
                 { id: 'ward', label: 'My ward' },
@@ -312,10 +353,10 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 onClick={() => setPanelTab(tb.id)}
                 style={
                   panelTab === tb.id
-                    ? { backgroundColor: '#0F2A43', color: '#FFFFFF' }
-                    : { color: 'var(--ns-text-muted)' }
+                    ? { backgroundColor: 'var(--surface)', color: 'var(--text)' }
+                    : { color: 'var(--text-muted)' }
                 }
-                className="min-h-9 rounded-lg text-xs font-bold cursor-pointer transition-colors"
+                className="min-h-8 rounded-md text-xs font-semibold cursor-pointer transition-colors"
               >
                 {tb.label}
               </button>
@@ -332,20 +373,31 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <>
                   {publicStats && (
                     <div className="grid grid-cols-3 gap-2 text-center">
-                      <div className="rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] py-1.5 px-2">
-                        <div className="text-[11px]" style={{ color: 'var(--ns-text-muted)' }}>Pending</div>
-                        <div className="font-num text-lg font-bold">{formatNumber(publicStats.totals.pending)}</div>
-                      </div>
-                      <div className="rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] py-1.5 px-2">
-                        <div className="text-[11px]" style={{ color: 'var(--ns-text-muted)' }}>Ongoing</div>
-                        <div className="font-num text-lg font-bold text-[#0B5C8A] dark:text-[#7DD3FC]">
-                          {formatNumber(publicStats.totals.ongoing)}
+                      <div
+                        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}
+                        className="rounded-lg border py-1.5 px-2"
+                      >
+                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Pending</div>
+                        <div className="text-lg font-semibold tabular-nums">
+                          <CountUpNumber value={publicStats.totals.pending} />
                         </div>
                       </div>
-                      <div className="rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] py-1.5 px-2">
-                        <div className="text-[11px]" style={{ color: 'var(--ns-text-muted)' }}>Resolved</div>
-                        <div className="font-num text-lg font-bold text-[#1F6B4A] dark:text-[#6EE7B7]">
-                          {formatNumber(publicStats.totals.resolved)}
+                      <div
+                        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}
+                        className="rounded-lg border py-1.5 px-2"
+                      >
+                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Ongoing</div>
+                        <div className="text-lg font-semibold tabular-nums" style={{ color: 'var(--accent)' }}>
+                          <CountUpNumber value={publicStats.totals.ongoing} />
+                        </div>
+                      </div>
+                      <div
+                        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}
+                        className="rounded-lg border py-1.5 px-2"
+                      >
+                        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Resolved</div>
+                        <div className="text-lg font-semibold tabular-nums" style={{ color: 'var(--success)' }}>
+                          <CountUpNumber value={publicStats.totals.resolved} />
                         </div>
                       </div>
                     </div>
@@ -359,15 +411,19 @@ export const HomeView: React.FC<HomeViewProps> = ({
                         key={c.id}
                         type="button"
                         onClick={() => onOpenTicket(c.id)}
-                        className="w-full rounded-xl border border-[var(--ns-border-solid)] bg-[var(--ns-bg-surface)] hover:border-[var(--ns-role-accent)] p-3 text-left flex items-center justify-between gap-2 cursor-pointer"
+                        style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)' }}
+                        className="w-full rounded-lg border p-3 text-left flex items-center justify-between gap-2 hover:border-[var(--accent)] cursor-pointer transition-colors"
                       >
                         <div className="min-w-0">
-                          <div className="text-[11px] font-mono-tabular font-semibold" style={{ color: 'var(--ns-text-muted)' }}>
+                          <div className="text-[11px] font-mono-tabular font-medium" style={{ color: 'var(--text-muted)' }}>
                             {c.ticket_id} · {c.ward_name}
                           </div>
-                          <div className="text-sm font-bold truncate">{c.title}</div>
+                          <div className="text-sm font-semibold truncate">{c.title}</div>
                         </div>
-                        <span className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-[var(--ns-bg-elevated)] font-num text-xs font-bold">
+                        <span
+                          style={{ backgroundColor: 'var(--surface-2)', color: 'var(--text)' }}
+                          className="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-semibold tabular-nums"
+                        >
                           <ThumbsUp className="w-3 h-3" />+{formatNumber(c.supporters_count)}
                         </span>
                       </button>
@@ -385,14 +441,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
                       key={n.id}
                       type="button"
                       onClick={() => onNavigate('civic')}
-                      className="w-full rounded-xl border border-[var(--ns-border-solid)] p-3 text-left space-y-1 hover:border-[var(--ns-role-accent)] cursor-pointer"
+                      style={{ borderColor: 'var(--border)' }}
+                      className="w-full rounded-lg border p-3 text-left space-y-1 hover:border-[var(--accent)] cursor-pointer"
                     >
-                      <div className="flex items-center justify-between gap-2 text-[11px] font-bold uppercase" style={{ color: 'var(--ns-role-accent)' }}>
+                      <div className="flex items-center justify-between gap-2 text-[11px] font-semibold uppercase" style={{ color: 'var(--accent)' }}>
                         <span>{n.kind}</span>
-                        <span className="font-mono-tabular" style={{ color: 'var(--ns-text-muted)' }}>{n.last_verified_at}</span>
+                        <span className="font-mono-tabular" style={{ color: 'var(--text-muted)' }}>{n.last_verified_at}</span>
                       </div>
-                      <div className="text-sm font-bold truncate">{n.title_en}</div>
-                      <div className="text-xs truncate" style={{ color: 'var(--ns-text-muted)' }}>{n.summary_en}</div>
+                      <div className="text-sm font-semibold truncate">{n.title_en}</div>
+                      <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>{n.summary_en}</div>
                     </button>
                   ))
                 )
@@ -405,17 +462,18 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   topCitizens.map((row) => (
                     <div
                       key={row.id}
-                      className="rounded-xl border border-[var(--ns-border-solid)] p-3 flex items-center justify-between gap-3"
+                      style={{ borderColor: 'var(--border)' }}
+                      className="rounded-lg border p-3 flex items-center justify-between gap-3"
                     >
                       <div className="flex items-center gap-2.5 min-w-0">
                         <RankMedal rank={row.rank} />
                         <div className="min-w-0">
-                          <div className="text-sm font-bold truncate">{row.full_name}</div>
-                          <div className="text-xs truncate" style={{ color: 'var(--ns-text-muted)' }}>@{row.username}</div>
+                          <div className="text-sm font-semibold truncate">{row.full_name}</div>
+                          <div className="text-xs truncate" style={{ color: 'var(--text-muted)' }}>@{row.username}</div>
                         </div>
                       </div>
-                      <span className="font-num text-base font-bold shrink-0" style={{ color: 'var(--ns-role-accent)' }}>
-                        {formatNumber(row.points)} XP
+                      <span className="text-sm font-semibold tabular-nums shrink-0" style={{ color: 'var(--accent)' }}>
+                        {formatNumber(row.points)} pts
                       </span>
                     </div>
                   ))
@@ -428,8 +486,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
             <button
               type="button"
               onClick={() => onNavigate(panelTab === 'notices' ? 'civic' : panelTab === 'leaders' ? 'profile' : 'complaints')}
-              style={{ color: 'var(--ns-role-accent)' }}
-              className="text-xs font-bold inline-flex items-center gap-1 cursor-pointer hover:underline"
+              style={{ color: 'var(--accent)' }}
+              className="text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:underline"
             >
               <span>{t('home.view_all')}</span>
               <ArrowRight className="w-3.5 h-3.5" />

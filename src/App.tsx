@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Command,
   Compass,
   Droplets,
   FilePlus2,
@@ -7,10 +8,12 @@ import {
   ListChecks,
   Mic,
   Monitor,
+  Moon,
   PanelLeftClose,
   PanelLeftOpen,
   ShieldAlert,
   Smartphone,
+  Sun,
   User as UserIcon,
   WifiOff,
 } from 'lucide-react';
@@ -38,9 +41,23 @@ import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { CivicWheelMark } from './components/ui/GameUI';
 import { playSosWarning, playTap, unlockAudio } from './lib/sound';
 
-function readInitialDark(): boolean {
+type ThemeMode = 'light' | 'dark' | 'system';
+
+function readInitialThemeMode(): ThemeMode {
   try {
-    return localStorage.getItem('nagarseva_theme') === 'dark';
+    const v = localStorage.getItem('nagarseva_theme');
+    if (v === 'light' || v === 'dark' || v === 'system') return v;
+  } catch {
+    // ignore
+  }
+  return 'light';
+}
+
+function resolveDark(mode: ThemeMode): boolean {
+  if (mode === 'dark') return true;
+  if (mode === 'light') return false;
+  try {
+    return typeof window !== 'undefined' && window.matchMedia('(prefers-color-scheme: dark)').matches;
   } catch {
     return false;
   }
@@ -66,7 +83,9 @@ const ShellInner: React.FC = () => {
   const isOnline = useOnlineStatus();
   const { isInstallable, install } = usePWAInstall();
 
-  const [dark, setDark] = useState<boolean>(readInitialDark);
+  const [themeMode, setThemeMode] = useState<ThemeMode>(readInitialThemeMode);
+  const dark = resolveDark(themeMode);
+
   const [sidebarCollapsed, setSidebarCollapsed] = useState<boolean>(readInitialSidebarCollapsed);
   const [activeTab, setActiveTab] = useState<AppTab>('home');
   const [user, setUser] = useState<User | null>(null);
@@ -78,7 +97,57 @@ const ShellInner: React.FC = () => {
   const [sosOpen, setSosOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [phoneFrame, setPhoneFrame] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
+
+  // Short branded intro/loader (<1.5s, once per session, skippable)
+  const [introProgress, setIntroProgress] = useState(0);
+  const [showIntro, setShowIntro] = useState(() => {
+    try {
+      if (typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+        return false;
+      }
+      if (sessionStorage.getItem('nagarseva_intro_seen') === '1') return false;
+      sessionStorage.setItem('nagarseva_intro_seen', '1');
+      return true;
+    } catch {
+      return false;
+    }
+  });
+
+  useEffect(() => {
+    if (!showIntro) return;
+    let pct = 0;
+    const iv = setInterval(() => {
+      pct = Math.min(100, pct + 12);
+      setIntroProgress(pct);
+      if (pct >= 100) {
+        clearInterval(iv);
+        setShowIntro(false);
+      }
+    }, 110);
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowIntro(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      clearInterval(iv);
+      window.removeEventListener('keydown', onEsc);
+    };
+  }, [showIntro]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      } else if (e.key === 'Escape') {
+        setCmdOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   const [complaintPrefill, setComplaintPrefill] = useState<{
     title?: string;
@@ -106,11 +175,11 @@ const ShellInner: React.FC = () => {
   useEffect(() => {
     document.documentElement.classList.toggle('dark', dark);
     try {
-      localStorage.setItem('nagarseva_theme', dark ? 'dark' : 'light');
+      localStorage.setItem('nagarseva_theme', themeMode);
     } catch {
       // ignore
     }
-  }, [dark]);
+  }, [dark, themeMode]);
 
   const toggleSidebar = () => {
     setSidebarCollapsed((prev) => {
@@ -178,6 +247,7 @@ const ShellInner: React.FC = () => {
   };
 
   const roleTheme = deriveRoleTheme(user, authPortal);
+  const dataTheme = dark ? 'dark' : 'light';
 
   const navItems: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }> }> =
     user?.role === 'worker'
@@ -204,7 +274,6 @@ const ShellInner: React.FC = () => {
             { id: 'profile', key: 'nav.profile', icon: UserIcon },
           ];
 
-  // Phone bottom bar: 5 items in a row (Home, Complaints, + File centre, Water, Profile)
   const mobileTabs: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }>; isCenter?: boolean }> = [
     { id: 'home', key: 'nav.home', icon: Home },
     { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
@@ -216,28 +285,29 @@ const ShellInner: React.FC = () => {
   return (
     <div
       data-role={roleTheme}
+      data-theme={dataTheme}
       className={
         phoneFrame
-          ? 'h-[100dvh] w-full bg-[#11181C] flex items-center justify-center p-4 overflow-hidden'
+          ? 'h-[100dvh] w-full bg-[#101316] flex items-center justify-center p-4 overflow-hidden'
           : 'h-[100dvh] w-full overflow-hidden'
       }
     >
       <div
-        style={{ backgroundColor: 'var(--ns-bg-canvas)', color: 'var(--ns-text-primary)' }}
+        style={{ backgroundColor: 'var(--bg)', color: 'var(--text)' }}
         className={`${
           phoneFrame
-            ? 'w-[390px] h-[844px] max-h-full rounded-[2rem] border-4 border-[#2B3742] shadow-2xl relative'
+            ? 'w-[390px] h-[844px] max-h-full rounded-3xl border border-[var(--border)] shadow-2xl relative'
             : 'h-[100dvh] w-full'
         } overflow-hidden flex flex-col`}
       >
-        {/* Solid Role Accent Top Strip */}
-        <div style={{ backgroundColor: 'var(--ns-role-accent)' }} className="h-1 w-full shrink-0" aria-hidden="true" />
+        {/* Subtle 3px Role Accent Strip */}
+        <div style={{ backgroundColor: 'var(--accent)' }} className="h-[3px] w-full shrink-0" aria-hidden="true" />
 
-        {/* Clean Header */}
+        {/* Header */}
         <header
           style={{
-            backgroundColor: 'var(--ns-bg-surface)',
-            borderBottom: '1px solid var(--ns-border-solid)',
+            backgroundColor: 'var(--surface)',
+            borderBottom: '1px solid var(--border)',
           }}
           className="shrink-0 h-14 px-3 sm:px-5 flex items-center justify-between gap-2 z-20"
         >
@@ -247,7 +317,12 @@ const ShellInner: React.FC = () => {
                 type="button"
                 onClick={toggleSidebar}
                 aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="hidden lg:inline-flex min-w-10 min-h-10 rounded-xl border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] items-center justify-center cursor-pointer"
+                style={{
+                  backgroundColor: 'var(--surface-2)',
+                  borderColor: 'var(--border)',
+                  color: 'var(--text)',
+                }}
+                className="hidden lg:inline-flex min-w-10 min-h-10 rounded-lg border items-center justify-center cursor-pointer"
               >
                 {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
@@ -255,37 +330,95 @@ const ShellInner: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex items-center gap-2 min-w-0 min-h-11 cursor-pointer"
+              className="flex items-center gap-2 min-w-0 min-h-10 cursor-pointer"
             >
               <span
-                style={{ color: 'var(--ns-role-accent)' }}
-                className="w-8 h-8 rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] flex items-center justify-center shrink-0"
+                style={{ color: 'var(--accent)', backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+                className="w-8 h-8 rounded-lg border flex items-center justify-center shrink-0"
               >
-                <CivicWheelMark size={22} />
+                <CivicWheelMark size={20} />
               </span>
-              <span className="text-base sm:text-lg font-bold tracking-tight truncate">
-                {t('app.name')}
-              </span>
+              <span className="text-base font-semibold tracking-tight truncate">{t('app.name')}</span>
             </button>
           </div>
 
           <div className="flex items-center gap-1.5 sm:gap-2">
             {!isOnline && (
-              <span className="hidden sm:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF3C7] text-[#92400E] border border-[#F59E0B] text-xs font-bold">
+              <span
+                style={{ borderColor: 'var(--warning)', color: 'var(--warning)' }}
+                className="hidden sm:inline-flex items-center gap-1 px-2 py-1 rounded-md border text-xs font-medium"
+              >
                 <WifiOff className="w-3.5 h-3.5" />
                 {t('topbar.offline')}
               </span>
             )}
+
+            {/* Compact Segmented Theme Switch (Light / Dark / System) */}
+            <div
+              role="group"
+              aria-label="Theme mode"
+              style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+              className="hidden sm:inline-flex rounded-lg border p-0.5"
+            >
+              {(
+                [
+                  { id: 'light' as const, icon: Sun, label: 'Light' },
+                  { id: 'dark' as const, icon: Moon, label: 'Dark' },
+                  { id: 'system' as const, icon: Monitor, label: 'System' },
+                ] as const
+              ).map((opt) => {
+                const Icon = opt.icon;
+                const active = themeMode === opt.id;
+                return (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    onClick={() => setThemeMode(opt.id)}
+                    title={opt.label}
+                    aria-label={opt.label}
+                    style={
+                      active
+                        ? { backgroundColor: 'var(--surface)', color: 'var(--accent)' }
+                        : { color: 'var(--text-muted)' }
+                    }
+                    className="w-8 h-8 rounded-md flex items-center justify-center cursor-pointer transition-colors"
+                  >
+                    <Icon className="w-3.5 h-3.5" />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Command Palette Trigger */}
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              title="Quick commands (Ctrl+K)"
+              aria-label="Quick commands"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text-muted)',
+              }}
+              className="hidden md:inline-flex min-h-10 px-2.5 rounded-lg border text-xs font-medium items-center gap-1 cursor-pointer"
+            >
+              <Command className="w-3.5 h-3.5" />
+              <span>K</span>
+            </button>
 
             <button
               type="button"
               onClick={() => setPhoneFrame((v) => !v)}
               title={phoneFrame ? 'Desktop view' : 'Phone view (390x844)'}
               aria-label="Toggle Phone View"
-              className="hidden lg:inline-flex min-w-10 min-h-10 px-2.5 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] items-center gap-1.5 text-xs font-bold cursor-pointer"
+              style={{
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
+              }}
+              className="hidden lg:inline-flex min-w-10 min-h-10 px-2.5 rounded-lg border items-center gap-1.5 text-xs font-medium cursor-pointer"
             >
               {phoneFrame ? <Monitor className="w-4 h-4" /> : <Smartphone className="w-4 h-4" />}
-              <span className="hidden xl:inline">{phoneFrame ? 'Desktop' : 'Phone'}</span>
             </button>
 
             <select
@@ -293,10 +426,11 @@ const ShellInner: React.FC = () => {
               value={lang}
               onChange={(e) => setLang(e.target.value as SupportedLang)}
               style={{
-                backgroundColor: 'var(--ns-bg-elevated)',
-                borderColor: 'var(--ns-border-solid)',
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
               }}
-              className="min-h-10 px-2 rounded-xl border-2 text-xs font-bold cursor-pointer"
+              className="min-h-10 px-2 rounded-lg border text-xs font-medium cursor-pointer"
             >
               {LANG_OPTIONS.map((opt) => (
                 <option key={opt.code} value={opt.code}>
@@ -311,7 +445,8 @@ const ShellInner: React.FC = () => {
                 playSosWarning();
                 setSosOpen(true);
               }}
-              className="min-h-10 px-3 rounded-xl bg-[#B3261E] border-b-4 border-[#66130E] active:translate-y-[2px] active:border-b-2 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+              style={{ backgroundColor: 'var(--danger)', color: '#ffffff' }}
+              className="min-h-10 px-3 rounded-lg text-xs font-semibold inline-flex items-center gap-1 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>{t('topbar.sos')}</span>
@@ -322,30 +457,31 @@ const ShellInner: React.FC = () => {
               onClick={() => setActiveTab('profile')}
               aria-label={t('nav.profile')}
               style={{
-                backgroundColor: 'var(--ns-bg-elevated)',
-                borderColor: 'var(--ns-border-solid)',
+                backgroundColor: 'var(--surface)',
+                borderColor: 'var(--border)',
+                color: 'var(--text)',
               }}
-              className="min-h-10 px-3 rounded-xl border-2 text-xs font-bold inline-flex items-center gap-1.5 cursor-pointer"
+              className="min-h-10 px-3 rounded-lg border text-xs font-medium inline-flex items-center gap-1.5 cursor-pointer"
             >
-              <UserIcon className="w-4 h-4" style={{ color: 'var(--ns-role-accent)' }} />
+              <UserIcon className="w-4 h-4" style={{ color: 'var(--accent)' }} />
               <span className="max-w-20 truncate hidden sm:inline">{user ? `@${user.username}` : t('topbar.signin')}</span>
             </button>
           </div>
         </header>
 
-        {/* Main Workspace */}
+        {/* Main Body */}
         <div className="flex-1 min-h-0 flex overflow-hidden">
           {/* Collapsible Laptop Sidebar */}
           <aside
             style={{
-              backgroundColor: 'var(--ns-bg-surface)',
-              borderRight: '2px solid var(--ns-border-solid)',
+              backgroundColor: 'var(--surface)',
+              borderRight: '1px solid var(--border)',
             }}
             className={`${phoneFrame ? 'hidden' : 'hidden lg:flex'} ${
-              sidebarCollapsed ? 'w-[74px]' : 'w-60'
-            } shrink-0 flex-col justify-between p-3 transition-[width] duration-200`}
+              sidebarCollapsed ? 'w-[68px]' : 'w-56'
+            } shrink-0 flex-col justify-between p-2.5 transition-[width] duration-200`}
           >
-            <nav className="space-y-1.5">
+            <nav className="space-y-1">
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const active = activeTab === item.id;
@@ -360,20 +496,14 @@ const ShellInner: React.FC = () => {
                     }}
                     style={
                       active
-                        ? {
-                            backgroundColor: 'var(--ns-role-accent)',
-                            borderBottom: '4px solid var(--ns-role-accent-edge)',
-                            color: 'var(--ns-role-accent-text)',
-                          }
-                        : undefined
+                        ? { backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }
+                        : { color: 'var(--text)' }
                     }
-                    className={`w-full min-h-11 ${
-                      sidebarCollapsed ? 'justify-center px-0' : 'px-3.5 justify-start'
-                    } rounded-xl text-sm font-bold flex items-center gap-3 cursor-pointer transition-colors ${
-                      active ? '' : 'hover:bg-[var(--ns-bg-elevated)]'
-                    }`}
+                    className={`w-full min-h-10 ${
+                      sidebarCollapsed ? 'justify-center px-0' : 'px-3 justify-start'
+                    } rounded-lg text-sm font-medium flex items-center gap-2.5 cursor-pointer transition-colors`}
                   >
-                    <Icon className="w-5 h-5 shrink-0" />
+                    <Icon className="w-4 h-4 shrink-0" />
                     {!sidebarCollapsed && <span className="truncate">{t(item.key)}</span>}
                   </button>
                 );
@@ -382,21 +512,18 @@ const ShellInner: React.FC = () => {
 
             {user && !sidebarCollapsed && (
               <div
-                style={{
-                  backgroundColor: 'var(--ns-bg-elevated)',
-                  borderColor: 'var(--ns-border-solid)',
-                }}
-                className="rounded-xl border-2 p-3 text-xs space-y-0.5"
+                style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+                className="rounded-lg border p-2.5 text-xs space-y-0.5"
               >
-                <div className="font-bold truncate">{user.full_name}</div>
-                <div className="text-[11px] font-semibold" style={{ color: 'var(--ns-text-muted)' }}>
+                <div className="font-semibold truncate">{user.full_name}</div>
+                <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                   @{user.username} · {user.role}
                 </div>
               </div>
             )}
           </aside>
 
-          {/* Internal Scrollable Pane (100dvh app shell rule) */}
+          {/* Internal Scrollable Workspace */}
           <main className="flex-1 min-w-0 panel-scroll p-3 sm:p-5">
             <ErrorBoundary
               fallbackTitle={t('common.error_generic')}
@@ -461,7 +588,7 @@ const ShellInner: React.FC = () => {
                   onUserChange={handleUserChange}
                   onSignOut={handleSignOut}
                   dark={dark}
-                  onToggleDark={() => setDark((d) => !d)}
+                  onToggleDark={() => setThemeMode(dark ? 'light' : 'dark')}
                   isInstallable={isInstallable}
                   onInstall={install}
                   onNavigate={(tab) => setActiveTab(tab)}
@@ -474,12 +601,9 @@ const ShellInner: React.FC = () => {
           </main>
         </div>
 
-        {/* Phone Bottom Bar: 5 items in a row with big centre + File button */}
+        {/* Phone Bottom Bar: 5 items */}
         <nav
-          style={{
-            backgroundColor: 'var(--ns-bg-surface)',
-            borderTop: '2px solid var(--ns-border-solid)',
-          }}
+          style={{ backgroundColor: 'var(--surface)', borderTop: '1px solid var(--border)' }}
           className={`${phoneFrame ? 'grid' : 'lg:hidden grid'} shrink-0 h-16 grid-cols-5 items-center px-1 z-20`}
         >
           {mobileTabs.map((tab) => {
@@ -495,10 +619,10 @@ const ShellInner: React.FC = () => {
                       setActiveTab(tab.id);
                     }}
                     aria-label={t(tab.key)}
-                    className="-mt-5 w-14 h-14 rounded-2xl bg-[#B45F06] border-b-4 border-[#6E3802] active:translate-y-[2px] active:border-b-2 text-white flex flex-col items-center justify-center shadow-md cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                    className="-mt-4 w-12 h-12 rounded-xl flex items-center justify-center shadow-sm cursor-pointer"
                   >
-                    <Icon className="w-6 h-6" />
-                    <span className="text-[10px] font-bold leading-none mt-0.5">+ {t(tab.key)}</span>
+                    <Icon className="w-5 h-5" />
                   </button>
                 </div>
               );
@@ -511,8 +635,8 @@ const ShellInner: React.FC = () => {
                   playTap();
                   setActiveTab(tab.id);
                 }}
-                style={active ? { color: 'var(--ns-role-accent)' } : { color: 'var(--ns-text-muted)' }}
-                className="min-h-11 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer"
+                style={active ? { color: 'var(--accent)' } : { color: 'var(--text-muted)' }}
+                className="min-h-11 flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium cursor-pointer"
               >
                 <Icon className="w-5 h-5" />
                 <span className="truncate max-w-[64px]">{t(tab.key)}</span>
@@ -521,29 +645,92 @@ const ShellInner: React.FC = () => {
           })}
         </nav>
 
-        {/* Floating AI Mic Orb (Closed by default, deep-blue & teal) */}
+        {/* Floating AI Voice Button */}
         <button
           type="button"
           onClick={() => setAiOpen(true)}
           aria-label={t('topbar.ai')}
-          style={{
-            background: 'linear-gradient(135deg, #0B5C8A 0%, #0E7C86 100%)',
-            borderBottom: '4px solid #06383D',
-            boxShadow: '0 4px 0 0 #05263A',
-          }}
+          style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
           className={`${
             phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'
-          } z-30 w-13 h-13 rounded-full text-white flex items-center justify-center active:translate-y-[2px] cursor-pointer`}
+          } z-30 w-12 h-12 rounded-full flex items-center justify-center shadow-md cursor-pointer`}
         >
-          <Mic className="w-6 h-6" />
+          <Mic className="w-5 h-5" />
         </button>
+
+        {/* Branded Intro Loader (<1.5s, once per session, skippable) */}
+        {showIntro && (
+          <div
+            onClick={() => setShowIntro(false)}
+            className="fixed inset-0 z-[60] bg-[#080F24] text-[#F1F4F6] flex flex-col items-center justify-center p-6 cursor-pointer"
+          >
+            <div className="max-w-xs w-full space-y-4 text-center">
+              <div className="mx-auto w-12 h-12 rounded-xl bg-[#102B55] border border-[#2879D0]/40 flex items-center justify-center text-[#72B9F5]">
+                <CivicWheelMark size={28} />
+              </div>
+              <div className="text-lg font-semibold tracking-tight">{t('app.name')}</div>
+              <div className="h-1.5 w-full rounded-full bg-[#102B55] overflow-hidden">
+                <div
+                  className="h-full bg-[#2879D0] transition-[width] duration-100 ease-out"
+                  style={{ width: `${introProgress}%` }}
+                />
+              </div>
+              <div className="flex items-center justify-between text-xs text-[#C1CAD2] tabular-nums">
+                <span>Loading workspace</span>
+                <span>{introProgress}%</span>
+              </div>
+              <div className="text-[11px] text-[#858F99]">Click or press Esc to skip</div>
+            </div>
+          </div>
+        )}
+
+        {/* Command Palette (Cmd/Ctrl+K) */}
+        {cmdOpen && (
+          <div
+            className="fixed inset-0 z-50 bg-black/50 flex items-start justify-center pt-20 p-4"
+            onClick={() => setCmdOpen(false)}
+          >
+            <div
+              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)' }}
+              className="w-full max-w-md rounded-xl border p-4 space-y-3 shadow-xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center justify-between text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>
+                <span>Quick navigation</span>
+                <span className="font-mono-tabular">Esc</span>
+              </div>
+              <div className="grid grid-cols-1 gap-1.5">
+                {[
+                  { label: 'File complaint', tab: 'file' as AppTab },
+                  { label: 'Track ticket', tab: 'complaints' as AppTab },
+                  { label: 'Order tanker', tab: 'water' as AppTab },
+                  { label: 'Switch account', tab: 'profile' as AppTab },
+                ].map((cmd) => (
+                  <button
+                    key={cmd.label}
+                    type="button"
+                    onClick={() => {
+                      setActiveTab(cmd.tab);
+                      setCmdOpen(false);
+                    }}
+                    style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+                    className="min-h-10 px-3 rounded-lg border text-left text-sm font-medium hover:bg-[var(--surface-2)] cursor-pointer"
+                  >
+                    {cmd.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+        )}
 
         {/* Toast */}
         {toast && (
           <div
+            style={{ backgroundColor: 'var(--text)', color: 'var(--surface)' }}
             className={`${
               phoneFrame ? 'absolute bottom-20' : 'fixed bottom-20 lg:bottom-5'
-            } left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-[#1D2B36] text-white border-2 border-white/20 text-xs font-bold shadow-lg max-w-[90vw] truncate animate-fade-up`}
+            } left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-lg text-xs font-medium shadow-lg max-w-[90vw] truncate animate-fade-up`}
           >
             {toast}
           </div>

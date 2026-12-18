@@ -14,7 +14,7 @@ import {
 import { apiFetch, connectChannelWebSocket } from '../lib/api';
 import type { Category, Complaint, User, Ward } from '../lib/types';
 import { useI18n } from '../i18n';
-import { EmptyState, SkeletonList } from './ui/GameUI';
+import { CountUpNumber, EmptyState, SkeletonList } from './ui/GameUI';
 import { playChime } from '../lib/sound';
 
 interface ComplaintsViewProps {
@@ -304,37 +304,43 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
             )}
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-            <div className="rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] p-2.5">
-              <div className="text-[11px] font-bold" style={{ color: 'var(--ns-text-muted)' }}>
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-center">
+            <div style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }} className="rounded-lg border p-2.5">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--text-muted)' }}>
                 {isWorker ? 'Assigned' : 'Total'}
               </div>
-              <div className="font-display text-2xl font-bold">{formatNumber(summary.total)}</div>
-            </div>
-            <div className="rounded-xl border-2 border-[#F59E0B] bg-[#FEF3C7] dark:bg-[#3A2A0D] p-2.5">
-              <div className="text-[11px] font-bold text-[#92400E] dark:text-[#FCD34D]">
-                {isWorker ? 'Due Soon' : 'Open'}
+              <div className="text-xl font-semibold tabular-nums">
+                <CountUpNumber value={summary.total} />
               </div>
-              <div className="font-display text-2xl font-bold text-[#D97706]">{formatNumber(summary.open)}</div>
             </div>
-            <div className="rounded-xl border-2 border-[#0B79B8] bg-[#E0F2FE] dark:bg-[#0B293D] p-2.5">
-              <div className="text-[11px] font-bold text-[#075380] dark:text-[#7DD3FC]">In Progress</div>
-              <div className="font-display text-2xl font-bold text-[#0B79B8]">{formatNumber(summary.inProgress)}</div>
+            <div style={{ borderColor: 'var(--warning)', backgroundColor: 'var(--surface)' }} className="rounded-lg border p-2.5">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--warning)' }}>
+                {isWorker ? 'Due soon' : 'Open'}
+              </div>
+              <div className="text-xl font-semibold tabular-nums" style={{ color: 'var(--warning)' }}>
+                <CountUpNumber value={summary.open} />
+              </div>
             </div>
-            <div className="rounded-xl border-2 border-[#2F8F5B] bg-[#DCFCE7] dark:bg-[#0F2E1E] p-2.5">
-              <div className="text-[11px] font-bold text-[#1D5E3B] dark:text-[#86EFAC]">
+            <div style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--surface)' }} className="rounded-lg border p-2.5">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--accent)' }}>In progress</div>
+              <div className="text-xl font-semibold tabular-nums" style={{ color: 'var(--accent)' }}>
+                <CountUpNumber value={summary.inProgress} />
+              </div>
+            </div>
+            <div style={{ borderColor: 'var(--success)', backgroundColor: 'var(--surface)' }} className="rounded-lg border p-2.5">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--success)' }}>
                 {isWorker ? 'Completed' : 'Resolved'}
               </div>
-              <div className="font-display text-2xl font-bold text-[#2F8F5B]">
-                {formatNumber(isWorker ? summary.completedToday : summary.resolved)}
+              <div className="text-xl font-semibold tabular-nums" style={{ color: 'var(--success)' }}>
+                <CountUpNumber value={isWorker ? summary.completedToday : summary.resolved} />
               </div>
             </div>
-            <div className="rounded-xl border-2 border-[#D93025] bg-[#FEE2E2] dark:bg-[#3B1212] p-2.5 col-span-2 sm:col-span-1">
-              <div className="text-[11px] font-bold text-[#991B1B] dark:text-[#FCA5A5]">
-                {isWorker ? 'Points / SLA' : 'SLA Breaches'}
+            <div style={{ borderColor: 'var(--warning)', backgroundColor: 'var(--surface)' }} className="rounded-lg border p-2.5 col-span-2 sm:col-span-1">
+              <div className="text-[11px] font-medium" style={{ color: 'var(--warning)' }}>
+                {isWorker ? 'Points' : 'SLA breaches'}
               </div>
-              <div className="font-display text-2xl font-bold text-[#D93025]">
-                {isWorker && myGamif ? formatNumber(myGamif.points) : formatNumber(summary.slaBreaches)}
+              <div className="text-xl font-semibold tabular-nums" style={{ color: 'var(--warning)' }}>
+                <CountUpNumber value={isWorker && myGamif ? myGamif.points : summary.slaBreaches} />
               </div>
             </div>
           </div>
@@ -706,12 +712,15 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
               {/* Worker After-Photo Proof & Finish Panel */}
               {isWorker &&
                 ['submitted', 'assigned', 'in_progress', 'reopened', 'escalated'].includes(detail.complaint.status) && (
-                  <div className="rounded-xl border border-[#B45F06] bg-[#FDF2E3] dark:bg-[#382208] p-4 space-y-3">
+                  <div
+                    style={{ borderColor: 'var(--accent)', backgroundColor: 'var(--surface-2)' }}
+                    className="rounded-xl border p-4 space-y-3"
+                  >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-[#7C4003] dark:text-[#FCD34D]">
-                        Complete Task &amp; Upload Proof
+                      <span className="text-sm font-semibold" style={{ color: 'var(--text)' }}>
+                        Complete task &amp; upload proof
                       </span>
-                      <span className="text-xs font-num font-bold text-[#B45F06] dark:text-[#F59E0B]">
+                      <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--warning)' }}>
                         SLA: {Math.max(0, Math.round((new Date(detail.complaint.sla_due_at).getTime() - Date.now()) / 3600000))}h left
                       </span>
                     </div>
@@ -739,27 +748,30 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
                               'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FAAhKDveksOjmAAAAAElFTkSuQmCC'
                             )
                           }
-                          className="min-h-8 px-2.5 rounded-lg border border-[#B45F06] text-[11px] font-bold text-[#7C4003] dark:text-[#FCD34D] cursor-pointer"
+                          style={{ borderColor: 'var(--border)', color: 'var(--text)' }}
+                          className="min-h-8 px-2.5 rounded-lg border text-[11px] font-semibold cursor-pointer"
                         >
-                          Use Demo Camera Snap
+                          Demo camera snap
                         </button>
                       )}
                     </div>
                     {proofPhotoUrl && (
-                      <img src={proofPhotoUrl} alt="After proof preview" className="h-24 w-36 object-cover rounded-lg border border-[#B45F06]" />
+                      <img src={proofPhotoUrl} alt="After proof preview" className="h-24 w-36 object-cover rounded-lg border border-[var(--border)]" />
                     )}
                     <input
                       type="text"
                       value={workReport}
                       onChange={(e) => setWorkReport(e.target.value)}
-                      placeholder="Work report: what was done & material used..."
-                      className="w-full min-h-10 px-3 rounded-xl border border-[#D0C6B5] bg-white dark:bg-[#211D1A] text-sm"
+                      placeholder="Work report: what was done and material used"
+                      style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface)', color: 'var(--text)' }}
+                      className="w-full min-h-10 px-3 rounded-lg border text-sm"
                     />
                     <button
                       type="button"
                       disabled={finishingTask}
                       onClick={handleWorkerFinish}
-                      className="w-full btn-game bg-[#1F6B4A] border-[#0E3826] text-white text-sm"
+                      style={{ backgroundColor: 'var(--success)', color: '#ffffff' }}
+                      className="w-full btn-game text-sm"
                     >
                       <CheckCircle2 className="w-4 h-4" />
                       {finishingTask ? t('common.loading') : 'Finish'}

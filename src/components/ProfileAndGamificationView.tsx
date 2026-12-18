@@ -6,7 +6,7 @@ import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { OperationsConsole } from './OperationsConsole';
 import type { AppTab } from './HomeView';
-import { CivicWheelMark, ConfettiBurst, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
+import { CivicWheelMark, ConfettiBurst, CountUpNumber, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
 
 function getTierFromPoints(pts: number): TierLevel {
   if (pts >= 1000) return 'diamond';
@@ -496,21 +496,28 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
           <div className="font-display text-lg font-bold px-1">{t('topbar.signin')}</div>
         )}
 
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => {
-              const next = !soundOn;
-              setSoundEnabled(next);
-              setSoundOn(next);
-              if (next) playTap();
-            }}
-            aria-label={soundOn ? t('profile.sound_on') : t('profile.sound_off')}
-            title={soundOn ? t('profile.sound_on') : t('profile.sound_off')}
-            className="min-w-11 min-h-11 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] flex items-center justify-center cursor-pointer"
-          >
-            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
-          </button>
+        <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-1.5">
+            <span className="text-xs font-medium" style={{ color: 'var(--text-muted)' }}>
+              {soundOn ? t('profile.sound_on') : t('profile.sound_off')}
+            </span>
+            <button
+              type="button"
+              role="switch"
+              aria-checked={soundOn}
+              aria-label={soundOn ? t('profile.sound_on') : t('profile.sound_off')}
+              data-checked={soundOn ? 'true' : 'false'}
+              onClick={() => {
+                const next = !soundOn;
+                setSoundEnabled(next);
+                setSoundOn(next);
+                if (next) playTap();
+              }}
+              className="ns-switch"
+            >
+              <span className="ns-switch-thumb" />
+            </button>
+          </div>
           {isInstallable && onInstall && (
             <button
               type="button"
@@ -1025,43 +1032,47 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
 
       {subTab === 'auth' && (
         <div className="max-w-4xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
-          {/* Laptop Left Split Panel: Civic Mark + Jali Pattern + 3 Real Public Numbers */}
-          <div className="hidden lg:flex lg:col-span-5 rounded-2xl bg-[#0F2A43] text-white border border-[#24486B] p-6 flex-col justify-between jali-bg">
+          {/* Laptop Left Split Panel: Civic Mark + 3 Real Public Numbers */}
+          <div className="hidden lg:flex lg:col-span-5 rounded-xl bg-[#080F24] text-[#F1F4F6] border border-[#2879D0]/30 p-6 flex-col justify-between liquid-glass">
             <div className="space-y-3">
-              <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#E8962E]">
-                <CivicWheelMark size={30} />
+              <div className="w-11 h-11 rounded-lg bg-[#102B55] border border-[#2879D0]/40 flex items-center justify-center text-[#72B9F5]">
+                <CivicWheelMark size={26} />
               </div>
-              <h2 className="text-xl font-bold">{t('app.name')}</h2>
+              <h2 className="text-xl font-semibold tracking-tight">{t('app.name')}</h2>
             </div>
             <div className="grid grid-cols-1 gap-2.5">
-              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_submitted')}</span>
-                <span className="font-num text-2xl font-bold">{formatNumber(publicStats?.totals.total ?? 0)}</span>
+              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_submitted')}</span>
+                <span className="text-xl font-semibold tabular-nums">
+                  <CountUpNumber value={publicStats?.totals.total ?? 0} />
+                </span>
               </div>
-              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_resolved')}</span>
-                <span className="font-num text-2xl font-bold text-[#6EE7B7]">{formatNumber(publicStats?.totals.resolved ?? 0)}</span>
+              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_resolved')}</span>
+                <span className="text-xl font-semibold tabular-nums text-[#5EBE97]">
+                  <CountUpNumber value={publicStats?.totals.resolved ?? 0} />
+                </span>
               </div>
-              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_sla')}</span>
-                <span className="font-num text-2xl font-bold text-[#E8962E]">{formatNumber(publicStats?.slaCompliancePct ?? 0)}%</span>
+              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_sla')}</span>
+                <span className="text-xl font-semibold tabular-nums text-[#72B9F5]">
+                  <CountUpNumber value={publicStats?.slaCompliancePct ?? 0} suffix="%" />
+                </span>
               </div>
             </div>
           </div>
 
           <div
             data-role={authPortal}
-            className={`lg:col-span-7 surface-card p-5 space-y-4 ${
-              authPortal === 'worker' ? 'bg-[#1C1917] text-[#FAFAF9] border-[#443C36]' : ''
-            }`}
+            className="lg:col-span-7 surface-card p-5 space-y-4"
           >
             {/* 3 Role Tabs */}
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'citizen', label: t('auth.citizen'), bg: '#0E7C86', edge: '#08555C', fg: '#FFFFFF' },
-                  { id: 'worker', label: t('auth.worker'), bg: '#B45F06', edge: '#7C4003', fg: '#FFFFFF' },
-                  { id: 'admin', label: t('auth.admin'), bg: '#7A1F3D', edge: '#4E1125', fg: '#FFFFFF' },
+                  { id: 'citizen', label: t('auth.citizen'), bg: '#164B9A', fg: '#FFFFFF' },
+                  { id: 'worker', label: t('auth.worker'), bg: '#0E3B2E', fg: '#FFFFFF' },
+                  { id: 'admin', label: t('auth.admin'), bg: '#282D32', fg: '#FFFFFF' },
                 ] as const
               ).map((p) => {
                 const active = authPortal === p.id;
@@ -1076,15 +1087,15 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                     }}
                     style={
                       active
-                        ? { backgroundColor: p.bg, borderBottom: `4px solid ${p.edge}`, color: p.fg }
+                        ? { backgroundColor: p.bg, color: p.fg }
                         : {
-                            backgroundColor: authPortal === 'worker' ? '#26221F' : 'var(--ns-bg-elevated)',
-                            borderColor: authPortal === 'worker' ? '#443C36' : 'var(--ns-border-solid)',
-                            color: authPortal === 'worker' ? '#D6D3D1' : 'var(--ns-text-primary)',
+                            backgroundColor: 'var(--surface-2)',
+                            borderColor: 'var(--border)',
+                            color: 'var(--text)',
                           }
                     }
-                    className={`min-h-12 px-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-transform active:translate-y-[2px] ${
-                      active ? '' : 'border-2'
+                    className={`min-h-10 px-2 rounded-lg text-xs sm:text-sm font-semibold cursor-pointer transition-colors ${
+                      active ? '' : 'border'
                     }`}
                   >
                     {p.label}
@@ -1390,9 +1401,9 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             <div className="text-sm font-bold text-center">Switch account</div>
             <div className="space-y-2 max-h-72 panel-scroll">
               {[
-                { username: 'aarav_civic', full_name: 'Aarav Sharma', role: 'citizen', color: '#0E7C86' },
-                { username: 'ramesh_water', full_name: 'Ramesh Verma', role: 'worker', color: '#B45F06' },
-                { username: 'admin_vikram', full_name: 'Vikram Kulkarni', role: 'admin', color: '#7A1F3D' },
+                { username: 'aarav_civic', full_name: 'Aarav Sharma', role: 'citizen', color: '#164B9A' },
+                { username: 'ramesh_water', full_name: 'Ramesh Verma', role: 'worker', color: '#0E3B2E' },
+                { username: 'admin_vikram', full_name: 'Vikram Kulkarni', role: 'admin', color: '#282D32' },
               ].map((demo) => {
                 const active = user?.username === demo.username;
                 return (
