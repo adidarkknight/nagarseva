@@ -18,6 +18,7 @@ import {
   saveOfflineDraft,
   useOnlineStatus,
 } from '../lib/api';
+import { playPop } from '../lib/sound';
 import type { Category, OfflineComplaintDraft, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { LeafletMap } from './LeafletMap';
@@ -328,6 +329,7 @@ export const FileComplaintWizard: React.FC<FileComplaintWizardProps> = ({
         removeOfflineDraft(draftToClearId);
         setDrafts(getOfflineDrafts());
       }
+      playPop();
       onNotify(res.complaint.ticket_id);
       onFiled(res.complaint.id);
     } catch (e) {

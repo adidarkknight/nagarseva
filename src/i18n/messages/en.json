@@ -244,5 +244,7 @@
   "wizard.search_address": "Search Address",
   "profile.teams": "Teams",
   "auth.continue_google": "Continue with Google",
-  "badge.reporter_diamond": "Reporter Diamond"
+  "badge.reporter_diamond": "Reporter Diamond",
+  "profile.sound_on": "Sound On",
+  "profile.sound_off": "Sound Off"
 }

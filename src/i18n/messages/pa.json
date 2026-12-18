@@ -244,5 +244,7 @@
   "wizard.search_address": "ਪਤਾ ਖੋਜੋ",
   "profile.teams": "ਟੀਮਾਂ",
   "auth.continue_google": "Google ਨਾਲ ਜਾਰੀ ਰੱਖੋ",
-  "badge.reporter_diamond": "ਰਿਪੋਰਟਰ ਡਾਇਮੰਡ"
+  "badge.reporter_diamond": "ਰਿਪੋਰਟਰ ਡਾਇਮੰਡ",
+  "profile.sound_on": "ਆਵਾਜ਼ ਚਾਲੂ",
+  "profile.sound_off": "ਆਵਾਜ਼ ਬੰਦ"
 }

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, CheckSquare, ChevronDown, Crown, Download, Flame, KeyRound, Lock, MonitorSmartphone, Moon, Plus, Shield, ShieldCheck, Sun, Trophy, UserCheck, Wrench } from 'lucide-react';
+import { Award, CheckSquare, ChevronDown, Crown, Download, Flame, KeyRound, Lock, MonitorSmartphone, Moon, Plus, Shield, ShieldCheck, Sun, Trophy, UserCheck, Volume2, VolumeX, Wrench } from 'lucide-react';
 import { apiFetch, logoutSession, setAuthToken } from '../lib/api';
+import { isSoundEnabled, playLevelUp, playTap, setSoundEnabled } from '../lib/sound';
 import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { OperationsConsole } from './OperationsConsole';
@@ -128,6 +129,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   const [leaderType, setLeaderType] = useState<'citizen' | 'worker' | 'team'>('citizen');
   const [leaderPeriod, setLeaderPeriod] = useState<'monthly' | 'all_time'>('monthly');
   const [confettiActive, setConfettiActive] = useState(false);
+  const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
   const [leaderboard, setLeaderboard] = useState<
     Array<{ id: string; username: string; full_name: string; points: number; rank: number; monthlyTitleKey: string | null }>
   >([]);
@@ -447,6 +449,20 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         )}
 
         <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              const next = !soundOn;
+              setSoundEnabled(next);
+              setSoundOn(next);
+              if (next) playTap();
+            }}
+            aria-label={soundOn ? t('profile.sound_on') : t('profile.sound_off')}
+            title={soundOn ? t('profile.sound_on') : t('profile.sound_off')}
+            className="min-w-11 min-h-11 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] flex items-center justify-center cursor-pointer"
+          >
+            {soundOn ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4 opacity-60" />}
+          </button>
           {isInstallable && onInstall && (
             <button
               type="button"
@@ -712,6 +728,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                     <button
                       type="button"
                       onClick={() => {
+                        playLevelUp();
                         setConfettiActive(true);
                         setTimeout(() => setConfettiActive(false), 1500);
                       }}

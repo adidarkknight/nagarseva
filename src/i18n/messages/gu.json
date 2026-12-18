@@ -244,5 +244,7 @@
   "wizard.search_address": "સરનામું શોધો",
   "profile.teams": "ટીમો",
   "auth.continue_google": "Google સાથે ચાલુ રાખો",
-  "badge.reporter_diamond": "રિપોર્ટર ડાયમંડ"
+  "badge.reporter_diamond": "રિપોર્ટર ડાયમંડ",
+  "profile.sound_on": "અવાજ ચાલુ",
+  "profile.sound_off": "અવાજ બંધ"
 }

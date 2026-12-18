@@ -244,5 +244,7 @@
   "wizard.search_address": "ঠিকানা খুঁজুন",
   "profile.teams": "দল",
   "auth.continue_google": "Google দিয়ে চালিয়ে যান",
-  "badge.reporter_diamond": "রিপোর্টার ডায়মন্ড"
+  "badge.reporter_diamond": "রিপোর্টার ডায়মন্ড",
+  "profile.sound_on": "শব্দ চালু",
+  "profile.sound_off": "শব্দ বন্ধ"
 }

@@ -244,5 +244,7 @@
   "wizard.search_address": "முகவரி தேடு",
   "profile.teams": "குழுக்கள்",
   "auth.continue_google": "Google உடன் தொடரவும்",
-  "badge.reporter_diamond": "அறிக்கையாளர் டயமண்ட்"
+  "badge.reporter_diamond": "அறிக்கையாளர் டயமண்ட்",
+  "profile.sound_on": "ஒலி இயக்கப்பட்டது",
+  "profile.sound_off": "ஒலி நிறுத்தப்பட்டது"
 }

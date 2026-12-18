@@ -244,5 +244,7 @@
   "wizard.search_address": "पता खोजें",
   "profile.teams": "टीमें",
   "auth.continue_google": "Google से जारी रखें",
-  "badge.reporter_diamond": "रिपोर्टर डायमंड"
+  "badge.reporter_diamond": "रिपोर्टर डायमंड",
+  "profile.sound_on": "ध्वनि चालू",
+  "profile.sound_off": "ध्वनि बंद"
 }

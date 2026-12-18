@@ -244,5 +244,7 @@
   "wizard.search_address": "చిరునామా వెతకండి",
   "profile.teams": "జట్లు",
   "auth.continue_google": "Googleతో కొనసాగించండి",
-  "badge.reporter_diamond": "రిపోర్టర్ డైమండ్"
+  "badge.reporter_diamond": "రిపోర్టర్ డైమండ్",
+  "profile.sound_on": "శబ్దం ఆన్",
+  "profile.sound_off": "శబ్దం ఆఫ్"
 }

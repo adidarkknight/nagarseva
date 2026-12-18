@@ -35,6 +35,7 @@ import { ProfileAndGamificationView } from './components/ProfileAndGamificationV
 import { SosDrawer } from './components/SosDrawer';
 import { AiAssistantDrawer } from './components/AiAssistantDrawer';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { playSosWarning, playTap, unlockAudio } from './lib/sound';
 
 function readInitialDark(): boolean {
   try {
@@ -93,6 +94,12 @@ const ShellInner: React.FC = () => {
     setTimeout(() => {
       setToast((curr) => (curr === msg ? null : curr));
     }, 3400);
+  }, []);
+
+  useEffect(() => {
+    const onFirstTap = () => unlockAudio();
+    window.addEventListener('pointerdown', onFirstTap, { once: true });
+    return () => window.removeEventListener('pointerdown', onFirstTap);
   }, []);
 
   useEffect(() => {
@@ -298,7 +305,10 @@ const ShellInner: React.FC = () => {
 
             <button
               type="button"
-              onClick={() => setSosOpen(true)}
+              onClick={() => {
+                playSosWarning();
+                setSosOpen(true);
+              }}
               className="min-h-10 px-3 rounded-xl bg-[#D93025] border-b-4 border-[#991B1B] active:translate-y-[2px] active:border-b-2 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
@@ -342,7 +352,10 @@ const ShellInner: React.FC = () => {
                     key={item.id}
                     type="button"
                     title={sidebarCollapsed ? t(item.key) : undefined}
-                    onClick={() => setActiveTab(item.id)}
+                    onClick={() => {
+                      playTap();
+                      setActiveTab(item.id);
+                    }}
                     style={
                       active
                         ? {
@@ -475,7 +488,10 @@ const ShellInner: React.FC = () => {
                 <div key={tab.id} className="flex items-center justify-center">
                   <button
                     type="button"
-                    onClick={() => setActiveTab(tab.id)}
+                    onClick={() => {
+                      playTap();
+                      setActiveTab(tab.id);
+                    }}
                     aria-label={t(tab.key)}
                     className="-mt-5 w-14 h-14 rounded-2xl bg-[#D97706] border-b-4 border-[#92400E] active:translate-y-[2px] active:border-b-2 text-white flex flex-col items-center justify-center shadow-md cursor-pointer"
                   >
@@ -489,7 +505,10 @@ const ShellInner: React.FC = () => {
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setActiveTab(tab.id)}
+                onClick={() => {
+                  playTap();
+                  setActiveTab(tab.id);
+                }}
                 style={active ? { color: 'var(--ns-role-accent)' } : { color: 'var(--ns-text-muted)' }}
                 className="min-h-11 flex flex-col items-center justify-center gap-0.5 text-[11px] font-bold cursor-pointer"
               >

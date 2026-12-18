@@ -15,6 +15,7 @@ import { apiFetch, connectChannelWebSocket } from '../lib/api';
 import type { Category, Complaint, User, Ward } from '../lib/types';
 import { useI18n } from '../i18n';
 import { EmptyState, SkeletonList } from './ui/GameUI';
+import { playChime } from '../lib/sound';
 
 interface ComplaintsViewProps {
   user: User | null;
@@ -225,6 +226,7 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
           comment: verifyComment,
         }),
       });
+      if (confirmed) playChime();
       onNotify(confirmed ? t('status.resolved') : t('status.reopened'));
       setVerifyComment('');
       await loadDetail(detail.complaint.id);

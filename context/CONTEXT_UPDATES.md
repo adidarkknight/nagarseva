@@ -141,3 +141,11 @@
 - `src/components/WaterModule.tsx`: 3-step tanker order (`1. Quantity`, `2. Location`, `3. Confirm`), Ocean Blue tactile tabs, and a Ranked Water Crisis Wards bottom sheet.
 - `src/components/AiAssistantDrawer.tsx`: Full-screen teal & deep-blue voice assistant with large animated mic orb, 8-language selector, speech-out toggle, and clean text input underneath.
 - `src/components/CivicUtilitiesView.tsx`: Chunky tactile phone dialer keypad, call log panel, and SMS inbox with message bubbles.
+
+
+---
+
+## Update #17 — UI Redesign Stage 4 (Web Audio Sound, 8-Locale Parity, Multi-Viewport QA)
+- Created `src/lib/sound.ts` (Web Audio API synthesizer: `playTap`, `playPop`, `playChime`, `playLevelUp`, `playSosWarning`, `navigator.vibrate`, first-tap audio unlock, `prefers-reduced-motion` respect) and wired it into `App.tsx`, `FileComplaintWizard.tsx`, `ComplaintsView.tsx`, and `ProfileAndGamificationView.tsx` (with Sound On/Off toggle).
+- Added flat `profile.sound_on` and `profile.sound_off` keys to all 8 locale JSON files (`en`, `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa`).
+- Verified `npm run lint` (`0` errors), `npm test` (7/7 suites, 29/29 tests passing), `npm run build` (`vite build` 2.47s), and Playwright Chromium at `360px`, `768px`, and `1440px` across `en`, `hi`, and `ta` (`0` console errors, `0` horizontal overflow, screenshots saved in `docs/ui-review/`).
