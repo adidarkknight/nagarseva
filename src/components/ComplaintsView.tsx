@@ -14,6 +14,7 @@ import {
 import { apiFetch, connectChannelWebSocket } from '../lib/api';
 import type { Category, Complaint, User, Ward } from '../lib/types';
 import { useI18n } from '../i18n';
+import { EmptyState, SkeletonList } from './ui/GameUI';
 
 interface ComplaintsViewProps {
   user: User | null;
@@ -80,6 +81,7 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
   const [detail, setDetail] = useState<ComplaintDetailPayload | null>(null);
   const [stars, setStars] = useState(5);
   const [verifyComment, setVerifyComment] = useState('');
+  const [myGamif, setMyGamif] = useState<{ points: number; current_streak: number } | null>(null);
 
   const isWorker = user?.role === 'worker';
   const isAdminOrOfficer = Boolean(user && ['dept_officer', 'admin', 'super_admin'].includes(user.role));
@@ -90,6 +92,16 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
       .then((r) => setDepartments(r.departments || []))
       .catch(() => {});
   }, []);
+
+  useEffect(() => {
+    if (!user) {
+      setMyGamif(null);
+      return;
+    }
+    apiFetch<{ points?: number; streak?: { current_streak: number } }>('/gamification/me')
+      .then((r) => setMyGamif({ points: r.points ?? 0, current_streak: r.streak?.current_streak ?? 0 }))
+      .catch(() => {});
+  }, [user]);
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
@@ -226,13 +238,13 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
     <div className="space-y-4 pb-6">
       {/* Role-Specific KPI Dashboard Header */}
       {user && (
-        <div className="surface-card rounded-2xl p-4 space-y-3">
+        <div className="surface-card p-4 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <h2 className="text-sm font-bold uppercase tracking-wide text-[#0F3D5E] dark:text-teal-400">
-              {isCitizen ? 'My Complaints Dashboard' : isWorker ? 'Assigned Field Tasks' : 'Municipal Complaints & Ward Overview'}
+            <h2 className="font-display text-lg font-bold uppercase tracking-wide" style={{ color: 'var(--ns-role-accent)' }}>
+              {isCitizen ? 'My Complaints & Missions' : isWorker ? 'Assigned Field Tasks' : 'Municipal Complaints & Ward Overview'}
             </h2>
             {isCitizen && (
-              <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/10 p-0.5 text-xs">
+              <div className="inline-flex rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] p-0.5 text-xs">
                 {(['mine', 'community'] as const).map((sc) => (
                   <button
                     key={sc}
@@ -241,11 +253,14 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
                       setPage(1);
                       setCitizenScope(sc);
                     }}
-                    className={`min-h-9 px-3 rounded-lg font-semibold cursor-pointer ${
-                      citizenScope === sc ? 'bg-[#0F3D5E] text-white' : 'text-slate-600 dark:text-slate-300'
-                    }`}
+                    style={
+                      citizenScope === sc
+                        ? { backgroundColor: 'var(--ns-role-accent)', color: 'var(--ns-role-accent-text)' }
+                        : undefined
+                    }
+                    className="min-h-9 px-3 rounded-lg font-bold cursor-pointer"
                   >
-                    {sc === 'mine' ? 'My Complaints' : 'Community Feed'}
+                    {sc === 'mine' ? 'My Complaints' : 'Nearby (+1)'}
                   </button>
                 ))}
               </div>
@@ -253,35 +268,67 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
-              <div className="text-[11px] text-slate-500">{isWorker ? 'Total Assigned' : 'Total'}</div>
-              <div className="text-lg font-bold tabular-nums">{formatNumber(summary.total)}</div>
+            <div className="rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] p-2.5">
+              <div className="text-[11px] font-bold" style={{ color: 'var(--ns-text-muted)' }}>
+                {isWorker ? 'Assigned' : 'Total'}
+              </div>
+              <div className="font-display text-2xl font-bold">{formatNumber(summary.total)}</div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
-              <div className="text-[11px] text-slate-500">{isWorker ? 'Pending' : 'Open'}</div>
-              <div className="text-lg font-bold tabular-nums text-amber-600">{formatNumber(summary.open)}</div>
+            <div className="rounded-xl border-2 border-[#F59E0B] bg-[#FEF3C7] dark:bg-[#3A2A0D] p-2.5">
+              <div className="text-[11px] font-bold text-[#92400E] dark:text-[#FCD34D]">
+                {isWorker ? 'Due Soon' : 'Open'}
+              </div>
+              <div className="font-display text-2xl font-bold text-[#D97706]">{formatNumber(summary.open)}</div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
-              <div className="text-[11px] text-slate-500">In Progress</div>
-              <div className="text-lg font-bold tabular-nums text-sky-600">{formatNumber(summary.inProgress)}</div>
+            <div className="rounded-xl border-2 border-[#0B79B8] bg-[#E0F2FE] dark:bg-[#0B293D] p-2.5">
+              <div className="text-[11px] font-bold text-[#075380] dark:text-[#7DD3FC]">In Progress</div>
+              <div className="font-display text-2xl font-bold text-[#0B79B8]">{formatNumber(summary.inProgress)}</div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
-              <div className="text-[11px] text-slate-500">{isWorker ? 'Completed Today' : 'Resolved'}</div>
-              <div className="text-lg font-bold tabular-nums text-emerald-600">
+            <div className="rounded-xl border-2 border-[#2F8F5B] bg-[#DCFCE7] dark:bg-[#0F2E1E] p-2.5">
+              <div className="text-[11px] font-bold text-[#1D5E3B] dark:text-[#86EFAC]">
+                {isWorker ? 'Completed' : 'Resolved'}
+              </div>
+              <div className="font-display text-2xl font-bold text-[#2F8F5B]">
                 {formatNumber(isWorker ? summary.completedToday : summary.resolved)}
               </div>
             </div>
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3 col-span-2 sm:col-span-1">
-              <div className="text-[11px] text-slate-500">{isWorker ? 'Overdue' : 'SLA Breaches'}</div>
-              <div className="text-lg font-bold tabular-nums text-rose-600">{formatNumber(summary.slaBreaches)}</div>
+            <div className="rounded-xl border-2 border-[#D93025] bg-[#FEE2E2] dark:bg-[#3B1212] p-2.5 col-span-2 sm:col-span-1">
+              <div className="text-[11px] font-bold text-[#991B1B] dark:text-[#FCA5A5]">
+                {isWorker ? 'Points / SLA' : 'SLA Breaches'}
+              </div>
+              <div className="font-display text-2xl font-bold text-[#D93025]">
+                {isWorker && myGamif ? formatNumber(myGamif.points) : formatNumber(summary.slaBreaches)}
+              </div>
             </div>
           </div>
 
+          {isCitizen && myGamif && (
+            <div className="pt-2 border-t-2 border-[var(--ns-border-solid)] flex flex-wrap items-center justify-between gap-3 text-xs">
+              <div className="flex items-center gap-3">
+                <span className="font-display font-bold text-sm" style={{ color: 'var(--ns-role-accent)' }}>
+                  Lv.{Math.floor(myGamif.points / 100) + 1}
+                </span>
+                <div className="w-28 h-2.5 rounded-full bg-[var(--ns-bg-elevated)] border border-[var(--ns-border-solid)] overflow-hidden">
+                  <div
+                    className="h-full"
+                    style={{ width: `${Math.min(100, myGamif.points % 100)}%`, backgroundColor: 'var(--ns-role-accent)' }}
+                  />
+                </div>
+                <span className="font-display font-bold">{formatNumber(myGamif.points)} XP</span>
+              </div>
+              <span className="font-bold text-[#D97706]">Streak: {formatNumber(myGamif.current_streak)}d</span>
+            </div>
+          )}
+
           {isAdminOrOfficer && byWard.length > 0 && (
-            <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap gap-2">
+            <div className="pt-2 border-t-2 border-[var(--ns-border-solid)] flex flex-wrap gap-2">
               {byWard.slice(0, 6).map((wb) => (
-                <span key={wb.ward_id} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#161f33] text-xs font-medium">
-                  {wb.ward_name}: <strong className="font-mono-tabular">{wb.count}</strong>
+                <span
+                  key={wb.ward_id}
+                  style={{ backgroundColor: 'var(--ns-bg-elevated)', borderColor: 'var(--ns-border-solid)' }}
+                  className="px-2.5 py-1 rounded-lg border text-xs font-bold"
+                >
+                  {wb.ward_name}: <strong className="font-display">{wb.count}</strong>
                 </span>
               ))}
             </div>
@@ -428,11 +475,9 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
 
       {/* Feed Cards */}
       {loading ? (
-        <div className="text-center py-10 text-sm text-slate-500">{t('common.loading')}</div>
+        <SkeletonList rows={4} />
       ) : items.length === 0 ? (
-        <div className="surface-card rounded-2xl p-8 text-center text-sm text-slate-500">
-          {t('complaints.empty')}
-        </div>
+        <EmptyState title={t('complaints.empty')} />
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {items.map((c) => {

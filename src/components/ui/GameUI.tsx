@@ -195,3 +195,25 @@ export const ErrorBanner: React.FC<{ message: string; retryLabel?: string; onRet
     )}
   </div>
 );
+
+export const ConfettiBurst: React.FC<{ active: boolean }> = ({ active }) => {
+  if (!active) return null;
+  const pieces = ['#F4B400', '#0E7C66', '#0B79B8', '#D97706', '#06B6D4', '#2F8F5B'];
+  return (
+    <div className="pointer-events-none fixed inset-0 z-[70] overflow-hidden" aria-hidden="true">
+      {Array.from({ length: 24 }).map((_, i) => (
+        <span
+          key={i}
+          style={{
+            left: `${(i * 4.2) % 98}%`,
+            top: '-12px',
+            backgroundColor: pieces[i % pieces.length],
+            animation: `ns-confetti 1.4s ease-out ${(i % 6) * 60}ms forwards`,
+          }}
+          className="absolute w-2.5 h-3.5 rounded-xs"
+        />
+      ))}
+      <style>{`@keyframes ns-confetti { to { transform: translateY(85vh) rotate(540deg); opacity: 0; } }`}</style>
+    </div>
+  );
+};

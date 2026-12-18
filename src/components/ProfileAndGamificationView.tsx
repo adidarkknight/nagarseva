@@ -1,10 +1,27 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, ChevronDown, Download, KeyRound, MonitorSmartphone, Moon, Plus, Shield, ShieldCheck, Sun, Trophy, UserCheck, Wrench } from 'lucide-react';
+import { Award, CheckSquare, ChevronDown, Crown, Download, Flame, KeyRound, Lock, MonitorSmartphone, Moon, Plus, Shield, ShieldCheck, Sun, Trophy, UserCheck, Wrench } from 'lucide-react';
 import { apiFetch, logoutSession, setAuthToken } from '../lib/api';
 import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { OperationsConsole } from './OperationsConsole';
 import type { AppTab } from './HomeView';
+import { ConfettiBurst, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
+
+function getTierFromPoints(pts: number): TierLevel {
+  if (pts >= 1000) return 'diamond';
+  if (pts >= 500) return 'gold';
+  if (pts >= 200) return 'silver';
+  return 'bronze';
+}
+
+function getMonthResetCountdown(): string {
+  const now = new Date();
+  const end = new Date(now.getFullYear(), now.getMonth() + 1, 1, 0, 0, 0);
+  const diffMs = Math.max(0, end.getTime() - now.getTime());
+  const days = Math.floor(diffMs / 86400000);
+  const hours = Math.floor((diffMs % 86400000) / 3600000);
+  return `${days}d ${hours}h`;
+}
 
 interface SavedAccount {
   id: string;
@@ -102,12 +119,15 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   // Gamification & sessions states
   const [gamification, setGamification] = useState<{
     points: number;
+    streak?: { current_streak: number };
     badges: Array<{ id: string; code: string; name_key: string; earned: number }>;
     ledger: Array<{ id: string; delta: number; reason_key: string; created_at: string }>;
     strikes: Array<{ id: string; reason: string; points_deducted: number }>;
   } | null>(null);
   const [sessions, setSessions] = useState<SessionItem[]>([]);
   const [leaderType, setLeaderType] = useState<'citizen' | 'worker' | 'team'>('citizen');
+  const [leaderPeriod, setLeaderPeriod] = useState<'monthly' | 'all_time'>('monthly');
+  const [confettiActive, setConfettiActive] = useState(false);
   const [leaderboard, setLeaderboard] = useState<
     Array<{ id: string; username: string; full_name: string; points: number; rank: number; monthlyTitleKey: string | null }>
   >([]);
@@ -115,12 +135,14 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
 
   const loadLeaderboard = useCallback(async () => {
     try {
-      const r = await apiFetch<{ leaderboard: typeof leaderboard }>(`/gamification/leaderboard?type=${leaderType}`);
+      const r = await apiFetch<{ leaderboard: typeof leaderboard }>(
+        `/gamification/leaderboard?type=${leaderType}&period=${leaderPeriod}`
+      );
       setLeaderboard(r.leaderboard);
     } catch {
       // ignore
     }
-  }, [leaderType]);
+  }, [leaderType, leaderPeriod]);
 
   const loadSessions = useCallback(async () => {
     if (!user) {
@@ -521,14 +543,6 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                       </button>
                     </div>
                   </div>
-                  <label className="flex items-center gap-2 text-[11px] text-amber-900 dark:text-amber-200 cursor-pointer">
-                    <input
-                      type="checkbox"
-                      checked={kycQuickConsent}
-                      onChange={(e) => setKycQuickConsent(e.target.checked)}
-                    />
-                    <span>{t('auth.dpdp_consent')}</span>
-                  </label>
                 </div>
               )}
 
@@ -612,41 +626,88 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               </div>
 
               <div className="lg:col-span-7 space-y-4">
+                <ConfettiBurst active={confettiActive} />
                 {gamification && (
-                  <div className="surface-card p-5 space-y-2.5 border-l-4 border-l-[#FF9933]">
-                    <div className="flex items-center justify-between text-xs font-bold">
-                      <span className="uppercase tracking-wide text-[#000080] dark:text-amber-300">
-                        {gamification.points >= 500
-                          ? 'Nagar Ratna (Gold)'
-                          : gamification.points >= 200
-                            ? 'Nagar Shreshth (Silver)'
-                            : 'Nagar Mitra (Bronze)'}
-                      </span>
-                      <span className="font-mono-tabular text-[#138808] dark:text-emerald-400">
-                        {formatNumber(gamification.points)} XP
-                      </span>
+                  <div className="surface-card p-5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="flex items-center gap-2">
+                        <TierBadge tier={getTierFromPoints(gamification.points)} />
+                        <span className="font-display text-lg font-bold">
+                          Lv.{Math.floor(gamification.points / 100) + 1}
+                        </span>
+                      </div>
+                      <div className="flex items-center gap-3">
+                        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#FEF3C7] border border-[#F59E0B] text-[#92400E] text-xs font-bold">
+                          <Flame className="w-3.5 h-3.5 text-[#D97706]" />
+                          {formatNumber(gamification.streak?.current_streak ?? 0)}d
+                        </span>
+                        <span className="font-display text-lg font-bold" style={{ color: 'var(--ns-role-accent)' }}>
+                          {formatNumber(gamification.points)} XP
+                        </span>
+                      </div>
                     </div>
-                    <div className="h-2.5 w-full rounded-full bg-slate-100 dark:bg-slate-800 overflow-hidden">
+
+                    <div className="h-3 w-full rounded-full bg-[var(--ns-bg-elevated)] border border-[var(--ns-border-solid)] overflow-hidden">
                       <div
-                        className="h-full rounded-full tricolor-bar transition-all duration-300"
-                        style={{ width: `${Math.min(100, Math.max(8, Math.round((gamification.points % 500) / 5)))}%` }}
+                        className="h-full transition-all duration-300"
+                        style={{
+                          width: `${Math.min(100, Math.max(8, gamification.points % 100))}%`,
+                          backgroundColor: 'var(--ns-role-accent)',
+                        }}
                       />
+                    </div>
+
+                    {/* Daily Missions Checklist */}
+                    <div className="pt-2 border-t-2 border-[var(--ns-border-solid)] space-y-1.5">
+                      <div className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--ns-text-muted)' }}>
+                        Daily Missions
+                      </div>
+                      {[
+                        { label: 'Daily civic check-in', done: (gamification.streak?.current_streak ?? 0) > 0, xp: '+10 XP' },
+                        { label: 'File or support (+1) an issue', done: gamification.points >= 20, xp: '+25 XP' },
+                        { label: 'Verify resolved work', done: gamification.points >= 50, xp: '+30 XP' },
+                      ].map((m) => (
+                        <div key={m.label} className="flex items-center justify-between text-xs py-1">
+                          <span className={`inline-flex items-center gap-2 font-semibold ${m.done ? 'line-through opacity-65' : ''}`}>
+                            <CheckSquare className={`w-4 h-4 ${m.done ? 'text-[#2F8F5B]' : 'opacity-40'}`} />
+                            {m.label}
+                          </span>
+                          <span className="font-display font-bold text-[#F4B400]">{m.xp}</span>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 )}
+
                 <div className="surface-card p-5 space-y-3">
-                  <h3 className="text-sm font-bold">{t('profile.badges')}</h3>
+                  <div className="flex items-center justify-between">
+                    <h3 className="font-display text-base font-bold">{t('profile.badges')}</h3>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setConfettiActive(true);
+                        setTimeout(() => setConfettiActive(false), 1500);
+                      }}
+                      className="text-[11px] font-bold px-2.5 py-1 rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] cursor-pointer"
+                    >
+                      Celebrate Rank
+                    </button>
+                  </div>
                   <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
                     {(gamification?.badges || []).map((b) => (
                       <div
                         key={b.id}
-                        className={`rounded-xl border p-3 text-xs ${
+                        style={
                           b.earned
-                            ? 'border-amber-400 bg-amber-50/70 dark:bg-amber-950/30'
-                            : 'border-slate-200 dark:border-white/[0.08] opacity-50'
+                            ? { backgroundColor: '#FEF9E7', borderColor: '#F4B400', color: '#7D5A00' }
+                            : { backgroundColor: 'var(--ns-bg-elevated)', borderColor: 'var(--ns-border-solid)' }
+                        }
+                        className={`rounded-xl border-2 p-3 text-xs flex items-center justify-between gap-2 ${
+                          b.earned ? 'font-bold' : 'opacity-60'
                         }`}
                       >
-                        <div className="font-bold">{t(b.name_key)}</div>
+                        <span className="truncate">{t(b.name_key)}</span>
+                        {b.earned ? <Award className="w-4 h-4 shrink-0 text-[#F4B400]" /> : <Lock className="w-3.5 h-3.5 shrink-0" />}
                       </div>
                     ))}
                   </div>
@@ -698,67 +759,137 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       )}
 
       {subTab === 'leaderboard' && (
-        <div className="surface-card p-4 space-y-3">
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="text-base font-bold">{t('profile.tab_leaderboard')}</h2>
-            <div className="flex gap-2">
-              <button
-                type="button"
-                onClick={() => setLeaderType('citizen')}
-                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
-                  leaderType === 'citizen' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
-                }`}
-              >
-                {t('auth.citizen')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setLeaderType('worker')}
-                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
-                  leaderType === 'worker' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
-                }`}
-              >
-                {t('auth.worker')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setLeaderType('team')}
-                className={`min-h-9 px-3 rounded-xl text-xs font-semibold cursor-pointer ${
-                  leaderType === 'team' ? 'bg-[#0F3D5E] text-white' : 'bg-slate-100 dark:bg-[#161f33]'
-                }`}
-              >
-                {t('profile.teams')}
-              </button>
+        <div className="space-y-4">
+          <div className="surface-card p-4 space-y-3">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 className="font-display text-xl font-bold">{t('profile.tab_leaderboard')}</h2>
+                <div className="text-xs font-bold" style={{ color: 'var(--ns-text-muted)' }}>
+                  Month reset in {getMonthResetCountdown()}
+                </div>
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <div className="inline-flex rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] p-0.5 text-xs">
+                  {(['monthly', 'all_time'] as const).map((pr) => (
+                    <button
+                      key={pr}
+                      type="button"
+                      onClick={() => setLeaderPeriod(pr)}
+                      style={leaderPeriod === pr ? { backgroundColor: 'var(--ns-role-accent)', color: 'var(--ns-role-accent-text)' } : undefined}
+                      className="min-h-8 px-2.5 rounded-lg font-bold cursor-pointer"
+                    >
+                      {pr === 'monthly' ? 'Monthly' : 'All-time'}
+                    </button>
+                  ))}
+                </div>
+                <div className="flex gap-1.5">
+                  {(['citizen', 'worker', 'team'] as const).map((tp) => (
+                    <button
+                      key={tp}
+                      type="button"
+                      onClick={() => setLeaderType(tp)}
+                      style={
+                        leaderType === tp
+                          ? { backgroundColor: 'var(--ns-role-accent)', borderBottom: '3px solid var(--ns-role-accent-edge)', color: 'var(--ns-role-accent-text)' }
+                          : { backgroundColor: 'var(--ns-bg-elevated)', borderColor: 'var(--ns-border-solid)' }
+                      }
+                      className={`min-h-9 px-3 rounded-xl text-xs font-bold cursor-pointer ${leaderType === tp ? '' : 'border-2'}`}
+                    >
+                      {tp === 'citizen' ? t('auth.citizen') : tp === 'worker' ? t('auth.worker') : t('profile.teams')}
+                    </button>
+                  ))}
+                </div>
+              </div>
             </div>
-          </div>
 
-          <div className="divide-y divide-slate-100 dark:divide-white/[0.06]">
-            {leaderboard.map((row) => (
-              <div key={row.id} className="py-2.5 flex items-center justify-between text-sm">
-                <div className="flex items-center gap-3">
-                  <span
-                    className={`w-7 h-7 rounded-full inline-flex items-center justify-center font-mono-tabular text-xs font-bold ${
-                      row.rank === 1
-                        ? 'bg-[#FF9933] text-slate-950'
-                        : row.rank === 2
-                          ? 'bg-[#000080] text-white'
-                          : row.rank === 3
-                            ? 'bg-[#138808] text-white'
-                            : 'text-slate-600 dark:text-slate-300'
-                    }`}
-                  >
-                    #{row.rank}
-                  </span>
-                  <div>
-                    <div className="font-bold">{row.full_name}</div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">
-                      @{row.username} {row.monthlyTitleKey ? `· ${t(row.monthlyTitleKey)}` : ''}
+            {/* Top 3 Podium */}
+            {leaderboard.length >= 1 && (
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 items-end pt-3 pb-1">
+                {[1, 0, 2].map((idx) => {
+                  const row = leaderboard[idx];
+                  if (!row) return <div key={idx} />;
+                  const isFirst = row.rank === 1;
+                  const frameColor =
+                    row.rank === 1 ? '#F4B400' : row.rank === 2 ? '#C0C7D0' : '#CD7F32';
+                  return (
+                    <div
+                      key={row.id}
+                      style={{ borderColor: frameColor }}
+                      className={`surface-card p-3 text-center space-y-1.5 border-2 ${
+                        isFirst ? 'pb-5 -mt-2' : 'pb-3'
+                      }`}
+                    >
+                      <div className="flex justify-center">
+                        {isFirst ? (
+                          <Crown className="w-6 h-6 text-[#F4B400]" />
+                        ) : (
+                          <span
+                            style={{ backgroundColor: frameColor }}
+                            className="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-display font-bold text-[#1D2B36]"
+                          >
+                            #{row.rank}
+                          </span>
+                        )}
+                      </div>
+                      <div className="font-bold text-xs sm:text-sm truncate">{row.full_name}</div>
+                      <div className="text-[11px] truncate" style={{ color: 'var(--ns-text-muted)' }}>
+                        @{row.username}
+                      </div>
+                      <div className="font-display text-lg font-bold" style={{ color: frameColor }}>
+                        {formatNumber(row.points)} XP
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Ranks 4+ */}
+            <div className="divide-y divide-[var(--ns-border-solid)] pt-2">
+              {leaderboard.slice(3).map((row) => (
+                <div key={row.id} className="py-2.5 flex items-center justify-between gap-2 text-sm">
+                  <div className="flex items-center gap-3 min-w-0">
+                    <RankMedal rank={row.rank} />
+                    <div className="min-w-0">
+                      <div className="font-bold truncate">{row.full_name}</div>
+                      <div className="text-xs truncate" style={{ color: 'var(--ns-text-muted)' }}>
+                        @{row.username} {row.monthlyTitleKey ? `· ${t(row.monthlyTitleKey)}` : ''}
+                      </div>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <TierBadge tier={getTierFromPoints(row.points)} compact />
+                    <span className="font-display text-base font-bold" style={{ color: 'var(--ns-role-accent)' }}>
+                      {formatNumber(row.points)}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            {/* Pinned Current User Row */}
+            {user && (
+              <div
+                style={{
+                  backgroundColor: 'var(--ns-role-accent-soft)',
+                  borderColor: 'var(--ns-role-accent)',
+                }}
+                className="rounded-xl border-2 px-3.5 py-2.5 flex items-center justify-between gap-2 text-sm"
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <RankMedal rank={leaderboard.find((r) => r.id === user.id)?.rank ?? 99} />
+                  <div className="min-w-0">
+                    <div className="font-bold truncate">{user.full_name} (You)</div>
+                    <div className="text-xs truncate" style={{ color: 'var(--ns-text-muted)' }}>
+                      @{user.username}
                     </div>
                   </div>
                 </div>
-                <span className="font-mono-tabular font-bold text-teal-600 dark:text-teal-400">{formatNumber(row.points)}</span>
+                <span className="font-display text-lg font-bold" style={{ color: 'var(--ns-role-accent)' }}>
+                  {formatNumber(gamification?.points ?? 0)} XP
+                </span>
               </div>
-            ))}
+            )}
           </div>
         </div>
       )}

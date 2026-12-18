@@ -125,3 +125,10 @@
 - Built Design System (`index.html`, `src/index.css`, `src/components/ui/GameUI.tsx`): `Rajdhani` + 8-script `Noto Sans` typography, solid surfaces with hard offset shadows, chunky `52px` tactile `GameButton`s, semantic action colours, rank/tier badges, and Citizen (teal/mint), Worker (amber/charcoal), and Admin (deep maroon) role themes.
 - Refactored `src/App.tsx`: collapsible laptop sidebar (persisted in `localStorage`), `390x844` Phone View toggle, 5-item phone bottom bar with elevated `+ File` centre button, and closed-by-default floating teal/blue AI mic button.
 - Decluttered `src/components/HomeView.tsx` (greeting, main Report CTA, 4 quick tiles, compact weather/AQI strip, max 3 open complaints) and `src/components/ProfileAndGamificationView.tsx` (single-card 3-role Login/Register, no demo notes, no DPDP UI).
+
+
+---
+
+## Update #15 — UI Redesign Stage 2 (Role Dashboards, Complaints, Game Leaderboard & Badges)
+- Upgraded `src/components/ComplaintsView.tsx`: role-tailored KPI strips (Citizen Open/In-Progress/Resolved + XP/Streak bar + My Complaints/Nearby tabs; Worker Assigned/Due Soon/Completed/Points; Admin Ward breakdown & full filterable queue) with `SkeletonList` and `EmptyState`.
+- Upgraded `src/components/ProfileAndGamificationView.tsx` & `src/components/ui/GameUI.tsx`: removed remaining DPDP consent checkbox, added `TierBadge`, XP progress bar, Streak flame, Daily Missions checklist, locked/unlocked Badge Grid, `ConfettiBurst`, and game-style Podium Leaderboard (Crown + Gold/Silver/Bronze frames, Citizens/Workers/Teams & Monthly/All-time tabs, month reset countdown, pinned user row).
