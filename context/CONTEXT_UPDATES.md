@@ -117,3 +117,11 @@
   - `DEMO_SCRIPT.md`: Added 3-minute hackathon walkthrough script.
 - **Verification**:
   - `npm run db:status`, `npm run lint` (`0` errors), `npm test` (7/7 suites, 29/29 tests passing), `npm run build` (`vite build` 3.25s), and Playwright Chromium checks at `1440x900` & `390x844` (`topoVisible: true`, `overflow: false`, `errs: []`) all passed.
+
+
+---
+
+## Update #14 — UI Redesign Stage 1 (Design System, Shell, Login, Home)
+- Built Design System (`index.html`, `src/index.css`, `src/components/ui/GameUI.tsx`): `Rajdhani` + 8-script `Noto Sans` typography, solid surfaces with hard offset shadows, chunky `52px` tactile `GameButton`s, semantic action colours, rank/tier badges, and Citizen (teal/mint), Worker (amber/charcoal), and Admin (deep maroon) role themes.
+- Refactored `src/App.tsx`: collapsible laptop sidebar (persisted in `localStorage`), `390x844` Phone View toggle, 5-item phone bottom bar with elevated `+ File` centre button, and closed-by-default floating teal/blue AI mic button.
+- Decluttered `src/components/HomeView.tsx` (greeting, main Report CTA, 4 quick tiles, compact weather/AQI strip, max 3 open complaints) and `src/components/ProfileAndGamificationView.tsx` (single-card 3-role Login/Register, no demo notes, no DPDP UI).

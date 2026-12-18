@@ -47,6 +47,7 @@ interface ProfileAndGamificationViewProps {
   onInstall?: () => void;
   onNavigate?: (tab: AppTab) => void;
   onNotify: (msg: string) => void;
+  onAuthPortalChange?: (portal: 'citizen' | 'worker' | 'admin') => void;
   initialSubTab?: 'profile' | 'leaderboard' | 'auth' | 'ops';
 }
 
@@ -61,6 +62,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   onInstall,
   onNavigate,
   onNotify,
+  onAuthPortalChange,
   initialSubTab = 'auth',
 }) => {
   const { t, formatDate, formatNumber } = useI18n();
@@ -70,6 +72,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
 
   // Auth states
   const [authPortal, setAuthPortal] = useState<'citizen' | 'worker' | 'admin'>('citizen');
+  const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
   const [loginId, setLoginId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [phone, setPhone] = useState('+919826011001');
@@ -761,276 +764,330 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       )}
 
       {subTab === 'auth' && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className={`${authPortal === 'admin' ? 'lg:col-span-12 max-w-xl mx-auto w-full' : 'lg:col-span-6'} surface-card p-4 space-y-4`}>
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+        <div className="max-w-lg mx-auto w-full">
+          <div
+            data-role={authPortal}
+            className={`surface-card p-5 space-y-4 ${
+              authPortal === 'worker' ? 'bg-[#1C1917] text-[#FAFAF9] border-[#443C36]' : ''
+            }`}
+          >
+            {/* 3 Role Tabs */}
+            <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'citizen', label: 'Login as Citizen' },
-                  { id: 'worker', label: 'Login as Field Worker' },
-                  { id: 'admin', label: 'Login as Admin/Officer' },
+                  { id: 'citizen', label: t('auth.citizen'), bg: '#0E7C66', edge: '#085445', fg: '#FFFFFF' },
+                  { id: 'worker', label: t('auth.worker'), bg: '#F59E0B', edge: '#B45309', fg: '#1C1917' },
+                  { id: 'admin', label: t('auth.admin'), bg: '#7A1F3D', edge: '#4E1125', fg: '#FFFFFF' },
                 ] as const
-              ).map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => setAuthPortal(p.id)}
-                  className={`min-h-11 px-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
-                    authPortal === p.id
-                      ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
-                      : 'border-slate-200 dark:border-white/10'
-                  }`}
-                >
-                  {p.label}
-                </button>
-              ))}
-            </div>
-
-            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] border border-slate-200 dark:border-white/10 px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">
-              {authPortal === 'citizen' && 'Test Citizen: aarav_civic / NagarSeva@2026'}
-              {authPortal === 'worker' && 'Test Field Worker: ramesh_water / NagarSeva@2026'}
-              {authPortal === 'admin' && 'Test Admin/Officer: admin_vikram / NagarSeva@2026'}
-            </div>
-
-            {authPortal === 'citizen' && (
-              <button
-                type="button"
-                onClick={async () => {
-                  try {
-                    const r = await apiFetch<{ configured: boolean; authUrl?: string; message?: string }>('/auth/google/start');
-                    if (r.configured && r.authUrl) window.location.href = r.authUrl;
-                    else onNotify(r.message || 'Google OAuth not configured');
-                  } catch (e) {
-                    onNotify(e instanceof Error ? e.message : t('common.error_generic'));
-                  }
-                }}
-                className="w-full min-h-10 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold hover:bg-slate-50 dark:hover:bg-[#161f33] cursor-pointer"
-              >
-                {t('auth.continue_google')}
-              </button>
-            )}
-
-            <form onSubmit={handlePasswordLogin} className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
-              <div className="text-xs font-bold text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
-                <KeyRound className="w-3.5 h-3.5" />
-                {t('auth.password_login')}
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                <input
-                  type="text"
-                  value={loginId}
-                  onChange={(e) => setLoginId(e.target.value)}
-                  placeholder={t('auth.identifier_placeholder')}
-                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
-                />
-                <input
-                  type="password"
-                  value={loginPassword}
-                  onChange={(e) => setLoginPassword(e.target.value)}
-                  placeholder={t('auth.password_placeholder')}
-                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
-                />
-              </div>
-              <div className="flex items-center justify-between gap-2">
-                <button
-                  type="submit"
-                  className="flex-1 min-h-10 rounded-xl bg-[#0F3D5E] hover:bg-[#134e78] text-white text-xs font-semibold cursor-pointer"
-                >
-                  {t('topbar.signin')} ({t(`auth.${authPortal}`)})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setResetOpen((v) => !v)}
-                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
-                >
-                  {t('auth.forgot_password')}
-                </button>
-              </div>
-            </form>
-
-            {resetOpen && (
-              <form onSubmit={handleConfirmPasswordReset} className="rounded-xl border border-slate-200 dark:border-white/10 p-3 space-y-2">
-                <div className="text-xs font-bold">{t('auth.reset_password_btn')}</div>
-                <div className="flex gap-2">
-                  <input
-                    type="text"
-                    value={resetId}
-                    onChange={(e) => setResetId(e.target.value)}
-                    placeholder={t('auth.identifier_placeholder')}
-                    className="flex-1 min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
-                  />
+              ).map((p) => {
+                const active = authPortal === p.id;
+                return (
                   <button
+                    key={p.id}
                     type="button"
-                    onClick={handleRequestPasswordReset}
-                    className="min-h-9 px-3 rounded-lg bg-sky-600 text-white text-xs font-semibold cursor-pointer"
+                    onClick={() => {
+                      setAuthPortal(p.id);
+                      if (p.id === 'admin') setAuthMode('login');
+                      onAuthPortalChange?.(p.id);
+                    }}
+                    style={
+                      active
+                        ? { backgroundColor: p.bg, borderBottom: `4px solid ${p.edge}`, color: p.fg }
+                        : {
+                            backgroundColor: authPortal === 'worker' ? '#26221F' : 'var(--ns-bg-elevated)',
+                            borderColor: authPortal === 'worker' ? '#443C36' : 'var(--ns-border-solid)',
+                            color: authPortal === 'worker' ? '#D6D3D1' : 'var(--ns-text-primary)',
+                          }
+                    }
+                    className={`min-h-12 px-2 rounded-xl text-xs sm:text-sm font-bold cursor-pointer transition-transform active:translate-y-[2px] ${
+                      active ? '' : 'border-2'
+                    }`}
                   >
-                    OTP
+                    {p.label}
                   </button>
-                </div>
-                <div className="grid grid-cols-2 gap-2">
-                  <input
-                    type="text"
-                    value={resetCode}
-                    onChange={(e) => setResetCode(e.target.value)}
-                    placeholder={resetHint || '6-digit OTP'}
-                    className="min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
-                  />
-                  <input
-                    type="password"
-                    value={resetPassword}
-                    onChange={(e) => setResetPassword(e.target.value)}
-                    placeholder={t('auth.new_password_placeholder')}
-                    className="min-h-9 px-2.5 rounded-lg border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
-                  />
-                </div>
-                <button type="submit" className="w-full min-h-9 rounded-lg bg-teal-600 text-white text-xs font-semibold cursor-pointer">
-                  {t('auth.reset_password_btn')}
-                </button>
-              </form>
-            )}
+                );
+              })}
+            </div>
 
-            <div className="pt-3 border-t border-slate-100 dark:border-white/[0.06] space-y-2">
-              <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('auth.otp_login')}</div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="flex-1 min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
-                />
+            {/* Sign In / Register Switch (Citizen & Worker only) */}
+            {authPortal !== 'admin' && (
+              <div className="grid grid-cols-2 gap-2 p-1 rounded-xl bg-black/5 dark:bg-white/5">
                 <button
                   type="button"
-                  onClick={handleRequestOtp}
-                  className="min-h-10 px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold cursor-pointer"
-                >
-                  OTP
-                </button>
-              </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={otpCode}
-                  onChange={(e) => setOtpCode(e.target.value)}
-                  placeholder={devOtpHint || '6-digit OTP'}
-                  className="flex-1 min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
-                />
-                <button
-                  type="button"
-                  onClick={handleVerifyOtp}
-                  className="min-h-10 px-4 rounded-xl bg-teal-600 text-white text-xs font-semibold cursor-pointer"
+                  onClick={() => setAuthMode('login')}
+                  className={`min-h-10 rounded-lg text-xs font-bold cursor-pointer ${
+                    authMode === 'login'
+                      ? 'bg-[var(--ns-bg-surface)] text-[var(--ns-text-primary)] shadow-xs'
+                      : 'opacity-70'
+                  }`}
                 >
                   {t('topbar.signin')}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => setAuthMode('register')}
+                  className={`min-h-10 rounded-lg text-xs font-bold cursor-pointer ${
+                    authMode === 'register'
+                      ? 'bg-[var(--ns-bg-surface)] text-[var(--ns-text-primary)] shadow-xs'
+                      : 'opacity-70'
+                  }`}
+                >
+                  {t('auth.register')}
+                </button>
               </div>
-            </div>
-          </div>
+            )}
 
-          {authPortal !== 'admin' && (
-          <form onSubmit={handleRegister} className="lg:col-span-6 surface-card p-4 space-y-3">
-            <div className="text-sm font-bold flex items-center gap-2">
-              <Shield className="w-4 h-4 text-teal-600" />
-              {t('auth.register')}
-            </div>
-            <input
-              type="text"
-              required
-              value={regName}
-              onChange={(e) => setRegName(e.target.value)}
-              placeholder="Full Name"
-              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
-            />
-            <div className="grid grid-cols-2 gap-2">
-              <div>
+            {(authMode === 'login' || authPortal === 'admin') && (
+              <div className="space-y-4">
+                {authPortal === 'citizen' && (
+                  <button
+                    type="button"
+                    onClick={async () => {
+                      try {
+                        const r = await apiFetch<{ configured: boolean; authUrl?: string; message?: string }>('/auth/google/start');
+                        if (r.configured && r.authUrl) window.location.href = r.authUrl;
+                        else onNotify(r.message || 'Google OAuth not configured');
+                      } catch (e) {
+                        onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+                      }
+                    }}
+                    className="w-full min-h-11 rounded-xl border-2 border-[var(--ns-border-solid)] text-xs font-bold hover:bg-[var(--ns-bg-elevated)] cursor-pointer"
+                  >
+                    {t('auth.continue_google')}
+                  </button>
+                )}
+
+                <form onSubmit={handlePasswordLogin} className="space-y-3">
+                  <div className="text-xs font-bold opacity-80 flex items-center gap-1.5">
+                    <KeyRound className="w-3.5 h-3.5" />
+                    {t('auth.password_login')}
+                  </div>
+                  <input
+                    type="text"
+                    value={loginId}
+                    onChange={(e) => setLoginId(e.target.value)}
+                    placeholder={t('auth.identifier_placeholder')}
+                    className="w-full min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm"
+                  />
+                  <input
+                    type="password"
+                    value={loginPassword}
+                    onChange={(e) => setLoginPassword(e.target.value)}
+                    placeholder={t('auth.password_placeholder')}
+                    className="w-full min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm"
+                  />
+                  <div className="flex items-center gap-2">
+                    <button
+                      type="submit"
+                      style={{
+                        backgroundColor: 'var(--ns-role-accent)',
+                        borderBottom: '4px solid var(--ns-role-accent-edge)',
+                        color: 'var(--ns-role-accent-text)',
+                      }}
+                      className="flex-1 btn-game px-4 text-sm"
+                    >
+                      {t('topbar.signin')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setResetOpen((v) => !v)}
+                      className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] text-xs font-bold cursor-pointer"
+                    >
+                      {t('auth.forgot_password')}
+                    </button>
+                  </div>
+                </form>
+
+                {resetOpen && (
+                  <form onSubmit={handleConfirmPasswordReset} className="rounded-xl border-2 border-[var(--ns-border-solid)] p-3 space-y-2">
+                    <div className="text-xs font-bold">{t('auth.reset_password_btn')}</div>
+                    <div className="flex gap-2">
+                      <input
+                        type="text"
+                        value={resetId}
+                        onChange={(e) => setResetId(e.target.value)}
+                        placeholder={t('auth.identifier_placeholder')}
+                        className="flex-1 min-h-10 px-2.5 rounded-lg border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs"
+                      />
+                      <button
+                        type="button"
+                        onClick={handleRequestPasswordReset}
+                        className="min-h-10 px-3 rounded-lg bg-[#0B79B8] text-white text-xs font-bold cursor-pointer"
+                      >
+                        OTP
+                      </button>
+                    </div>
+                    <div className="grid grid-cols-2 gap-2">
+                      <input
+                        type="text"
+                        value={resetCode}
+                        onChange={(e) => setResetCode(e.target.value)}
+                        placeholder={resetHint || '6-digit OTP'}
+                        className="min-h-10 px-2.5 rounded-lg border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs font-mono-tabular"
+                      />
+                      <input
+                        type="password"
+                        value={resetPassword}
+                        onChange={(e) => setResetPassword(e.target.value)}
+                        placeholder={t('auth.new_password_placeholder')}
+                        className="min-h-10 px-2.5 rounded-lg border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs"
+                      />
+                    </div>
+                    <button type="submit" className="w-full min-h-10 rounded-lg bg-[#0E7C66] text-white text-xs font-bold cursor-pointer">
+                      {t('auth.reset_password_btn')}
+                    </button>
+                  </form>
+                )}
+
+                <div className="pt-3 border-t-2 border-[var(--ns-border-solid)] space-y-2">
+                  <div className="text-xs font-bold opacity-80">{t('auth.otp_login')}</div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      className="flex-1 min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm font-mono-tabular"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleRequestOtp}
+                      className="min-h-11 px-4 rounded-xl bg-[#0B79B8] border-b-4 border-[#075380] text-white text-xs font-bold cursor-pointer"
+                    >
+                      OTP
+                    </button>
+                  </div>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={otpCode}
+                      onChange={(e) => setOtpCode(e.target.value)}
+                      placeholder={devOtpHint || '6-digit OTP'}
+                      className="flex-1 min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm font-mono-tabular"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleVerifyOtp}
+                      className="min-h-11 px-4 rounded-xl bg-[#2F8F5B] border-b-4 border-[#1D5E3B] text-white text-xs font-bold cursor-pointer"
+                    >
+                      {t('topbar.signin')}
+                    </button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {authMode === 'register' && authPortal !== 'admin' && (
+              <form onSubmit={handleRegister} className="space-y-3">
+                <div className="text-sm font-bold flex items-center gap-2">
+                  <Shield className="w-4 h-4" style={{ color: 'var(--ns-role-accent)' }} />
+                  {t('auth.register')}
+                </div>
                 <input
                   type="text"
                   required
-                  value={regUsername}
-                  onChange={(e) => setRegUsername(e.target.value)}
-                  placeholder="@username"
-                  className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                  value={regName}
+                  onChange={(e) => setRegName(e.target.value)}
+                  placeholder="Full Name"
+                  className="w-full min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm"
                 />
-                {usernameStatus !== 'idle' && (
-                  <div className={`text-[11px] mt-0.5 ${usernameStatus === 'available' ? 'text-emerald-600' : 'text-rose-600'}`}>
-                    {t(usernameStatus === 'available' ? 'auth.username_available' : 'auth.username_taken')}
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <input
+                      type="text"
+                      required
+                      value={regUsername}
+                      onChange={(e) => setRegUsername(e.target.value)}
+                      placeholder="@username"
+                      className="w-full min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm"
+                    />
+                    {usernameStatus !== 'idle' && (
+                      <div className={`text-[11px] mt-0.5 font-bold ${usernameStatus === 'available' ? 'text-[#2F8F5B]' : 'text-[#D93025]'}`}>
+                        {t(usernameStatus === 'available' ? 'auth.username_available' : 'auth.username_taken')}
+                      </div>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    required
+                    value={regPhone}
+                    onChange={(e) => setRegPhone(e.target.value)}
+                    placeholder="+9198..."
+                    className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm font-mono-tabular"
+                  />
+                </div>
+                {authPortal === 'worker' && (
+                  <div className="grid grid-cols-2 gap-2">
+                    <select
+                      value={regDeptId}
+                      onChange={(e) => setRegDeptId(e.target.value)}
+                      aria-label={t('auth.worker_department')}
+                      className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs font-bold"
+                    >
+                      {departments.map((d) => (
+                        <option key={d.id} value={d.id}>
+                          {d.name_en}
+                        </option>
+                      ))}
+                    </select>
+                    <input
+                      type="text"
+                      required
+                      value={regEmpId}
+                      onChange={(e) => setRegEmpId(e.target.value)}
+                      placeholder={t('auth.worker_employee_id')}
+                      className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs font-mono-tabular"
+                    />
                   </div>
                 )}
-              </div>
-              <input
-                type="text"
-                required
-                value={regPhone}
-                onChange={(e) => setRegPhone(e.target.value)}
-                placeholder="+9198..."
-                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
-              />
-            </div>
-            {authPortal === 'worker' && (
-              <div className="grid grid-cols-2 gap-2">
-                <select
-                  value={regDeptId}
-                  onChange={(e) => setRegDeptId(e.target.value)}
-                  aria-label={t('auth.worker_department')}
-                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+                <input
+                  type="password"
+                  value={regPassword}
+                  onChange={(e) => setRegPassword(e.target.value)}
+                  placeholder={t('auth.password_placeholder')}
+                  className="w-full min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm"
+                />
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <select
+                    value={regKycMode}
+                    onChange={(e) => setRegKycMode(e.target.value as 'manual' | 'digilocker')}
+                    className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-xs font-bold"
+                  >
+                    <option value="manual">{t('auth.kyc_mode_manual')}</option>
+                    <option value="digilocker">{t('auth.kyc_mode_digilocker')}</option>
+                  </select>
+                  <input
+                    type="text"
+                    value={regIdNum}
+                    onChange={(e) => setRegIdNum(e.target.value)}
+                    placeholder="Aadhaar (last 4 stored)"
+                    className="min-h-11 px-3 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] text-[var(--ns-text-primary)] text-sm font-mono-tabular"
+                  />
+                </div>
+                {regKycMode === 'manual' && (
+                  <label className="block text-xs font-semibold space-y-1">
+                    <span>{t('auth.kyc_doc_upload')}</span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp,application/pdf"
+                      onChange={(e) => readDocFile(e.target.files?.[0], (u) => setRegDocDataUrl(u))}
+                      className="block w-full text-xs"
+                    />
+                  </label>
+                )}
+                <button
+                  type="submit"
+                  style={{
+                    backgroundColor: 'var(--ns-role-accent)',
+                    borderBottom: '4px solid var(--ns-role-accent-edge)',
+                    color: 'var(--ns-role-accent-text)',
+                  }}
+                  className="w-full btn-game text-sm"
                 >
-                  {departments.map((d) => (
-                    <option key={d.id} value={d.id}>
-                      {d.name_en}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  required
-                  value={regEmpId}
-                  onChange={(e) => setRegEmpId(e.target.value)}
-                  placeholder={t('auth.worker_employee_id')}
-                  className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-mono-tabular"
-                />
-              </div>
+                  {t('auth.register')}
+                </button>
+              </form>
             )}
-            <input
-              type="password"
-              value={regPassword}
-              onChange={(e) => setRegPassword(e.target.value)}
-              placeholder={t('auth.password_placeholder')}
-              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
-            />
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              <select
-                value={regKycMode}
-                onChange={(e) => setRegKycMode(e.target.value as 'manual' | 'digilocker')}
-                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
-              >
-                <option value="manual">{t('auth.kyc_mode_manual')}</option>
-                <option value="digilocker">{t('auth.kyc_mode_digilocker')}</option>
-              </select>
-              <input
-                type="text"
-                value={regIdNum}
-                onChange={(e) => setRegIdNum(e.target.value)}
-                placeholder="Aadhaar (masked to XXXX-XXXX-1234)"
-                className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm font-mono-tabular"
-              />
-            </div>
-            {regKycMode === 'manual' && (
-              <label className="block text-xs text-slate-600 dark:text-slate-300 space-y-1">
-                <span>{t('auth.kyc_doc_upload')}</span>
-                <input
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp,application/pdf"
-                  onChange={(e) => readDocFile(e.target.files?.[0], (u) => setRegDocDataUrl(u))}
-                  className="block w-full text-xs"
-                />
-              </label>
-            )}
-            <button
-              type="submit"
-              className="w-full min-h-11 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
-            >
-              {t('auth.register')}
-            </button>
-          </form>
-          )}
+          </div>
         </div>
       )}
 
