@@ -11,6 +11,7 @@
     "clean": "node -e \"const fs=require('fs'); for (const p of ['dist','server.js']) fs.rmSync(p,{recursive:true,force:true});\"",
     "lint": "tsc --noEmit",
     "seed": "tsx server/seed.ts",
+    "generate-dataset": "tsx server/scripts/generate-dataset.ts",
     "backup": "tsx server/scripts/backup-restore.ts backup",
     "ivr-sim": "tsx server/scripts/ivr-sim.ts",
     "ivr-audio": "tsx server/scripts/pregen-ivr-audio.ts",

@@ -15,6 +15,7 @@ data/*.db-wal
 data/*.db-shm
 data/media/
 data/ivr-audio/
+data/prototype-dataset.json
 *.sqlite
 *.sqlite3
 backups/

@@ -80,3 +80,12 @@
 - **Work Completed**:
   - Completed 17-point specification audit (`17/17` points `[DONE]` in demo/local mode).
   - Added `bdg-rep-4` (`REPORTER_DIAMOND`, threshold `25`) in `server/db.ts`, `badge.reporter_diamond` across all 8 locale JSONs (`246` keys each), and `AQICN_API_KEY` placeholder in `.env.example`.
+
+## Update #11 — 2026-12-18 (Free API Alternatives + 1,500-Entry Prototype Dataset + Local VAPID/Webhook Keys)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - Created `server/scripts/generate-dataset.ts` (`npm run generate-dataset`) generating **1,500 prototype entries** (300 complaints, 200 tanker orders, 250 civic news/notices, 250 RAG KB documents/chunks, 250 nearby civic POIs, 250 SMS/IVR logs) into SQLite + `data/prototype-dataset.json` (gitignored).
+  - Wired `data/prototype-dataset.json` POI fallback into `server/adapters/mapsAdapter.ts`.
+  - Enabled zero-key free live endpoints in `.env`: `OSRM_ENABLED="true"` (`https://router.project-osrm.org`), `AGRI_LIVE_SYNC="true"` (ISRIC SoilGrids), plus generated local P-256 `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` and `TELEPHONY_WEBHOOK_SECRET`.
+- **Verified Passing Commands**:
+  - `npm run generate-dataset` (`1500` entries), `npm run lint` (`0` errors), `npm test` (`7/7` suites, `29/29` passing), `npm run build` (`1.88s`).

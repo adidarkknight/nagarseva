@@ -1,3 +1,5 @@
+import fs from 'node:fs';
+import path from 'node:path';
 import { haversineMeters } from '../geo';
 
 export interface NearbyPlace {
@@ -117,7 +119,17 @@ export async function findNearbyCivicPlacesWithMeta(params: {
     }
   }
 
-  const list = basePlaces || SEEDED_INDORE_PLACES;
+  const protoPath = path.resolve(process.cwd(), 'data', 'prototype-dataset.json');
+  let protoPois: Omit<NearbyPlace, 'distanceMeters'>[] = [];
+  if (!mockForced && fs.existsSync(protoPath)) {
+    try {
+      const parsed = JSON.parse(fs.readFileSync(protoPath, 'utf8')) as { pois?: Omit<NearbyPlace, 'distanceMeters'>[] };
+      if (Array.isArray(parsed.pois)) protoPois = parsed.pois.slice(0, 40);
+    } catch {
+      // ignore malformed prototype file
+    }
+  }
+  const list = basePlaces || [...SEEDED_INDORE_PLACES, ...protoPois];
   const places = list
     .filter((p) => !type || type === 'all' || p.type === type)
     .map((p) => ({
