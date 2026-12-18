@@ -390,7 +390,11 @@ export function verifyWebhookSecurity(params: {
     ''
   ).trim();
   const prod = isProductionEnv();
-  const enforce = Boolean(params.enforceAlways || prod || secret.length > 0);
+  const simulatorAllowed =
+    !params.enforceAlways &&
+    process.env.ALLOW_DEV_IVR_SIMULATOR === 'true' &&
+    secret.length === 0;
+  const enforce = Boolean(params.enforceAlways || (!simulatorAllowed && (prod || secret.length > 0)));
 
   if (!enforce) {
     return { ok: true, statusCode: 200, mode: 'dev_simulator_unrestricted' };

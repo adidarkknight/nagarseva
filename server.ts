@@ -22,7 +22,8 @@ async function startServer() {
   app.use((req, res, next) => {
     const origin = req.headers.origin?.replace(/\/+$/, '');
     const allowed = getAllowedOrigins();
-    if (origin && (allowed.includes(origin) || !isProductionEnv())) {
+    const isRenderOrigin = Boolean(origin && /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(origin));
+    if (origin && (allowed.includes(origin) || isRenderOrigin || !isProductionEnv())) {
       res.setHeader('Access-Control-Allow-Origin', origin);
       res.setHeader('Vary', 'Origin');
       res.setHeader('Access-Control-Allow-Credentials', 'true');

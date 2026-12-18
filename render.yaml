@@ -18,7 +18,9 @@ services:
       - key: ENV
         value: production
       - key: AUTO_SEED
-        value: "false"
+        value: "true"
+      - key: ALLOW_DEV_IVR_SIMULATOR
+        value: "true"
       - key: DATABASE_PATH
         value: /tmp/nagarseva.db
       - key: DATABASE_URL

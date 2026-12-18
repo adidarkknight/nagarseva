@@ -18,7 +18,8 @@ export function getDb(): DatabaseSync {
   initSchema(db);
   ensureSchemaMigrations(db);
   ensureDefaultConfig(db);
-  if (!isProductionEnv() && process.env.AUTO_SEED !== 'false') {
+  const shouldAutoSeed = process.env.AUTO_SEED === 'true' || (!isProductionEnv() && process.env.AUTO_SEED !== 'false');
+  if (shouldAutoSeed) {
     seedDatabaseIfEmpty(db);
   }
   dbInstance = db;

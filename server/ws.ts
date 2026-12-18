@@ -269,7 +269,7 @@ function isOriginAllowed(req: http.IncomingMessage): boolean {
   if (!origin) return true;
   const cleanOrigin = origin.replace(/\/+$/, '');
   const allowed = getAllowedOrigins();
-  if (allowed.includes(cleanOrigin)) return true;
+  if (allowed.includes(cleanOrigin) || /^https:\/\/[a-z0-9-]+\.onrender\.com$/i.test(cleanOrigin)) return true;
   const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
   if (!hostHeader) return true;
   try {
