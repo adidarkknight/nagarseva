@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>NagarSeva — Civic Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&family=Syne:wght@600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ground: #0a0c0e;
+        --ground-2: #101317;
+        --ink: #ede7dc;
+        --ink-2: #9ea5a8;
+        --muted: #6c7378;
+        --amber: #e8913c;
+        --teal: #2e6b72;
+        --hairline: rgba(237, 231, 220, 0.13);
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        background: var(--ground);
+        color: var(--ink);
+        font-family: "Sora", system-ui, sans-serif;
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        background: var(--ground);
+        color: var(--ink);
+        overflow-x: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      .syne {
+        font-family: "Syne", sans-serif;
+      }
+
+      .label-upper {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.14em;
+      }
+
+      /* 1. Fixed Navigation Bar (58px) */
+      .nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 58px;
+        z-index: 40;
+        background: rgba(10, 12, 14, 0.72);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border-bottom: 1px solid var(--hairline);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+      }
+
+      .nav-brand {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 15px;
+        letter-spacing: -0.02em;
+      }
+
+      .nav-brand span {
+        color: var(--amber);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        gap: 24px;
+      }
+
+      .nav-links a {
+        font-size: 10.5px;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        color: var(--ink-2);
+        transition: color 180ms ease;
+      }
+
+      .nav-links a:hover,
+      .nav-links a:focus-visible {
+        color: var(--amber);
+      }
+
+      .nav-cta {
+        font-size: 10.5px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.12em;
+        padding: 8px 16px;
+        border-radius: 999px;
+        border: 1px solid var(--amber);
+        color: var(--amber);
+        transition: background-color 180ms ease, color 180ms ease;
+      }
+
+      .nav-cta:hover,
+      .nav-cta:focus-visible {
+        background: var(--amber);
+        color: var(--ground);
+      }
+
+      /* 2. Portal Hero (250vh sticky stage) */
+      .portal-wrap {
+        position: relative;
+        height: 250vh;
+      }
+
+      .portal-stage {
+        position: sticky;
+        top: 0;
+        height: 100vh;
+        width: 100%;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: var(--ground);
+      }
+
+      .portal-chakra {
+        position: absolute;
+        width: min(82vw, 720px);
+        height: min(82vw, 720px);
+        color: var(--ink);
+        opacity: 0.18;
+        transform: scale(1.1);
+        will-change: transform;
+        pointer-events: none;
+      }
+
+      .portal-duotone {
+        position: absolute;
+        inset: 0;
+        background: var(--teal);
+        mix-blend-mode: overlay;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .portal-panel {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        width: 50.5%;
+        background: var(--ground);
+        z-index: 3;
+        will-change: transform;
+      }
+
+      .portal-panel--left {
+        left: 0;
+        border-right: 1px solid var(--hairline);
+      }
+
+      .portal-panel--right {
+        right: 0;
+        border-left: 1px solid var(--hairline);
+      }
+
+      .portal-dot {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        width: 8px;
+        height: 8px;
+        margin: -4px 0 0 -4px;
+        border-radius: 999px;
+        z-index: 5;
+        will-change: transform;
+      }
+
+      .portal-dot--amber {
+        background: var(--amber);
+      }
+
+      .portal-dot--teal {
+        background: var(--teal);
+      }
+
+      .portal-wordmark {
+        position: relative;
+        z-index: 6;
+        display: flex;
+        align-items: baseline;
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(36px, 7vw, 96px);
+        letter-spacing: -0.02em;
+        line-height: 1;
+        will-change: transform, letter-spacing;
+        user-select: none;
+      }
+
+      .portal-wordmark span {
+        display: inline-block;
+        will-change: transform;
+      }
+
+      .portal-wordmark .dot-accent {
+        color: var(--amber);
+      }
+
+      .portal-meta {
+        position: absolute;
+        z-index: 6;
+        color: var(--ink-2);
+      }
+
+      .portal-meta--tl {
+        top: 82px;
+        left: 28px;
+      }
+
+      .portal-meta--br {
+        bottom: 28px;
+        right: 28px;
+      }
+
+      /* Shared Section Layout */
+      .section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 112px 28px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      /* Reveal once */
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+
+      .motion-safe .reveal {
+        opacity: 0;
+        transform: translateY(20px);
+        transition: opacity 550ms ease-out, transform 550ms ease-out;
+      }
+
+      .motion-safe .reveal.is-visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* 3. Statement Fold */
+      .statement-section {
+        min-height: 92vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .statement-index {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(80px, 14vw, 180px);
+        line-height: 0.9;
+        color: transparent;
+        -webkit-text-stroke: 1px rgba(237, 231, 220, 0.25);
+        margin-bottom: 18px;
+      }
+
+      .statement-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: clamp(24px, 3.6vw, 52px);
+        letter-spacing: -0.025em;
+        line-height: 1.12;
+        max-width: 920px;
+        margin: 14px 0 0;
+      }
+
+      .statement-title em {
+        font-style: normal;
+        color: var(--amber);
+      }
+
+      .statement-orbit {
+        position: absolute;
+        right: -40px;
+        top: 50%;
+        width: 300px;
+        height: 300px;
+        margin-top: -150px;
+        border-radius: 999px;
+        border: 1px solid var(--hairline);
+        opacity: 0.28;
+        pointer-events: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        will-change: transform;
+      }
+
+      /* 4. Releases / Civic Issues Throwable Deck */
+      .deck-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        align-items: center;
+      }
+
+      .deck-lede {
+        font-size: 15px;
+        line-height: 1.65;
+        color: var(--ink-2);
+        max-width: 440px;
+        margin: 16px 0 28px;
+      }
+
+      .btn-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+
+      .btn-outline {
+        font-family: "Sora", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.13em;
+        padding: 12px 20px;
+        border: 1px solid var(--hairline);
+        background: transparent;
+        color: var(--ink);
+        cursor: pointer;
+        transition: border-color 180ms ease, color 180ms ease;
+      }
+
+      .btn-outline:hover,
+      .btn-outline:focus-visible {
+        border-color: var(--amber);
+        color: var(--amber);
+      }
+
+      .deck-stage-wrap {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 16px;
+      }
+
+      .deck-stage {
+        position: relative;
+        width: min(100%, 380px);
+        aspect-ratio: 1 / 1;
+        touch-action: pan-y;
+        outline: none;
+      }
+
+      .deck-card {
+        position: absolute;
+        inset: 0;
+        background: var(--ground-2);
+        border: 1px solid var(--hairline);
+        padding: 28px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        box-shadow: 0 22px 48px rgba(0, 0, 0, 0.55);
+        user-select: none;
+        cursor: grab;
+        will-change: transform, opacity;
+        transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1), opacity 240ms ease;
+      }
+
+      .deck-card.is-dragging {
+        transition: none;
+        cursor: grabbing;
+      }
+
+      .deck-card-id {
+        color: var(--amber);
+      }
+
+      .deck-card-title {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 24px;
+        letter-spacing: -0.02em;
+        line-height: 1.2;
+        margin: 12px 0;
+      }
+
+      .deck-card-meta {
+        font-size: 13px;
+        color: var(--ink-2);
+        border-top: 1px solid var(--hairline);
+        padding-top: 14px;
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .deck-dots {
+        display: flex;
+        gap: 8px;
+      }
+
+      .deck-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: var(--muted);
+        border: 0;
+        padding: 0;
+        cursor: pointer;
+      }
+
+      .deck-dot[aria-current="true"] {
+        background: var(--amber);
+      }
+
+      /* 5. Roster Section */
+      .roster-list {
+        margin-top: 28px;
+        border-top: 1px solid var(--hairline);
+      }
+
+      .roster-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 20px 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+
+      .roster-name {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: clamp(20px, 2.4vw, 30px);
+        letter-spacing: -0.02em;
+      }
+
+      .roster-role {
+        font-size: 12px;
+        color: var(--ink-2);
+      }
+
+      /* 6. Dates Table */
+      .dates-table {
+        margin-top: 28px;
+        width: 100%;
+        border-collapse: collapse;
+      }
+
+      .dates-head,
+      .dates-row {
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 16px;
+        padding: 16px 0;
+        border-bottom: 1px solid var(--hairline);
+        align-items: baseline;
+      }
+
+      .dates-head {
+        color: var(--muted);
+      }
+
+      .dates-col-1 {
+        font-family: "Syne", sans-serif;
+        font-weight: 700;
+        font-size: 18px;
+      }
+
+      .dates-col-meta {
+        font-size: 13px;
+        color: var(--ink-2);
+      }
+
+      /* 7. Close Section (Footer) */
+      .close-section {
+        max-width: 1200px;
+        margin: 0 auto;
+        padding: 96px 28px 0;
+        border-top: 1px solid var(--hairline);
+        overflow: hidden;
+      }
+
+      .close-top {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 24px;
+        padding-bottom: 48px;
+      }
+
+      .close-strip {
+        border-top: 1px solid var(--hairline);
+        padding: 18px 0;
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 12px;
+        color: var(--muted);
+        font-size: 12px;
+      }
+
+      .close-wordmark {
+        font-family: "Syne", sans-serif;
+        font-weight: 800;
+        font-size: clamp(56px, 16vw, 220px);
+        letter-spacing: -0.03em;
+        line-height: 0.85;
+        transform: translateY(24%);
+        white-space: nowrap;
+        user-select: none;
+      }
+
+      .close-wordmark span {
+        color: var(--amber);
+      }
+
+      @media (max-width: 768px) {
+        .nav {
+          padding: 0 16px;
+        }
+        .nav-links {
+          display: none;
+        }
+        .section {
+          padding: 72px 16px;
+        }
+        .deck-grid {
+          grid-template-columns: 1fr;
+          gap: 32px;
+        }
+        .dates-head {
+          display: none;
+        }
+        .dates-row {
+          grid-template-columns: 1fr 1fr;
+          gap: 8px 14px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. Fixed Navigation Bar (58px) -->
+    <header class="nav">
+      <a href="#top" class="nav-brand">NagarSeva<span>.</span></a>
+      <nav class="nav-links" aria-label="Primary">
+        <a href="#mission">Mission</a>
+        <a href="#issues">Issues</a>
+        <a href="#roster">Roster</a>
+        <a href="#dates">Log</a>
+      </nav>
+      <a href="/" class="nav-cta">Open App</a>
+    </header>
+
+    <!-- 2. Portal Hero (250vh sticky stage) -->
+    <section id="top" class="portal-wrap" aria-label="Civic Portal">
+      <div class="portal-stage">
+        <svg class="portal-chakra" id="chakra" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+          <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1.5" />
+          <circle cx="100" cy="100" r="20" stroke="currentColor" stroke-width="1.5" />
+          <g id="spokes" stroke="currentColor" stroke-width="1.2"></g>
+        </svg>
+        <div class="portal-duotone" id="duotone"></div>
+        <div class="portal-panel portal-panel--left" id="panelLeft"></div>
+        <div class="portal-panel portal-panel--right" id="panelRight"></div>
+        <div class="portal-dot portal-dot--amber" id="dotAmber"></div>
+        <div class="portal-dot portal-dot--teal" id="dotTeal"></div>
+
+        <div class="portal-wordmark" id="wordmark">
+          <span id="wmLeft">Nagar</span>
+          <span id="wmRight">Seva<span class="dot-accent">.</span></span>
+        </div>
+
+        <div class="portal-meta portal-meta--tl label-upper">Indore · Ward 01–12</div>
+        <div class="portal-meta portal-meta--br label-upper">Scroll to enter</div>
+      </div>
+    </section>
+
+    <!-- 3. Statement Fold -->
+    <section id="mission" class="section statement-section">
+      <div class="statement-orbit" id="orbitImg" aria-hidden="true">
+        <svg width="180" height="180" viewBox="0 0 200 200" fill="none">
+          <circle cx="100" cy="100" r="72" stroke="#E8913C" stroke-width="1" stroke-dasharray="4 6" />
+          <circle cx="100" cy="100" r="42" stroke="#2E6B72" stroke-width="1" />
+        </svg>
+      </div>
+      <div class="reveal">
+        <div class="statement-index">01</div>
+        <div class="label-upper" style="color: var(--amber)">Public Accountability</div>
+        <h2 class="statement-title">
+          Every civic report stays open until <em>geotagged proof</em> is verified by the citizen who raised it.
+        </h2>
+      </div>
+    </section>
+
+    <!-- 4. Releases / Civic Issues Section -->
+    <section id="issues" class="section">
+      <div class="deck-grid">
+        <div class="reveal">
+          <div class="label-upper" style="color: var(--amber)">Active Ward Issues</div>
+          <h2 class="syne" style="font-size: clamp(28px, 3.2vw, 44px); letter-spacing: -0.02em; margin: 12px 0 0">
+            Live civic queue
+          </h2>
+          <p class="deck-lede">
+            Real municipal tickets filed by Indore residents. Drag or use arrow keys to inspect active ward issues and resolution SLAs.
+          </p>
+          <div class="btn-row">
+            <a href="/" class="btn-outline" style="border-color: var(--amber); color: var(--amber)">File a Complaint</a>
+            <button type="button" id="nextCardBtn" class="btn-outline">Next Issue →</button>
+          </div>
+        </div>
+
+        <div class="deck-stage-wrap reveal">
+          <div class="deck-stage" id="deckStage" tabindex="0" role="region" aria-label="Civic issues card deck"></div>
+          <div class="label-upper" style="color: var(--muted)">Drag card or press ← / →</div>
+          <div class="deck-dots" id="deckDots"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. Roster Section -->
+    <section id="roster" class="section">
+      <div class="reveal">
+        <div class="label-upper" style="color: var(--amber)">Operations Roster</div>
+        <div class="roster-list">
+          <div class="roster-row">
+            <div>
+              <div class="roster-name">Aarav Sharma</div>
+              <div class="roster-role">Citizen Lead · Ward 12</div>
+            </div>
+            <div class="label-upper" style="color: var(--ink-2)">Citizen Desk</div>
+          </div>
+          <div class="roster-row">
+            <div>
+              <div class="roster-name">Ramesh Verma</div>
+              <div class="roster-role">Field Engineer · Water Supply</div>
+            </div>
+            <div class="label-upper" style="color: var(--ink-2)">Field Ops</div>
+          </div>
+          <div class="roster-row">
+            <div>
+              <div class="roster-name">Vikram Kulkarni</div>
+              <div class="roster-role">Municipal Nodal Officer</div>
+            </div>
+            <div class="label-upper" style="color: var(--ink-2)">Admin Desk</div>
+          </div>
+          <div class="roster-row">
+            <div>
+              <div class="roster-name">Meera Deshmukh</div>
+              <div class="roster-role">Sanitation &amp; Drain Audit</div>
+            </div>
+            <div class="label-upper" style="color: var(--ink-2)">Ward 04</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6. Dates Table -->
+    <section id="dates" class="section">
+      <div class="reveal">
+        <div class="label-upper" style="color: var(--amber)">Resolution Log</div>
+        <div class="dates-table" id="datesTable">
+          <div class="dates-head label-upper">
+            <div>Ticket / Issue</div>
+            <div>Ward</div>
+            <div>Status</div>
+            <div>SLA Due</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Close Section (Footer) -->
+    <footer class="close-section">
+      <div class="close-top">
+        <div>
+          <h2 class="syne" style="font-size: clamp(24px, 3vw, 40px); letter-spacing: -0.02em; margin: 0 0 8px">
+            Built for transparent cities.
+          </h2>
+          <p style="font-size: 12px; color: var(--muted); margin: 0">
+            Open civic tracking, proof-verified closures, and smart water tanker dispatch.
+          </p>
+        </div>
+        <div class="btn-row">
+          <a href="/" class="btn-outline" style="border-color: var(--amber); color: var(--amber)">Launch Portal</a>
+          <a href="#top" class="btn-outline">Back to Top</a>
+        </div>
+      </div>
+
+      <div class="close-strip">
+        <span>NagarSeva Civic Platform</span>
+        <span>Indore Municipal Pilot</span>
+      </div>
+
+      <div class="close-wordmark" aria-hidden="true">NagarSeva<span>.</span></div>
+    </footer>
+
+    <script>
+      (function () {
+        // Reduced-motion check
+        const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        if (!prefersReduced) {
+          document.documentElement.classList.add('motion-safe');
+        }
+
+        // Build 24 spokes on Ashok/Civic wheel
+        const spokesGroup = document.getElementById('spokes');
+        for (let i = 0; i < 24; i++) {
+          const a = (i * 15 * Math.PI) / 180;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', (100 + 20 * Math.cos(a)).toFixed(2));
+          line.setAttribute('y1', (100 + 20 * Math.sin(a)).toFixed(2));
+          line.setAttribute('x2', (100 + 88 * Math.cos(a)).toFixed(2));
+          line.setAttribute('y2', (100 + 88 * Math.sin(a)).toFixed(2));
+          spokesGroup.appendChild(line);
+        }
+
+        // Scroll-driven Portal & Orbit Animations (reversible, no timers)
+        const portalWrap = document.querySelector('.portal-wrap');
+        const panelLeft = document.getElementById('panelLeft');
+        const panelRight = document.getElementById('panelRight');
+        const chakra = document.getElementById('chakra');
+        const duotone = document.getElementById('duotone');
+        const dotAmber = document.getElementById('dotAmber');
+        const dotTeal = document.getElementById('dotTeal');
+        const wordmark = document.getElementById('wordmark');
+        const wmLeft = document.getElementById('wmLeft');
+        const wmRight = document.getElementById('wmRight');
+        const orbitImg = document.getElementById('orbitImg');
+
+        function updateScrollAnimations() {
+          if (prefersReduced) return;
+          const rect = portalWrap.getBoundingClientRect();
+          const scrollable = Math.max(1, portalWrap.offsetHeight - window.innerHeight);
+          const p = Math.min(1, Math.max(0, -rect.top / scrollable));
+
+          // Panels translate outward past their own width (105%)
+          panelLeft.style.transform = `translate3d(${(-p * 105).toFixed(2)}%, 0, 0)`;
+          panelRight.style.transform = `translate3d(${(p * 105).toFixed(2)}%, 0, 0)`;
+
+          // Image scales 1.1 -> 1.0
+          chakra.style.transform = `scale(${(1.1 - p * 0.1).toFixed(4)})`;
+
+          // Duotone overlay 0 -> 0.3
+          duotone.style.opacity = (p * 0.3).toFixed(3);
+
+          // Accent dots travel to opposite corners
+          const dx = p * (window.innerWidth * 0.42);
+          const dy = p * (window.innerHeight * 0.4);
+          dotAmber.style.transform = `translate3d(${-dx}px, ${-dy}px, 0)`;
+          dotTeal.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+
+          // Wordmark scales up 25%, tightens letter-spacing, spans shift +-50% of half width
+          const wmScale = 1 + p * 0.25;
+          wordmark.style.transform = `scale(${wmScale.toFixed(3)})`;
+          wordmark.style.letterSpacing = `${(-0.02 - p * 0.015).toFixed(4)}em`;
+          wmLeft.style.transform = `translate3d(${(-p * 50).toFixed(2)}%, 0, 0)`;
+          wmRight.style.transform = `translate3d(${(p * 50).toFixed(2)}%, 0, 0)`;
+
+          // Statement circular emblem drift & rotate
+          const sy = window.scrollY;
+          orbitImg.style.transform = `translate3d(0, ${(sy * 0.04).toFixed(1)}px, 0) rotate(${(sy * 0.05).toFixed(1)}deg)`;
+        }
+
+        let ticking = false;
+        window.addEventListener(
+          'scroll',
+          () => {
+            if (!ticking) {
+              requestAnimationFrame(() => {
+                updateScrollAnimations();
+                ticking = false;
+              });
+              ticking = true;
+            }
+          },
+          { passive: true }
+        );
+        updateScrollAnimations();
+
+        // Entry reveals fire once
+        const io = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((en) => {
+              if (en.isIntersecting) {
+                en.target.classList.add('is-visible');
+                io.unobserve(en.target);
+              }
+            });
+          },
+          { threshold: 0.12 }
+        );
+        document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+        // Throwable Card Deck + Real Data Loader
+        const fallbackIssues = [
+          { ticket_id: 'NS-IND-2612-A4F91B', title: 'Main water pipeline burst near Rajwada Chowk', ward_name: 'Ward 12', status: 'in_progress', sla_due_at: '2026-12-20' },
+          { ticket_id: 'NS-IND-2612-B8C204', title: 'Blocked storm drain overflowing at Bhagirathpura', ward_name: 'Ward 04', status: 'assigned', sla_due_at: '2026-12-21' },
+          { ticket_id: 'NS-IND-2612-C19E72', title: 'Streetlight outage along Vijay Nagar Square', ward_name: 'Ward 03', status: 'citizen_verification', sla_due_at: '2026-12-19' },
+          { ticket_id: 'NS-IND-2612-D71A09', title: 'Garbage collection delay near Palasia market', ward_name: 'Ward 07', status: 'resolved', sla_due_at: '2026-12-18' },
+        ];
+
+        let cardsData = fallbackIssues;
+        let activeIdx = 0;
+        const deckStage = document.getElementById('deckStage');
+        const deckDots = document.getElementById('deckDots');
+        const datesTable = document.getElementById('datesTable');
+
+        function renderDates(list) {
+          datesTable.querySelectorAll('.dates-row').forEach((n) => n.remove());
+          list.slice(0, 5).forEach((item) => {
+            const row = document.createElement('div');
+            row.className = 'dates-row';
+            row.innerHTML = `
+              <div class="dates-col-1">${item.ticket_id}</div>
+              <div class="dates-col-meta">${item.ward_name || 'Indore'}</div>
+              <div class="dates-col-meta" style="text-transform: uppercase">${String(item.status).replace(/_/g, ' ')}</div>
+              <div class="dates-col-meta">${String(item.sla_due_at || '').slice(0, 10)}</div>
+            `;
+            datesTable.appendChild(row);
+          });
+        }
+
+        function renderDeck() {
+          deckStage.innerHTML = '';
+          deckDots.innerHTML = '';
+          const total = cardsData.length;
+
+          cardsData.forEach((_, idx) => {
+            const dot = document.createElement('button');
+            dot.type = 'button';
+            dot.className = 'deck-dot';
+            dot.setAttribute('aria-label', 'Issue ' + (idx + 1));
+            dot.setAttribute('aria-current', idx === activeIdx ? 'true' : 'false');
+            dot.addEventListener('click', () => {
+              activeIdx = idx;
+              renderDeck();
+            });
+            deckDots.appendChild(dot);
+          });
+
+          // Render back-to-front so activeIdx is on top
+          for (let offset = Math.min(3, total - 1); offset >= 0; offset--) {
+            const idx = (activeIdx + offset) % total;
+            const item = cardsData[idx];
+            const card = document.createElement('article');
+            card.className = 'deck-card';
+            const rot = offset === 0 ? 0 : (offset % 2 === 1 ? -2.4 : 2.2) * offset;
+            const scale = 1 - offset * 0.04;
+            const ty = offset * 8;
+            card.style.transform = `translate3d(0, ${ty}px, 0) scale(${scale}) rotate(${rot}deg)`;
+            card.style.zIndex = String(total - offset);
+            card.innerHTML = `
+              <div>
+                <div class="deck-card-id label-upper">${item.ticket_id}</div>
+                <h3 class="deck-card-title">${item.title}</h3>
+              </div>
+              <div class="deck-card-meta">
+                <span>${item.ward_name || 'Indore'}</span>
+                <span style="text-transform: uppercase">${String(item.status).replace(/_/g, ' ')}</span>
+              </div>
+            `;
+
+            if (offset === 0) {
+              let startX = 0;
+              let dx = 0;
+              let dragging = false;
+
+              card.addEventListener('pointerdown', (e) => {
+                dragging = true;
+                startX = e.clientX;
+                dx = 0;
+                card.classList.add('is-dragging');
+                card.setPointerCapture(e.pointerId);
+              });
+
+              card.addEventListener('pointermove', (e) => {
+                if (!dragging) return;
+                dx = e.clientX - startX;
+                const rotDrag = (dx / 18).toFixed(2);
+                card.style.transform = `translate3d(${dx}px, 0, 0) scale(1.02) rotate(${rotDrag}deg)`;
+              });
+
+              const onRelease = () => {
+                if (!dragging) return;
+                dragging = false;
+                card.classList.remove('is-dragging');
+                const w = deckStage.clientWidth || 340;
+                if (Math.abs(dx) > w * 0.1) {
+                  const dir = dx > 0 ? 1 : -1;
+                  card.style.transform = `translate3d(${dir * w * 1.15}px, -24px, 0) rotate(${dir * 18}deg)`;
+                  card.style.opacity = '0';
+                  setTimeout(() => {
+                    activeIdx = (activeIdx + 1) % total;
+                    renderDeck();
+                  }, 180);
+                } else {
+                  card.style.transform = 'translate3d(0, 0, 0) scale(1) rotate(0deg)';
+                }
+              };
+
+              card.addEventListener('pointerup', onRelease);
+              card.addEventListener('pointercancel', onRelease);
+            }
+
+            deckStage.appendChild(card);
+          }
+        }
+
+        document.getElementById('nextCardBtn').addEventListener('click', () => {
+          activeIdx = (activeIdx + 1) % cardsData.length;
+          renderDeck();
+        });
+
+        deckStage.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowRight') {
+            activeIdx = (activeIdx + 1) % cardsData.length;
+            renderDeck();
+          } else if (e.key === 'ArrowLeft') {
+            activeIdx = (activeIdx - 1 + cardsData.length) % cardsData.length;
+            renderDeck();
+          }
+        });
+
+        renderDeck();
+        renderDates(fallbackIssues);
+
+        // Fetch real live complaints if backend is reachable
+        fetch('/api/v1/complaints?sort=priority&limit=5')
+          .then((r) => (r.ok ? r.json() : null))
+          .then((data) => {
+            if (data && Array.isArray(data.items) && data.items.length > 0) {
+              cardsData = data.items;
+              activeIdx = 0;
+              renderDeck();
+              renderDates(data.items);
+            }
+          })
+          .catch(() => {});
+      })();
+    </script>
+  </body>
+</html>
