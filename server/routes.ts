@@ -681,7 +681,7 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
   });
 
   router.post('/auth/demo-login', (req, res) => {
-    if (isProductionEnv()) {
+    if (isProductionEnv() && process.env.AUTO_SEED !== 'true') {
       return res.status(403).json({ error: 'demo_login_disabled_in_production' });
     }
     const username = String(req.body.username || '').trim();

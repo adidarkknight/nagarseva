@@ -204,6 +204,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       setSessions([]);
       return;
     }
+    setSubTab((prev) => (prev === 'auth' ? 'profile' : prev));
     setBioInput(user.bio || '');
     apiFetch<typeof gamification>('/gamification/me')
       .then((g) => {
@@ -554,10 +555,13 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               key={tab.id}
               type="button"
               onClick={() => setSubTab(tab.id as 'profile' | 'leaderboard' | 'auth' | 'ops')}
-              className={`min-h-11 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer transition-colors ${
+              style={
                 subTab === tab.id
-                  ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
-                  : 'bg-slate-50 dark:bg-[#161f33] border-slate-200 dark:border-white/10'
+                  ? { backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }
+                  : { backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)', color: 'var(--text)' }
+              }
+              className={`min-h-10 px-3 rounded-lg text-xs font-bold flex items-center justify-center gap-2 cursor-pointer transition-colors ${
+                subTab === tab.id ? '' : 'border'
               }`}
             >
               <Icon className="w-4 h-4 shrink-0" />
@@ -578,15 +582,36 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       {subTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {!user ? (
-            <div className="lg:col-span-12 surface-card p-6 text-center space-y-3">
-              <div className="text-sm font-semibold">{t('topbar.signin')}</div>
-              <button
-                type="button"
-                onClick={() => setSubTab('auth')}
-                className="min-h-11 px-5 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
-              >
-                {t('topbar.signin')}
-              </button>
+            <div className="lg:col-span-12 surface-card p-6 text-center space-y-4">
+              <div className="mx-auto w-14 h-14 rounded-full border border-[var(--border)] bg-[var(--surface-2)] flex items-center justify-center" style={{ color: 'var(--accent)' }}>
+                <CivicWheelMark size={28} />
+              </div>
+              <div className="space-y-1">
+                <div className="text-base font-bold">{t('profile.tab_profile')}</div>
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  Sign in to view your XP, badges, missions, and civic rank.
+                </p>
+              </div>
+              <div className="flex flex-wrap items-center justify-center gap-2.5">
+                <button
+                  type="button"
+                  onClick={() => setSubTab('auth')}
+                  style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                  className="btn-game px-5 text-sm"
+                >
+                  {t('topbar.signin')}
+                </button>
+                {isDemoMode && (
+                  <button
+                    type="button"
+                    onClick={() => handleDemoSwitch('aarav_civic')}
+                    style={{ borderColor: 'var(--border)', color: 'var(--text)', backgroundColor: 'var(--surface-2)' }}
+                    className="btn-game px-4 border text-sm"
+                  >
+                    Quick Demo Citizen
+                  </button>
+                )}
+              </div>
             </div>
           ) : (
             <>
@@ -665,30 +690,33 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-bold tracking-tight">{user.full_name}</h2>
-                    <div className="text-xs font-mono-tabular text-slate-500 dark:text-slate-400">
+                    <div className="text-xs font-mono-tabular" style={{ color: 'var(--text-muted)' }}>
                       @{user.username} · {user.role} · {user.account_state}
                     </div>
                   </div>
                   <div className="text-right">
-                    <div className="text-2xl font-bold tabular-nums text-teal-600 dark:text-teal-400">
+                    <div className="text-2xl font-bold tabular-nums" style={{ color: 'var(--accent)' }}>
                       {formatNumber(gamification?.points ?? 0)}
                     </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400">{t('profile.points')}</div>
+                    <div className="text-xs font-semibold" style={{ color: 'var(--text-muted)' }}>{t('profile.points')}</div>
                   </div>
                 </div>
 
-                <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161f33] p-3.5 space-y-2">
+                <div
+                  style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}
+                  className="rounded-xl border p-3.5 space-y-2"
+                >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-xs font-semibold flex items-center gap-1.5 text-slate-700 dark:text-slate-200">
-                      <ShieldCheck className="w-4 h-4 text-teal-600 dark:text-teal-400" />
+                    <span className="text-xs font-bold flex items-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4" style={{ color: 'var(--success)' }} />
                       {t('auth.level_title')}
                     </span>
-                    <span className="text-xs font-bold text-teal-700 dark:text-teal-300">
+                    <span className="text-xs font-bold" style={{ color: 'var(--accent)' }}>
                       {t(`auth.level_${effectiveLevel}`)}
                     </span>
                   </div>
                   {authInfo?.permissions && authInfo.permissions.length > 0 && (
-                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400 leading-relaxed">
+                    <div className="text-[11px] font-mono-tabular leading-relaxed" style={{ color: 'var(--text-muted)' }}>
                       {authInfo.permissions.join(' · ')}
                     </div>
                   )}
@@ -699,7 +727,9 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                     type="text"
                     value={bioInput}
                     onChange={(e) => setBioInput(e.target.value)}
-                    className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-sm"
+                    placeholder="Short civic bio..."
+                    style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)', color: 'var(--text)' }}
+                    className="w-full min-h-10 px-3 rounded-lg border text-sm"
                   />
                   <button
                     type="button"
@@ -707,7 +737,8 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                       await apiFetch('/users/me', { method: 'PATCH', body: JSON.stringify({ bio: bioInput }) });
                       onNotify(t('common.save'));
                     }}
-                    className="min-h-9 px-4 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer"
+                    style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                    className="min-h-9 px-4 rounded-lg text-xs font-bold cursor-pointer"
                   >
                     {t('common.save')}
                   </button>
