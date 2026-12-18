@@ -149,3 +149,11 @@
 - Created `src/lib/sound.ts` (Web Audio API synthesizer: `playTap`, `playPop`, `playChime`, `playLevelUp`, `playSosWarning`, `navigator.vibrate`, first-tap audio unlock, `prefers-reduced-motion` respect) and wired it into `App.tsx`, `FileComplaintWizard.tsx`, `ComplaintsView.tsx`, and `ProfileAndGamificationView.tsx` (with Sound On/Off toggle).
 - Added flat `profile.sound_on` and `profile.sound_off` keys to all 8 locale JSON files (`en`, `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa`).
 - Verified `npm run lint` (`0` errors), `npm test` (7/7 suites, 29/29 tests passing), `npm run build` (`vite build` 2.47s), and Playwright Chromium at `360px`, `768px`, and `1440px` across `en`, `hi`, and `ta` (`0` console errors, `0` horizontal overflow, screenshots saved in `docs/ui-review/`).
+
+
+---
+
+## Update #18 — Refined UI Stage 1 (Ivory/Navy Palette, Jali/24-Spoke Motif, Bhumi-Setu Weather+AQI, Split Login)
+- Updated `src/index.css` & `src/components/ui/GameUI.tsx`: warm ivory `#F6F3EC` / deep ink `#0C1A24` surfaces, `#0F2A43` navy, `#0E7C86` teal, `#E8962E` saffron, muted same-hue feature tiles (`#B45F06`, `#0B5C8A`, `#1F6B4A`, `#B3261E`, `#0E6B73`), 4% `.jali-bg` pattern, and 24-spoke `CivicWheelMark` SVG.
+- Rebuilt `HomeView.tsx`: greeting row with `CivicWheelMark`, dark-navy Bhumi-Setu Weather+AQI card (5-day row, AQI chip + health tip, rule-based warning strip, expandable humidity/wind details), muted CTA + 4 tiles, and tabbed `My ward` | `City notices` | `Top citizens` panel (no Sign In button inside).
+- Updated `ProfileAndGamificationView.tsx` Login into laptop split layout (left: `CivicWheelMark`, `.jali-bg`, 3 real public numbers; right: 3-role card).

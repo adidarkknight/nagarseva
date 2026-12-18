@@ -1,6 +1,34 @@
 import React from 'react';
 import { AlertCircle, Crown, Loader2, RefreshCw } from 'lucide-react';
 
+export const CivicWheelMark: React.FC<{ size?: number; className?: string }> = ({
+  size = 28,
+  className = '',
+}) => {
+  const spokes = Array.from({ length: 24 }).map((_, i) => {
+    const angle = (i * 15 * Math.PI) / 180;
+    const x1 = 24 + 5 * Math.cos(angle);
+    const y1 = 24 + 5 * Math.sin(angle);
+    const x2 = 24 + 19 * Math.cos(angle);
+    const y2 = 24 + 19 * Math.sin(angle);
+    return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="currentColor" strokeWidth="1.35" />;
+  });
+  return (
+    <svg
+      width={size}
+      height={size}
+      viewBox="0 0 48 48"
+      fill="none"
+      aria-hidden="true"
+      className={className}
+    >
+      <circle cx="24" cy="24" r="20" stroke="currentColor" strokeWidth="2.4" />
+      <circle cx="24" cy="24" r="4.5" stroke="currentColor" strokeWidth="2" />
+      {spokes}
+    </svg>
+  );
+};
+
 export type GameButtonVariant =
   | 'role'
   | 'report'
@@ -25,42 +53,42 @@ const VARIANT_STYLES: Record<GameButtonVariant, React.CSSProperties> = {
     color: 'var(--ns-role-accent-text)',
   },
   report: {
-    backgroundColor: '#D97706',
-    borderBottomColor: '#92400E',
+    background: 'linear-gradient(180deg, #B45F06 0%, #9E5204 100%)',
+    borderBottomColor: '#6E3802',
     color: '#FFFFFF',
   },
   water: {
-    backgroundColor: '#0B79B8',
-    borderBottomColor: '#075380',
+    background: 'linear-gradient(180deg, #0B5C8A 0%, #08496E 100%)',
+    borderBottomColor: '#05314B',
     color: '#FFFFFF',
   },
   sos: {
-    backgroundColor: '#D93025',
-    borderBottomColor: '#991B1B',
+    background: 'linear-gradient(180deg, #B3261E 0%, #921E17 100%)',
+    borderBottomColor: '#66130E',
     color: '#FFFFFF',
   },
   track: {
-    backgroundColor: '#2F8F5B',
-    borderBottomColor: '#1D5E3B',
+    background: 'linear-gradient(180deg, #1F6B4A 0%, #18543A 100%)',
+    borderBottomColor: '#0E3826',
     color: '#FFFFFF',
   },
   rewards: {
-    backgroundColor: '#F4B400',
-    borderBottomColor: '#B48200',
-    color: '#1D2B36',
+    background: 'linear-gradient(180deg, #E8962E 0%, #CE7E1B 100%)',
+    borderBottomColor: '#8F550E',
+    color: '#0F2A43',
   },
   near: {
-    backgroundColor: '#0E7C66',
-    borderBottomColor: '#085445',
+    background: 'linear-gradient(180deg, #0E6B73 0%, #0A545B 100%)',
+    borderBottomColor: '#06383D',
     color: '#FFFFFF',
   },
   neutral: {
     backgroundColor: 'var(--ns-bg-surface)',
     borderBottomColor: 'var(--ns-shadow-hard)',
     color: 'var(--ns-text-primary)',
-    borderTop: '2px solid var(--ns-border-solid)',
-    borderLeft: '2px solid var(--ns-border-solid)',
-    borderRight: '2px solid var(--ns-border-solid)',
+    borderTop: '1px solid var(--ns-border-solid)',
+    borderLeft: '1px solid var(--ns-border-solid)',
+    borderRight: '1px solid var(--ns-border-solid)',
   },
 };
 
@@ -93,8 +121,8 @@ export type TierLevel = 'bronze' | 'silver' | 'gold' | 'diamond';
 
 const TIER_META: Record<TierLevel, { label: string; bg: string; border: string; text: string }> = {
   bronze: { label: 'Bronze', bg: '#FDF3EA', border: '#CD7F32', text: '#7C4312' },
-  silver: { label: 'Silver', bg: '#F2F4F7', border: '#C0C7D0', text: '#334155' },
-  gold: { label: 'Gold', bg: '#FEF9E7', border: '#F4B400', text: '#7D5A00' },
+  silver: { label: 'Silver', bg: '#F2F4F7', border: '#94A3B8', text: '#1E293B' },
+  gold: { label: 'Gold', bg: '#FEF9E7', border: '#E8962E', text: '#7A4C07' },
   diamond: { label: 'Diamond', bg: '#ECFEFF', border: '#06B6D4', text: '#0E7490' },
 };
 
@@ -103,9 +131,9 @@ export const TierBadge: React.FC<{ tier: TierLevel; compact?: boolean }> = ({ ti
   return (
     <span
       style={{ backgroundColor: m.bg, borderColor: m.border, color: m.text }}
-      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border-2 text-[11px] font-bold uppercase tracking-wide font-display shrink-0"
+      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-bold uppercase tracking-wide shrink-0"
     >
-      <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+      <svg width="11" height="11" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
         <path d="M12 2L19 7V15L12 22L5 15V7L12 2Z" />
       </svg>
       {!compact && <span>{m.label}</span>}
@@ -116,30 +144,27 @@ export const TierBadge: React.FC<{ tier: TierLevel; compact?: boolean }> = ({ ti
 export const RankMedal: React.FC<{ rank: number }> = ({ rank }) => {
   if (rank === 1) {
     return (
-      <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#F4B400] border-2 border-[#B48200] text-[#1D2B36] font-display font-bold text-sm shrink-0">
+      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#E8962E] border border-[#9E5F11] text-[#0F2A43] font-num font-bold text-sm shrink-0">
         <Crown className="w-4 h-4" />
       </span>
     );
   }
   if (rank === 2) {
     return (
-      <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#C0C7D0] border-2 border-[#64748B] text-[#1D2B36] font-display font-bold text-sm shrink-0">
+      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#C0C7D0] border border-[#64748B] text-[#0F2A43] font-num font-bold text-sm shrink-0">
         2
       </span>
     );
   }
   if (rank === 3) {
     return (
-      <span className="inline-flex items-center justify-center w-8 h-8 rounded-xl bg-[#CD7F32] border-2 border-[#7C4312] text-white font-display font-bold text-sm shrink-0">
+      <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#CD7F32] border border-[#7C4312] text-white font-num font-bold text-sm shrink-0">
         3
       </span>
     );
   }
   return (
-    <span
-      style={{ backgroundColor: 'var(--ns-bg-elevated)', borderColor: 'var(--ns-border-solid)' }}
-      className="inline-flex items-center justify-center w-8 h-8 rounded-xl border-2 font-display font-bold text-sm shrink-0"
-    >
+    <span className="inline-flex items-center justify-center w-8 h-8 rounded-lg border border-[#38BDF8] bg-[#0B2239] text-[#7DD3FC] font-num font-bold text-sm shrink-0">
       {rank}
     </span>
   );
@@ -162,8 +187,10 @@ export const EmptyState: React.FC<{
   onAction?: () => void;
   icon?: React.ReactNode;
 }> = ({ title, actionLabel, onAction, icon }) => (
-  <div className="surface-card p-6 text-center space-y-3">
-    {icon && <div className="mx-auto w-10 h-10 rounded-xl flex items-center justify-center bg-[var(--ns-bg-elevated)]">{icon}</div>}
+  <div className="surface-card jali-bg p-6 text-center space-y-3">
+    <div className="mx-auto w-11 h-11 rounded-xl flex items-center justify-center bg-[var(--ns-bg-elevated)] border border-[var(--ns-border-solid)] text-[var(--ns-role-accent)]">
+      {icon ?? <CivicWheelMark size={24} />}
+    </div>
     <p className="text-sm font-semibold text-[var(--ns-text-muted)]">{title}</p>
     {actionLabel && onAction && (
       <GameButton variant="role" onClick={onAction}>
@@ -178,7 +205,7 @@ export const ErrorBanner: React.FC<{ message: string; retryLabel?: string; onRet
   retryLabel = 'Retry',
   onRetry,
 }) => (
-  <div className="rounded-xl border-2 border-[#D93025] bg-[#FEE2E2] dark:bg-[#3B1212] text-[#991B1B] dark:text-[#FCA5A5] p-3 flex items-center justify-between gap-3">
+  <div className="rounded-xl border border-[#B3261E] bg-[#FEE2E2] dark:bg-[#3B1212] text-[#991B1B] dark:text-[#FCA5A5] p-3 flex items-center justify-between gap-3">
     <div className="flex items-center gap-2 min-w-0 text-xs font-semibold">
       <AlertCircle className="w-4 h-4 shrink-0" />
       <span className="truncate">{message}</span>
@@ -187,7 +214,7 @@ export const ErrorBanner: React.FC<{ message: string; retryLabel?: string; onRet
       <button
         type="button"
         onClick={onRetry}
-        className="shrink-0 min-h-9 px-3 rounded-lg bg-[#D93025] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+        className="shrink-0 min-h-9 px-3 rounded-lg bg-[#B3261E] text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
       >
         <RefreshCw className="w-3.5 h-3.5" />
         {retryLabel}
@@ -198,7 +225,7 @@ export const ErrorBanner: React.FC<{ message: string; retryLabel?: string; onRet
 
 export const ConfettiBurst: React.FC<{ active: boolean }> = ({ active }) => {
   if (!active) return null;
-  const pieces = ['#F4B400', '#0E7C66', '#0B79B8', '#D97706', '#06B6D4', '#2F8F5B'];
+  const pieces = ['#E8962E', '#0E7C86', '#0B5C8A', '#1F6B4A', '#38BDF8', '#C0C7D0'];
   return (
     <div className="pointer-events-none fixed inset-0 z-[70] overflow-hidden" aria-hidden="true">
       {Array.from({ length: 24 }).map((_, i) => (

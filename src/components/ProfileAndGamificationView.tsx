@@ -6,7 +6,7 @@ import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { OperationsConsole } from './OperationsConsole';
 import type { AppTab } from './HomeView';
-import { ConfettiBurst, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
+import { CivicWheelMark, ConfettiBurst, RankMedal, TierBadge, type TierLevel } from './ui/GameUI';
 
 function getTierFromPoints(pts: number): TierLevel {
   if (pts >= 1000) return 'diamond';
@@ -130,6 +130,13 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   const [leaderPeriod, setLeaderPeriod] = useState<'monthly' | 'all_time'>('monthly');
   const [confettiActive, setConfettiActive] = useState(false);
   const [soundOn, setSoundOn] = useState<boolean>(() => isSoundEnabled());
+  const [publicStats, setPublicStats] = useState<{ totals: { total: number; resolved: number }; slaCompliancePct: number } | null>(null);
+
+  useEffect(() => {
+    apiFetch<{ totals: { total: number; resolved: number }; slaCompliancePct: number }>('/civic/stats/public')
+      .then(setPublicStats)
+      .catch(() => {});
+  }, []);
   const [leaderboard, setLeaderboard] = useState<
     Array<{ id: string; username: string; full_name: string; points: number; rank: number; monthlyTitleKey: string | null }>
   >([]);
@@ -939,10 +946,34 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       )}
 
       {subTab === 'auth' && (
-        <div className="max-w-lg mx-auto w-full">
+        <div className="max-w-4xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
+          {/* Laptop Left Split Panel: Civic Mark + Jali Pattern + 3 Real Public Numbers */}
+          <div className="hidden lg:flex lg:col-span-5 rounded-2xl bg-[#0F2A43] text-white border border-[#24486B] p-6 flex-col justify-between jali-bg">
+            <div className="space-y-3">
+              <div className="w-12 h-12 rounded-xl bg-white/10 border border-white/15 flex items-center justify-center text-[#E8962E]">
+                <CivicWheelMark size={30} />
+              </div>
+              <h2 className="text-xl font-bold">{t('app.name')}</h2>
+            </div>
+            <div className="grid grid-cols-1 gap-2.5">
+              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_submitted')}</span>
+                <span className="font-num text-2xl font-bold">{formatNumber(publicStats?.totals.total ?? 0)}</span>
+              </div>
+              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_resolved')}</span>
+                <span className="font-num text-2xl font-bold text-[#6EE7B7]">{formatNumber(publicStats?.totals.resolved ?? 0)}</span>
+              </div>
+              <div className="rounded-xl bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#BFD3E6]">{t('home.kpi_sla')}</span>
+                <span className="font-num text-2xl font-bold text-[#E8962E]">{formatNumber(publicStats?.slaCompliancePct ?? 0)}%</span>
+              </div>
+            </div>
+          </div>
+
           <div
             data-role={authPortal}
-            className={`surface-card p-5 space-y-4 ${
+            className={`lg:col-span-7 surface-card p-5 space-y-4 ${
               authPortal === 'worker' ? 'bg-[#1C1917] text-[#FAFAF9] border-[#443C36]' : ''
             }`}
           >
@@ -950,8 +981,8 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'citizen', label: t('auth.citizen'), bg: '#0E7C66', edge: '#085445', fg: '#FFFFFF' },
-                  { id: 'worker', label: t('auth.worker'), bg: '#F59E0B', edge: '#B45309', fg: '#1C1917' },
+                  { id: 'citizen', label: t('auth.citizen'), bg: '#0E7C86', edge: '#08555C', fg: '#FFFFFF' },
+                  { id: 'worker', label: t('auth.worker'), bg: '#B45F06', edge: '#7C4003', fg: '#FFFFFF' },
                   { id: 'admin', label: t('auth.admin'), bg: '#7A1F3D', edge: '#4E1125', fg: '#FFFFFF' },
                 ] as const
               ).map((p) => {

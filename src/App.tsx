@@ -35,6 +35,7 @@ import { ProfileAndGamificationView } from './components/ProfileAndGamificationV
 import { SosDrawer } from './components/SosDrawer';
 import { AiAssistantDrawer } from './components/AiAssistantDrawer';
 import { ErrorBoundary } from './components/ui/ErrorBoundary';
+import { CivicWheelMark } from './components/ui/GameUI';
 import { playSosWarning, playTap, unlockAudio } from './lib/sound';
 
 function readInitialDark(): boolean {
@@ -236,7 +237,7 @@ const ShellInner: React.FC = () => {
         <header
           style={{
             backgroundColor: 'var(--ns-bg-surface)',
-            borderBottom: '2px solid var(--ns-border-solid)',
+            borderBottom: '1px solid var(--ns-border-solid)',
           }}
           className="shrink-0 h-14 px-3 sm:px-5 flex items-center justify-between gap-2 z-20"
         >
@@ -246,7 +247,7 @@ const ShellInner: React.FC = () => {
                 type="button"
                 onClick={toggleSidebar}
                 aria-label={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
-                className="hidden lg:inline-flex min-w-10 min-h-10 rounded-xl border-2 border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] items-center justify-center cursor-pointer"
+                className="hidden lg:inline-flex min-w-10 min-h-10 rounded-xl border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] items-center justify-center cursor-pointer"
               >
                 {sidebarCollapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
               </button>
@@ -254,14 +255,15 @@ const ShellInner: React.FC = () => {
             <button
               type="button"
               onClick={() => setActiveTab('home')}
-              className="flex items-center gap-2.5 min-w-0 min-h-11 cursor-pointer"
+              className="flex items-center gap-2 min-w-0 min-h-11 cursor-pointer"
             >
-              <img
-                src="/src/assets/images/civic_emblem_seal_1797506914757.jpg"
-                alt={t('app.name')}
-                className="w-8 h-8 rounded-lg object-cover border-2 border-[var(--ns-border-solid)] shrink-0"
-              />
-              <span className="font-display text-lg sm:text-xl font-bold tracking-tight truncate">
+              <span
+                style={{ color: 'var(--ns-role-accent)' }}
+                className="w-8 h-8 rounded-lg border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] flex items-center justify-center shrink-0"
+              >
+                <CivicWheelMark size={22} />
+              </span>
+              <span className="text-base sm:text-lg font-bold tracking-tight truncate">
                 {t('app.name')}
               </span>
             </button>
@@ -309,7 +311,7 @@ const ShellInner: React.FC = () => {
                 playSosWarning();
                 setSosOpen(true);
               }}
-              className="min-h-10 px-3 rounded-xl bg-[#D93025] border-b-4 border-[#991B1B] active:translate-y-[2px] active:border-b-2 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
+              className="min-h-10 px-3 rounded-xl bg-[#B3261E] border-b-4 border-[#66130E] active:translate-y-[2px] active:border-b-2 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
             >
               <ShieldAlert className="w-3.5 h-3.5" />
               <span>{t('topbar.sos')}</span>
@@ -493,7 +495,7 @@ const ShellInner: React.FC = () => {
                       setActiveTab(tab.id);
                     }}
                     aria-label={t(tab.key)}
-                    className="-mt-5 w-14 h-14 rounded-2xl bg-[#D97706] border-b-4 border-[#92400E] active:translate-y-[2px] active:border-b-2 text-white flex flex-col items-center justify-center shadow-md cursor-pointer"
+                    className="-mt-5 w-14 h-14 rounded-2xl bg-[#B45F06] border-b-4 border-[#6E3802] active:translate-y-[2px] active:border-b-2 text-white flex flex-col items-center justify-center shadow-md cursor-pointer"
                   >
                     <Icon className="w-6 h-6" />
                     <span className="text-[10px] font-bold leading-none mt-0.5">+ {t(tab.key)}</span>
@@ -519,15 +521,15 @@ const ShellInner: React.FC = () => {
           })}
         </nav>
 
-        {/* Floating AI Mic Orb (Closed by default, teal & deep-blue) */}
+        {/* Floating AI Mic Orb (Closed by default, deep-blue & teal) */}
         <button
           type="button"
           onClick={() => setAiOpen(true)}
           aria-label={t('topbar.ai')}
           style={{
-            backgroundColor: '#0E7C66',
-            borderBottom: '4px solid #0B5380',
-            boxShadow: '0 4px 0 0 #083B5C',
+            background: 'linear-gradient(135deg, #0B5C8A 0%, #0E7C86 100%)',
+            borderBottom: '4px solid #06383D',
+            boxShadow: '0 4px 0 0 #05263A',
           }}
           className={`${
             phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'
