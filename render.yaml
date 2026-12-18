@@ -1,0 +1,54 @@
+databases:
+  - name: nagarseva-db
+    plan: free
+    databaseName: nagarseva
+    user: nagarseva
+
+services:
+  - type: web
+    name: nagarseva-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENV
+        value: production
+      - key: AUTO_SEED
+        value: "false"
+      - key: DATABASE_PATH
+        value: /tmp/nagarseva.db
+      - key: DATABASE_URL
+        fromDatabase:
+          name: nagarseva-db
+          property: connectionString
+      - key: SECRET_KEY
+        generateValue: true
+      - key: KYC_ENCRYPTION_KEY
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://nagarseva-web.onrender.com
+      - key: CLIENT_URL
+        value: https://nagarseva-web.onrender.com
+      - key: OSRM_ENABLED
+        value: "true"
+      - key: OSRM_URL
+        value: https://router.project-osrm.org
+      - key: AGRI_LIVE_SYNC
+        value: "true"
+
+  - type: web
+    name: nagarseva-web
+    runtime: static
+    buildCommand: npm ci && npm run build
+    staticPublishPath: ./dist
+    envVars:
+      - key: VITE_API_URL
+        value: https://nagarseva-api.onrender.com
+    routes:
+      - type: rewrite
+        source: /*
+        destination: /index.html

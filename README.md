@@ -1,30 +1,71 @@
 # NagarSeva — Civic Services & Water Crisis Platform
 
-Citizen-first municipal grievance redressal, proof-verified resolution, smart water tanker batching, Water Crisis Index (WCI) mapping, 8-language localization (`en`, `hi`, `mr`, `ta`, `te`, `bn`, `gu`, `pa`), AI civic assistant, and IVR/SMS gateway.
+NagarSeva is an 8-language civic governance, complaint resolution, proof-based closure, and smart water tanker pooling platform.
 
-## Prerequisites
-- **Node.js `v22+`** (uses built-in `node:sqlite`)
-- **npm `10+`** (or Docker + Docker Compose)
+## Tech Stack
+- **Frontend**: React 19, Vite 8, TypeScript, Tailwind CSS v4, Leaflet, Recharts, `vite-plugin-pwa`
+- **Backend**: Node.js (`>=22.0.0`), Express 4, TypeScript (`tsx`), `ws` (WebSockets), `@google/genai`
+- **Database**: SQLite (`node:sqlite` WAL mode) + PostgreSQL (`pg`, `database/schema.sql`, `database/seed.sql`)
 
-## Quick Start (Local Demo Mode)
+---
+
+## Local Setup (Under 5 Minutes)
+
 ```bash
 npm install
-cp .env.example .env   # On Windows PowerShell: Copy-Item .env.example .env
-npm run seed           # Seeds synthetic wards, categories, demo accounts, tankers & WCI
-npm run dev            # Starts Express API + WebSocket gateway + Vite frontend on http://localhost:3000
+cp .env.example .env
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
+Open `http://localhost:3000`.
 
-## Verification & Utility Commands
+### Test Logins (Prototype Seed)
+- **Citizen**: `aarav_civic` / `NagarSeva@2026`
+- **Field Worker**: `ramesh_water` / `NagarSeva@2026`
+- **Admin / Officer**: `admin_vikram` / `NagarSeva@2026`
+
+---
+
+## Key Environment Variables
+
+| Variable | Required in Prod | Description |
+|---|---|---|
+| `NODE_ENV` / `ENV` | Yes (`production`) | Enables production security gates & secure cookies |
+| `PORT` | Render-managed | Port bound on `0.0.0.0` (default `3000`) |
+| `SECRET_KEY` | Yes (`>=32` chars) | JWT signing secret (auto-generated in `render.yaml`) |
+| `KYC_ENCRYPTION_KEY` | Yes (`>=32` chars) | AES-256-GCM PII/KYC key (auto-generated in `render.yaml`) |
+| `DATABASE_URL` | Render Postgres | PostgreSQL connection string (SSL auto-enabled on Render) |
+| `CORS_ORIGIN` / `CLIENT_URL` | Yes | Deployed frontend origin (e.g. `https://nagarseva-web.onrender.com`) |
+| `VITE_API_URL` | Yes (Static Site) | Deployed backend origin (e.g. `https://nagarseva-api.onrender.com`) |
+| `AUTO_SEED` | `false` in prod | Disables demo auto-seed on startup |
+
+See [`.env.example`](.env.example) for optional adapters (`GEMINI_API_KEY`, `OSRM_URL`, `DIGILOCKER_*`, `MSG91_AUTH_KEY`, `S3_*`).
+
+---
+
+## Deploy on Render
+
+### Option A: Render Blueprint (Recommended)
+1. Push this repository to GitHub (`main`).
+2. In Render Dashboard, click **New + -> Blueprint**, select `anshikachouhan321/Nagar-seva-`, and click **Apply**.
+3. Render provisions `nagarseva-db` (Postgres), `nagarseva-api` (Node Web Service with `/health`), and `nagarseva-web` (Static Site with `/* -> /index.html` SPA rewrite).
+4. Once `nagarseva-api` is live, open its **Shell** and run:
+   ```bash
+   npm run db:migrate
+   npm run db:seed
+   ```
+5. Verify `CORS_ORIGIN` / `CLIENT_URL` on `nagarseva-api` and `VITE_API_URL` on `nagarseva-web` match the live `.onrender.com` URLs.
+
+### Option B: Manual Render Setup
+1. **PostgreSQL**: Create a free Render PostgreSQL instance and copy its Internal Database URL.
+2. **Backend Web Service**: Runtime `Node`, Build `npm ci && npm run build`, Start `npm start`, Health Check `/health`, set `NODE_ENV=production`, `DATABASE_URL`, `SECRET_KEY`, `KYC_ENCRYPTION_KEY`, `CORS_ORIGIN`, `CLIENT_URL`, `AUTO_SEED=false`.
+3. **Frontend Static Site**: Build `npm ci && npm run build`, Publish Directory `dist`, Rewrite `/* -> /index.html`, set `VITE_API_URL` to your backend URL.
+
+---
+
+## Verification & Scripts
 - `npm run lint` — TypeScript check (`tsc --noEmit`)
-- `npm test` — Backend security, WebSocket, KYC/SMS, webhook, jobs & feature test suites
-- `npm run test:e2e` — Playwright E2E suite across mobile (`360px`) & desktop (`1440px`)
-- `npm run build` — Production Vite bundle
-- `npm run ivr-sim` — Local 1800 IVR DTMF simulator walkthrough
-- `npm run backup` — Checksummed SQLite backup
-
-## Documentation
-- **How the Backend Works**: [docs/BACKEND_GUIDE.md](docs/BACKEND_GUIDE.md)
-- **Deployment Guide**: [docs/DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)
-- **Operations Runbook**: [docs/RUNBOOK.md](docs/RUNBOOK.md)
-- **Architecture Decision Record**: [context/ARCHITECTURE_DECISION_RECORD.md](context/ARCHITECTURE_DECISION_RECORD.md)
-- **Component Registry & Gap Register**: [context/COMPONENT_REGISTRY.md](context/COMPONENT_REGISTRY.md) & [context/PROJECT_GAP_REGISTER.md](context/PROJECT_GAP_REGISTER.md)
+- `npm test` — Backend security, RBAC, WebSocket, jobs & API integration suite
+- `npm run build` — Production Vite SPA + PWA build
+- `npm run db:migrate` / `npm run db:seed` — Idempotent DB schema & seed

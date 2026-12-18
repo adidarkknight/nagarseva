@@ -4,6 +4,7 @@ import type { Duplex } from 'node:stream';
 import type { DatabaseSync } from 'node:sqlite';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { verifyJwt } from './crypto';
+import { getAllowedOrigins } from './config';
 import { getDb, nowIso, uuid } from './db';
 import type { UserRole } from './authz';
 
@@ -266,6 +267,9 @@ function verifyActiveUserAndSession(
 function isOriginAllowed(req: http.IncomingMessage): boolean {
   const origin = req.headers.origin;
   if (!origin) return true;
+  const cleanOrigin = origin.replace(/\/+$/, '');
+  const allowed = getAllowedOrigins();
+  if (allowed.includes(cleanOrigin)) return true;
   const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim();
   if (!hostHeader) return true;
   try {

@@ -3,6 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
   "scripts": {
     "dev": "tsx server.ts",
     "start": "node server/scripts/start-prod.mjs",
@@ -11,6 +14,8 @@
     "clean": "node -e \"const fs=require('fs'); for (const p of ['dist','server.js']) fs.rmSync(p,{recursive:true,force:true});\"",
     "lint": "tsc --noEmit",
     "seed": "tsx server/seed.ts",
+    "db:migrate": "tsx server/scripts/db-migrate.ts",
+    "db:seed": "tsx server/scripts/db-seed.ts",
     "generate-dataset": "tsx server/scripts/generate-dataset.ts",
     "backup": "tsx server/scripts/backup-restore.ts backup",
     "ivr-sim": "tsx server/scripts/ivr-sim.ts",
@@ -22,12 +27,14 @@
     "@google/genai": "^2.4.0",
     "@tailwindcss/vite": "^4.3.3",
     "@types/leaflet": "^1.9.23",
+    "@types/pg": "^8.23.1",
     "@types/ws": "^8.18.2",
     "@vitejs/plugin-react": "^6.1.1",
     "dotenv": "^17.2.3",
     "express": "^4.21.2",
     "leaflet": "^1.9.4",
     "lucide-react": "^0.546.0",
+    "pg": "^8.23.1",
     "react": "^19.0.1",
     "react-dom": "^19.0.1",
     "recharts": "^3.11.3",

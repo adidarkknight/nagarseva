@@ -1,6 +1,13 @@
 import { useEffect, useState } from 'react';
 import type { AuthInfo, OfflineComplaintDraft, User } from './types';
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = `${API_ORIGIN}/api/v1`;
+
+export function apiUrl(path: string): string {
+  return `${API_BASE}${path.startsWith('/') ? path : `/${path}`}`;
+}
+
 let memoryToken: string | null = null;
 let inFlightRefresh: Promise<{ token: string; user: User; auth: AuthInfo } | null> | null = null;
 
@@ -39,7 +46,7 @@ export async function refreshAuthSession(): Promise<{ token: string; user: User;
   if (inFlightRefresh) return inFlightRefresh;
   inFlightRefresh = (async () => {
     try {
-      const res = await fetch('/api/v1/auth/refresh', {
+      const res = await fetch(apiUrl('/auth/refresh'), {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -68,7 +75,7 @@ export async function logoutSession(): Promise<void> {
   try {
     const headers: Record<string, string> = { 'Content-Type': 'application/json' };
     if (memoryToken) headers.Authorization = `Bearer ${memoryToken}`;
-    await fetch('/api/v1/auth/logout', {
+    await fetch(apiUrl('/auth/logout'), {
       method: 'POST',
       credentials: 'include',
       headers,
@@ -108,7 +115,7 @@ export async function apiFetch<T = unknown>(
 
   let res: Response;
   try {
-    res = await fetch(`/api/v1${path}`, {
+    res = await fetch(apiUrl(path), {
       ...options,
       signal: controller.signal,
       credentials: 'include',
@@ -271,9 +278,10 @@ export function connectChannelWebSocket(
   })
     .then((res) => {
       if (closed || !res.ticket) return;
-      const proto = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
+      const target = API_ORIGIN ? new URL(API_ORIGIN) : window.location;
+      const proto = target.protocol === 'https:' ? 'wss:' : 'ws:';
       const socket = new WebSocket(
-        `${proto}//${window.location.host}/ws/${channelType}/${encodeURIComponent(id)}?ticket=${encodeURIComponent(res.ticket)}`
+        `${proto}//${target.host}/ws/${channelType}/${encodeURIComponent(id)}?ticket=${encodeURIComponent(res.ticket)}`
       );
       ws = socket;
       socket.onmessage = (evt) => {

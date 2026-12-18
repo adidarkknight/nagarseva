@@ -33,6 +33,20 @@ export function isProductionEnv(env: NodeJS.ProcessEnv = process.env): boolean {
   );
 }
 
+export function getAllowedOrigins(env: NodeJS.ProcessEnv = process.env): string[] {
+  const raw = [env.CORS_ORIGIN, env.CLIENT_URL, env.APP_URL]
+    .filter(Boolean)
+    .join(',');
+  return Array.from(
+    new Set(
+      raw
+        .split(',')
+        .map((s) => s.trim().replace(/\/+$/, ''))
+        .filter(Boolean)
+    )
+  );
+}
+
 function isSecretValid(val: string | undefined): boolean {
   const trimmed = val?.trim();
   if (!trimmed || trimmed.length < 32) return false;

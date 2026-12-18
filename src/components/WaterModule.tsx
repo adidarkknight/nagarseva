@@ -12,7 +12,7 @@ import {
   Sprout,
   Truck,
 } from 'lucide-react';
-import { apiFetch, connectChannelWebSocket } from '../lib/api';
+import { apiFetch, apiUrl, connectChannelWebSocket } from '../lib/api';
 import type { CrisisZone, SavedAddress, TankerOrder, User } from '../lib/types';
 import { useI18n } from '../i18n';
 import { LeafletMap } from './LeafletMap';
@@ -770,7 +770,7 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   {t('water.agri_toggle')}
                 </button>
                 <a
-                  href="/api/v1/water/crisis-zones/export.csv"
+                  href={apiUrl('/water/crisis-zones/export.csv')}
                   className="min-h-9 px-3 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold inline-flex items-center gap-1.5"
                 >
                   <Download className="w-3.5 h-3.5" />
