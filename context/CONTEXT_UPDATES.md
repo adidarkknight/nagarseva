@@ -157,3 +157,11 @@
 - Updated `src/index.css` & `src/components/ui/GameUI.tsx`: warm ivory `#F6F3EC` / deep ink `#0C1A24` surfaces, `#0F2A43` navy, `#0E7C86` teal, `#E8962E` saffron, muted same-hue feature tiles (`#B45F06`, `#0B5C8A`, `#1F6B4A`, `#B3261E`, `#0E6B73`), 4% `.jali-bg` pattern, and 24-spoke `CivicWheelMark` SVG.
 - Rebuilt `HomeView.tsx`: greeting row with `CivicWheelMark`, dark-navy Bhumi-Setu Weather+AQI card (5-day row, AQI chip + health tip, rule-based warning strip, expandable humidity/wind details), muted CTA + 4 tiles, and tabbed `My ward` | `City notices` | `Top citizens` panel (no Sign In button inside).
 - Updated `ProfileAndGamificationView.tsx` Login into laptop split layout (left: `CivicWheelMark`, `.jali-bg`, 3 real public numbers; right: 3-role card).
+
+
+---
+
+## Update #19 — Refined UI Stage 2 (Active Profile Switcher & Complaint-to-Rating Flow)
+- `src/components/ProfileAndGamificationView.tsx`: Added Bhumi-Setu style "Active profile" card (current role + colour + "Switch account" button) and `DEMO_MODE`-gated Switch Account bottom sheet listing Citizen (`aarav_civic`), Worker (`ramesh_water`), and Admin (`admin_vikram`) with instant role/theme/dashboard switching without reload.
+- `src/components/ComplaintsView.tsx`: Added inline Worker "Complete Task & Upload Proof" panel (SLA countdown, camera/file + demo snap, work report, and "Finish" button calling `/operations/worker/proof`) alongside Citizen "Is it fixed?" + 1–5 star rating + reopen flow.
+- Verified `npm run lint`, `npm run build` (`2.98s`), and live E2E flow (`E2E_FLOW_OK NS-IND-2612-780478 citizen_verification resolved`).

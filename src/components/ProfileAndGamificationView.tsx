@@ -226,14 +226,38 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       setSwitcherOpen(false);
       setSubTab('profile');
       onNotify(`@${res.user.username}`);
-      onNavigate?.('home');
-    } catch {
-      // Token expired; send user to that portal's login form
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleDemoSwitch = async (username: string) => {
+    const existing = savedAccounts.find((a) => a.username === username);
+    if (existing) {
+      await handleSwitchAccount(existing);
+      return;
+    }
+    try {
+      const res = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/demo-login', {
+        method: 'POST',
+        body: JSON.stringify({ username }),
+      });
+      setAuthToken(res.token);
+      setSavedAccounts(
+        upsertSavedAccount({
+          id: res.user.id,
+          username: res.user.username,
+          full_name: res.user.full_name,
+          role: res.user.role,
+          token: res.token,
+        })
+      );
+      onUserChange(res.user, res.auth ?? null);
       setSwitcherOpen(false);
-      setAuthPortal(acc.role === 'worker' ? 'worker' : acc.role === 'citizen' ? 'citizen' : 'admin');
-      setLoginId(acc.username);
-      setSubTab('auth');
-      onNotify('Session expired — please sign in again');
+      setSubTab('profile');
+      onNotify(`@${res.user.username}`);
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
     }
   };
 
@@ -597,6 +621,34 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               )}
 
               <div className="lg:col-span-5 surface-card p-5 space-y-4">
+                {isDemoMode && (
+                  <div className="rounded-xl border border-[var(--ns-border-solid)] bg-[var(--ns-bg-elevated)] p-3 flex items-center justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ns-text-muted)' }}>
+                        Active profile
+                      </div>
+                      <div className="text-sm font-bold flex items-center gap-2">
+                        <span
+                          style={{ backgroundColor: 'var(--ns-role-accent)' }}
+                          className="w-2.5 h-2.5 rounded-full shrink-0"
+                        />
+                        <span className="capitalize">{user.role.replace('_', ' ')}</span>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setSwitcherOpen(true)}
+                      style={{
+                        backgroundColor: 'var(--ns-role-accent)',
+                        color: 'var(--ns-role-accent-text)',
+                      }}
+                      className="min-h-9 px-3 rounded-lg text-xs font-bold cursor-pointer shrink-0"
+                    >
+                      Switch account
+                    </button>
+                  </div>
+                )}
+
                 <div className="flex items-center justify-between">
                   <div>
                     <h2 className="text-lg font-bold tracking-tight">{user.full_name}</h2>
@@ -1297,38 +1349,82 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         </div>
       )}
 
-      {/* Instagram-style Account Switcher Bottom Sheet */}
-      {switcherOpen && (
+      {/* Instagram-style Account Switcher Bottom Sheet (DEMO_MODE only) */}
+      {switcherOpen && isDemoMode && (
         <div
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          className="fixed inset-0 z-50 bg-black/60 flex items-end sm:items-center justify-center p-0 sm:p-4"
           onClick={() => setSwitcherOpen(false)}
         >
           <div
-            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-white/10 p-4 space-y-3 shadow-2xl"
+            style={{ backgroundColor: 'var(--ns-bg-surface)', borderColor: 'var(--ns-border-solid)' }}
+            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl border p-4 space-y-3 shadow-2xl"
             onClick={(e) => e.stopPropagation()}
           >
-            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden" />
-            <div className="text-sm font-bold text-center">Switch Account</div>
-            <div className="space-y-2 max-h-64 overflow-y-auto">
-              {savedAccounts.map((acc) => {
-                const active = user?.id === acc.id;
+            <div className="w-10 h-1 rounded-full bg-[var(--ns-border-solid)] mx-auto sm:hidden" />
+            <div className="text-sm font-bold text-center">Switch account</div>
+            <div className="space-y-2 max-h-72 panel-scroll">
+              {[
+                { username: 'aarav_civic', full_name: 'Aarav Sharma', role: 'citizen', color: '#0E7C86' },
+                { username: 'ramesh_water', full_name: 'Ramesh Verma', role: 'worker', color: '#B45F06' },
+                { username: 'admin_vikram', full_name: 'Vikram Kulkarni', role: 'admin', color: '#7A1F3D' },
+              ].map((demo) => {
+                const active = user?.username === demo.username;
                 return (
                   <button
-                    key={acc.id}
+                    key={demo.username}
                     type="button"
-                    onClick={() => handleSwitchAccount(acc)}
-                    className={`w-full min-h-11 px-3 py-2 rounded-xl border flex items-center justify-between text-left cursor-pointer ${
-                      active ? 'border-[#0F3D5E] bg-sky-50/70 dark:bg-sky-950/30' : 'border-slate-200 dark:border-white/10'
-                    }`}
+                    onClick={() => handleDemoSwitch(demo.username)}
+                    style={
+                      active
+                        ? { borderColor: demo.color, backgroundColor: 'var(--ns-bg-elevated)' }
+                        : { borderColor: 'var(--ns-border-solid)' }
+                    }
+                    className="w-full min-h-12 px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-left cursor-pointer"
                   >
-                    <div>
-                      <div className="text-sm font-bold">{acc.full_name}</div>
-                      <div className="text-xs text-slate-500 font-mono-tabular">@{acc.username} · {acc.role}</div>
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span
+                        style={{ backgroundColor: demo.color }}
+                        className="w-9 h-9 rounded-full text-white font-num font-bold text-sm flex items-center justify-center shrink-0"
+                      >
+                        {demo.full_name.split(' ').map((p) => p[0]).join('').slice(0, 2)}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="text-sm font-bold truncate">{demo.full_name}</div>
+                        <div className="text-xs font-mono-tabular truncate" style={{ color: 'var(--ns-text-muted)' }}>
+                          @{demo.username} · {demo.role}
+                        </div>
+                      </div>
                     </div>
-                    {active && <span className="text-[11px] font-bold text-[#138808]">Active</span>}
+                    {active && (
+                      <span style={{ color: demo.color }} className="text-[11px] font-bold shrink-0">
+                        Active
+                      </span>
+                    )}
                   </button>
                 );
               })}
+
+              {savedAccounts
+                .filter((acc) => !['aarav_civic', 'ramesh_water', 'admin_vikram'].includes(acc.username))
+                .map((acc) => {
+                  const active = user?.id === acc.id;
+                  return (
+                    <button
+                      key={acc.id}
+                      type="button"
+                      onClick={() => handleSwitchAccount(acc)}
+                      className="w-full min-h-11 px-3 py-2 rounded-xl border border-[var(--ns-border-solid)] flex items-center justify-between text-left cursor-pointer"
+                    >
+                      <div>
+                        <div className="text-sm font-bold">{acc.full_name}</div>
+                        <div className="text-xs font-mono-tabular" style={{ color: 'var(--ns-text-muted)' }}>
+                          @{acc.username} · {acc.role}
+                        </div>
+                      </div>
+                      {active && <span className="text-[11px] font-bold text-[#1F6B4A]">Active</span>}
+                    </button>
+                  );
+                })}
             </div>
             <button
               type="button"
@@ -1336,7 +1432,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 setSwitcherOpen(false);
                 setSubTab('auth');
               }}
-              className="w-full min-h-11 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              className="w-full min-h-11 rounded-xl border border-dashed border-[var(--ns-border-solid)] text-xs font-bold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               Add account

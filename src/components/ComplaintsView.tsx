@@ -82,6 +82,9 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
   const [detail, setDetail] = useState<ComplaintDetailPayload | null>(null);
   const [stars, setStars] = useState(5);
   const [verifyComment, setVerifyComment] = useState('');
+  const [proofPhotoUrl, setProofPhotoUrl] = useState('');
+  const [workReport, setWorkReport] = useState('');
+  const [finishingTask, setFinishingTask] = useState(false);
   const [myGamif, setMyGamif] = useState<{ points: number; current_streak: number } | null>(null);
 
   const isWorker = user?.role === 'worker';
@@ -207,6 +210,38 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
       setTranslated((prev) => ({ ...prev, [c.id]: res }));
     } catch (e) {
       onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    }
+  };
+
+  const handleWorkerFinish = async () => {
+    if (!detail || !user) return;
+    if (!proofPhotoUrl) {
+      onNotify('Please capture or upload an after-photo first');
+      return;
+    }
+    setFinishingTask(true);
+    try {
+      await apiFetch('/operations/worker/proof', {
+        method: 'POST',
+        body: JSON.stringify({
+          complaintId: detail.complaint.id,
+          photoDataUrl: proofPhotoUrl,
+          lat: detail.complaint.lat,
+          lng: detail.complaint.lng,
+          capturedAt: new Date().toISOString(),
+          deviceInfo: workReport.trim() || 'Field Mobile App',
+        }),
+      });
+      playChime();
+      onNotify('Work finished — sent for citizen confirmation');
+      setProofPhotoUrl('');
+      setWorkReport('');
+      await loadDetail(detail.complaint.id);
+      await loadFeed();
+    } catch (e) {
+      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+    } finally {
+      setFinishingTask(false);
     }
   };
 
@@ -667,6 +702,70 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
                   <div className="text-xs text-slate-500">{detail.proof.ai_advisory_verdict}</div>
                 </div>
               )}
+
+              {/* Worker After-Photo Proof & Finish Panel */}
+              {isWorker &&
+                ['submitted', 'assigned', 'in_progress', 'reopened', 'escalated'].includes(detail.complaint.status) && (
+                  <div className="rounded-xl border border-[#B45F06] bg-[#FDF2E3] dark:bg-[#382208] p-4 space-y-3">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#7C4003] dark:text-[#FCD34D]">
+                        Complete Task &amp; Upload Proof
+                      </span>
+                      <span className="text-xs font-num font-bold text-[#B45F06] dark:text-[#F59E0B]">
+                        SLA: {Math.max(0, Math.round((new Date(detail.complaint.sla_due_at).getTime() - Date.now()) / 3600000))}h left
+                      </span>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <input
+                        type="file"
+                        accept="image/*"
+                        capture="environment"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          const reader = new FileReader();
+                          reader.onload = () => {
+                            if (typeof reader.result === 'string') setProofPhotoUrl(reader.result);
+                          };
+                          reader.readAsDataURL(f);
+                        }}
+                        className="text-xs max-w-full"
+                      />
+                      {!proofPhotoUrl && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setProofPhotoUrl(
+                              'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAoAAAAKCAYAAACNMs+9AAAAFUlEQVR42mNk+M9Qz0AEYBxVSF+FAAhKDveksOjmAAAAAElFTkSuQmCC'
+                            )
+                          }
+                          className="min-h-8 px-2.5 rounded-lg border border-[#B45F06] text-[11px] font-bold text-[#7C4003] dark:text-[#FCD34D] cursor-pointer"
+                        >
+                          Use Demo Camera Snap
+                        </button>
+                      )}
+                    </div>
+                    {proofPhotoUrl && (
+                      <img src={proofPhotoUrl} alt="After proof preview" className="h-24 w-36 object-cover rounded-lg border border-[#B45F06]" />
+                    )}
+                    <input
+                      type="text"
+                      value={workReport}
+                      onChange={(e) => setWorkReport(e.target.value)}
+                      placeholder="Work report: what was done & material used..."
+                      className="w-full min-h-10 px-3 rounded-xl border border-[#D0C6B5] bg-white dark:bg-[#211D1A] text-sm"
+                    />
+                    <button
+                      type="button"
+                      disabled={finishingTask}
+                      onClick={handleWorkerFinish}
+                      className="w-full btn-game bg-[#1F6B4A] border-[#0E3826] text-white text-sm"
+                    >
+                      <CheckCircle2 className="w-4 h-4" />
+                      {finishingTask ? t('common.loading') : 'Finish'}
+                    </button>
+                  </div>
+                )}
 
               {/* Citizen Verification Action */}
               {detail.complaint.status === 'citizen_verification' && (
