@@ -116,6 +116,9 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   const [resetCode, setResetCode] = useState('');
   const [resetPassword, setResetPassword] = useState('');
   const [resetHint, setResetHint] = useState('');
+  const [googlePickerOpen, setGooglePickerOpen] = useState(false);
+  const [googleEmail, setGoogleEmail] = useState('aarav@gmail.com');
+  const [googleName, setGoogleName] = useState('Aarav Sharma');
 
   // Gamification & sessions states
   const [gamification, setGamification] = useState<{
@@ -1148,11 +1151,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                           return;
                         }
                         if (r.demoAvailable) {
-                          const demoRes = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/google/demo', {
-                            method: 'POST',
-                            body: JSON.stringify({ email: 'aarav@nagarseva.in', name: 'Aarav Sharma' }),
-                          });
-                          completeAuthSuccess(demoRes.token, demoRes.user, demoRes.auth);
+                          setGooglePickerOpen(true);
                           return;
                         }
                         onNotify(r.message || 'Google OAuth not configured');
@@ -1489,6 +1488,69 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               Add account
             </button>
           </div>
+        </div>
+      )}
+      {/* Google Account Picker Modal (Demo / Prototype OAuth) */}
+      {googlePickerOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4" onClick={() => setGooglePickerOpen(false)}>
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault();
+              try {
+                const demoRes = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/google/demo', {
+                  method: 'POST',
+                  body: JSON.stringify({ email: googleEmail.trim(), name: googleName.trim() }),
+                });
+                setGooglePickerOpen(false);
+                completeAuthSuccess(demoRes.token, demoRes.user, demoRes.auth);
+              } catch (err) {
+                onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+              }
+            }}
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+            className="w-full max-w-sm rounded-xl border p-5 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="text-base font-bold">Sign in with Google</div>
+            <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+              Choose or enter a Google account to continue as Citizen
+            </p>
+            <input
+              type="text"
+              required
+              value={googleName}
+              onChange={(e) => setGoogleName(e.target.value)}
+              placeholder="Full Name"
+              style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+              className="w-full min-h-10 px-3 rounded-lg border text-sm"
+            />
+            <input
+              type="email"
+              required
+              value={googleEmail}
+              onChange={(e) => setGoogleEmail(e.target.value)}
+              placeholder="you@gmail.com"
+              style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
+              className="w-full min-h-10 px-3 rounded-lg border text-sm"
+            />
+            <div className="flex gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => setGooglePickerOpen(false)}
+                style={{ borderColor: 'var(--border)' }}
+                className="flex-1 min-h-10 rounded-lg border text-xs font-semibold cursor-pointer"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                style={{ backgroundColor: 'var(--accent)', color: 'var(--accent-contrast)' }}
+                className="flex-1 min-h-10 rounded-lg text-xs font-semibold cursor-pointer"
+              >
+                Continue
+              </button>
+            </div>
+          </form>
         </div>
       )}
     </div>

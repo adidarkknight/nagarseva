@@ -91,6 +91,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const [weatherLoading, setWeatherLoading] = useState(true);
   const [weatherDetails, setWeatherDetails] = useState(false);
   const [weatherRegion, setWeatherRegion] = useState('Indore · Ward 12');
+  const [wxOverride, setWxOverride] = useState<'auto' | 'snow' | 'fire' | 'rain' | 'leaf'>('auto');
 
   const [panelTab, setPanelTab] = useState<'ward' | 'notices' | 'leaders'>('ward');
   const [wardComplaints, setWardComplaints] = useState<Complaint[]>([]);
@@ -174,7 +175,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
   const firstName = user?.full_name?.split(' ')[0] || '';
   const aqiInfo = weather ? AQI_META[weather.aqiCategory] || AQI_META.moderate : AQI_META.good;
   const warningText = deriveWeatherWarning(weather);
-  const wxMood: 'snow' | 'fire' | 'rain' | 'leaf' = !weather
+  const autoMood: 'snow' | 'fire' | 'rain' | 'leaf' = !weather
     ? 'leaf'
     : weather.temperatureC <= 18
       ? 'snow'
@@ -183,6 +184,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         : weather.rainChancePct >= 45
           ? 'rain'
           : 'leaf';
+  const wxMood = wxOverride === 'auto' ? autoMood : wxOverride;
   const wxParticleClass =
     wxMood === 'snow'
       ? 'wx-particle-snow'
@@ -361,8 +363,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
                   ))}
                 </div>
 
-                {/* Details Toggle */}
-                <div className="flex items-center justify-between pt-0.5">
+                {/* Details + Season Effect Cycler */}
+                <div className="flex items-center justify-between pt-0.5 gap-2">
                   <button
                     type="button"
                     onClick={() => setWeatherDetails((v) => !v)}
@@ -371,14 +373,24 @@ export const HomeView: React.FC<HomeViewProps> = ({
                     <span>Details</span>
                     {weatherDetails ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                   </button>
-                  {weatherDetails && (
-                    <div className="text-xs tabular-nums text-[#D9EEFF] flex items-center gap-3">
-                      <span>Humidity {weather.humidityPct}%</span>
-                      <span>Wind {weather.windKph} km/h</span>
-                      <span>Rain {weather.rainChancePct}%</span>
-                    </div>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const order: Array<'auto' | 'snow' | 'fire' | 'rain' | 'leaf'> = ['auto', 'snow', 'fire', 'rain', 'leaf'];
+                      setWxOverride((prev) => order[(order.indexOf(prev) + 1) % order.length]);
+                    }}
+                    className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-white/10 border border-white/15 text-[#F8FAFC] hover:bg-white/20 cursor-pointer"
+                  >
+                    Effect: {wxOverride === 'auto' ? `Auto (${wxMood})` : wxMood}
+                  </button>
                 </div>
+                {weatherDetails && (
+                  <div className="text-xs tabular-nums text-[#D9EEFF] flex items-center gap-3 pt-1">
+                    <span>Humidity {weather.humidityPct}%</span>
+                    <span>Wind {weather.windKph} km/h</span>
+                    <span>Rain {weather.rainChancePct}%</span>
+                  </div>
+                )}
               </div>
             ) : (
               <div className="p-4 text-xs text-[#C1CAD2]">Weather offline — showing cached baseline</div>

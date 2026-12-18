@@ -256,12 +256,14 @@
   scrollbar-width: thin;
 }
 
-/* Cards: 12px radius, 1px border, soft shadow */
+/* Cards: 12px radius, 1px border, translucent glass over blurred Chakra */
 .surface-card {
-  background-color: var(--surface);
+  background-color: color-mix(in srgb, var(--surface) 88%, transparent);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
   border: 1px solid var(--border);
   border-radius: 0.75rem;
-  box-shadow: 0 2px 6px -1px var(--ns-shadow-hard);
+  box-shadow: 0 2px 8px -1px var(--ns-shadow-hard);
 }
 
 /* Subtle liquid-glass surface for hero & key cards */
@@ -484,15 +486,19 @@
   position: absolute;
   top: 50%;
   left: 50%;
+  width: 620px;
+  height: 620px;
   transform: translate(-50%, -50%);
   color: var(--accent);
-  opacity: 0.045;
+  opacity: 0.12;
+  filter: blur(7px);
   pointer-events: none;
-  animation: ns-chakra-spin 70s linear infinite;
+  animation: ns-chakra-spin 65s linear infinite;
 }
 
 html.dark .chakra-watermark {
-  opacity: 0.065;
+  opacity: 0.16;
+  filter: blur(8px);
 }
 
 /* Weather Particle Effects (Snow, Fire Embers, Rain, Autumn Leaves) */
