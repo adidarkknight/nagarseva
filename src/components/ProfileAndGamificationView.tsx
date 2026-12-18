@@ -1,32 +1,75 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Award, Download, KeyRound, Lock, MonitorSmartphone, Shield, ShieldCheck, Trash2, Trophy, UserCheck } from 'lucide-react';
+import { Award, ChevronDown, Download, KeyRound, MonitorSmartphone, Moon, Plus, Shield, ShieldCheck, Sun, Trophy, UserCheck, Wrench } from 'lucide-react';
 import { apiFetch, logoutSession, setAuthToken } from '../lib/api';
 import type { AuthInfo, SessionItem, User } from '../lib/types';
 import { useI18n } from '../i18n';
+import { OperationsConsole } from './OperationsConsole';
+import type { AppTab } from './HomeView';
+
+interface SavedAccount {
+  id: string;
+  username: string;
+  full_name: string;
+  role: User['role'];
+  token: string;
+}
+
+const SAVED_ACCOUNTS_KEY = 'nagarseva_saved_accounts';
+
+function readSavedAccounts(): SavedAccount[] {
+  try {
+    const raw = localStorage.getItem(SAVED_ACCOUNTS_KEY);
+    return raw ? (JSON.parse(raw) as SavedAccount[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function upsertSavedAccount(acc: SavedAccount): SavedAccount[] {
+  const existing = readSavedAccounts().filter((a) => a.id !== acc.id);
+  const next = [acc, ...existing].slice(0, 6);
+  try {
+    localStorage.setItem(SAVED_ACCOUNTS_KEY, JSON.stringify(next));
+  } catch {
+    // ignore
+  }
+  return next;
+}
 
 interface ProfileAndGamificationViewProps {
   user: User | null;
   authInfo?: AuthInfo | null;
   onUserChange: (u: User | null, auth?: AuthInfo | null) => void;
+  onSignOut?: () => void;
+  dark?: boolean;
+  onToggleDark?: () => void;
+  isInstallable?: boolean;
+  onInstall?: () => void;
+  onNavigate?: (tab: AppTab) => void;
   onNotify: (msg: string) => void;
-  initialSubTab?: 'profile' | 'leaderboard' | 'auth' | 'dpdp';
+  initialSubTab?: 'profile' | 'leaderboard' | 'auth' | 'ops';
 }
 
 export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProps> = ({
   user,
   authInfo,
   onUserChange,
+  onSignOut,
+  dark = false,
+  onToggleDark,
+  isInstallable = false,
+  onInstall,
+  onNavigate,
   onNotify,
   initialSubTab = 'auth',
 }) => {
   const { t, formatDate, formatNumber } = useI18n();
-  const [subTab, setSubTab] = useState<'profile' | 'leaderboard' | 'auth' | 'dpdp'>(user ? 'profile' : initialSubTab);
+  const [subTab, setSubTab] = useState<'profile' | 'leaderboard' | 'auth' | 'ops'>(user ? 'profile' : (initialSubTab === 'ops' ? 'auth' : initialSubTab));
+  const [switcherOpen, setSwitcherOpen] = useState(false);
+  const [savedAccounts, setSavedAccounts] = useState<SavedAccount[]>(() => readSavedAccounts());
 
   // Auth states
   const [authPortal, setAuthPortal] = useState<'citizen' | 'worker' | 'admin'>('citizen');
-  const [demoAccounts, setDemoAccounts] = useState<
-    Array<{ id: string; username: string; full_name: string; role: string; account_state?: string }>
-  >([]);
   const [loginId, setLoginId] = useState('');
   const [loginPassword, setLoginPassword] = useState('');
   const [phone, setPhone] = useState('+919826011001');
@@ -43,7 +86,6 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   const [regKycMode, setRegKycMode] = useState<'manual' | 'digilocker'>('manual');
   const [regDocDataUrl, setRegDocDataUrl] = useState<string | undefined>(undefined);
   const [departments, setDepartments] = useState<Array<{ id: string; name_en: string }>>([]);
-  const [dpdpConsent, setDpdpConsent] = useState(true);
   const [kycQuickId, setKycQuickId] = useState('123456789012');
   const [kycQuickMode, setKycQuickMode] = useState<'manual' | 'digilocker'>('manual');
   const [kycQuickDocUrl, setKycQuickDocUrl] = useState<string | undefined>(undefined);
@@ -91,9 +133,6 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
   }, [user]);
 
   useEffect(() => {
-    apiFetch<{ accounts: typeof demoAccounts }>('/auth/demo-accounts')
-      .then((r) => setDemoAccounts(r.accounts))
-      .catch(() => {});
     apiFetch<{ departments: Array<{ id: string; name_en: string }> }>('/complaints/meta')
       .then((r) => {
         setDepartments(r.departments || []);
@@ -135,18 +174,32 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
     loadSessions();
   }, [user, loadSessions]);
 
-  const handleDemoLogin = async (username: string) => {
+  const completeAuthSuccess = (token: string, nextUser: User, nextAuth?: AuthInfo | null) => {
+    setAuthToken(token);
+    setSavedAccounts(upsertSavedAccount({ id: nextUser.id, username: nextUser.username, full_name: nextUser.full_name, role: nextUser.role, token }));
+    onUserChange(nextUser, nextAuth ?? null);
+    setSubTab('profile');
+    onNotify(`${nextUser.full_name} (@${nextUser.username})`);
+    onNavigate?.('home');
+  };
+
+  const handleSwitchAccount = async (acc: SavedAccount) => {
     try {
-      const res = await apiFetch<{ token: string; user: User; auth?: AuthInfo }>('/auth/demo-login', {
-        method: 'POST',
-        body: JSON.stringify({ username }),
-      });
-      setAuthToken(res.token);
+      setAuthToken(acc.token);
+      const res = await apiFetch<{ user: User; auth?: AuthInfo }>('/auth/me');
+      setSavedAccounts(upsertSavedAccount({ ...acc, full_name: res.user.full_name, role: res.user.role }));
       onUserChange(res.user, res.auth ?? null);
+      setSwitcherOpen(false);
       setSubTab('profile');
-      onNotify(`${res.user.full_name} (@${res.user.username})`);
-    } catch (e) {
-      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
+      onNotify(`@${res.user.username}`);
+      onNavigate?.('home');
+    } catch {
+      // Token expired; send user to that portal's login form
+      setSwitcherOpen(false);
+      setAuthPortal(acc.role === 'worker' ? 'worker' : acc.role === 'citizen' ? 'citizen' : 'admin');
+      setLoginId(acc.username);
+      setSubTab('auth');
+      onNotify('Session expired — please sign in again');
     }
   };
 
@@ -158,11 +211,8 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         method: 'POST',
         body: JSON.stringify({ identifier: loginId.trim(), password: loginPassword, portal: authPortal }),
       });
-      setAuthToken(res.token);
-      onUserChange(res.user, res.auth ?? null);
       setLoginPassword('');
-      setSubTab('profile');
-      onNotify(`${res.user.full_name} (@${res.user.username})`);
+      completeAuthSuccess(res.token, res.user, res.auth);
     } catch (err) {
       onNotify(err instanceof Error ? err.message : t('common.error_generic'));
     }
@@ -191,10 +241,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         body: JSON.stringify({ phone, code: otpCode, portal: authPortal }),
       });
       if (res.token && res.user) {
-        setAuthToken(res.token);
-        onUserChange(res.user, res.auth ?? null);
-        setSubTab('profile');
-        onNotify(res.user.full_name);
+        completeAuthSuccess(res.token, res.user, res.auth);
       } else if (res.needsRegistration) {
         setRegPhone(phone);
         onNotify(t('auth.register'));
@@ -259,16 +306,13 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
           role: authPortal === 'worker' ? 'worker' : 'citizen',
           departmentId: authPortal === 'worker' ? regDeptId : undefined,
           employeeId: authPortal === 'worker' ? regEmpId : undefined,
-          dpdpConsent,
+          dpdpConsent: true,
           rawIdNumber: regIdNum,
           kycMode: regKycMode,
           documentDataUrl: regDocDataUrl,
         }),
       });
-      setAuthToken(res.token);
-      onUserChange(res.user, res.auth ?? null);
-      setSubTab('profile');
-      onNotify(`KYC: ${res.kyc.maskedId}`);
+      completeAuthSuccess(res.token, res.user, res.auth);
     } catch (err) {
       onNotify(err instanceof Error ? err.message : t('common.error_generic'));
     }
@@ -323,44 +367,73 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
     }
   };
 
-  const handleDpdpExport = async () => {
-    try {
-      const data = await apiFetch('/users/dpdp/export');
-      const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `nagarseva-dpdp-${user?.username || 'user'}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    } catch (e) {
-      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
-    }
-  };
-
-  const handleDpdpDelete = async () => {
-    try {
-      await apiFetch('/users/dpdp/delete', { method: 'POST' });
-      setAuthToken(null);
-      onUserChange(null, null);
-      setSubTab('auth');
-      onNotify(t('profile.dpdp_delete'));
-    } catch (e) {
-      onNotify(e instanceof Error ? e.message : t('common.error_generic'));
-    }
-  };
-
   const effectiveLevel = authInfo?.authLevel ?? 0;
+  const isStaff = Boolean(user && user.role !== 'citizen');
 
   return (
     <div className="space-y-4 pb-6">
-      <div className="surface-card p-4 grid grid-cols-2 lg:grid-cols-4 gap-2">
+      {/* Instagram-style Account Header + Quick Controls (Theme, Install, Sign Out) */}
+      <div className="surface-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+        {user ? (
+          <button
+            type="button"
+            onClick={() => setSwitcherOpen(true)}
+            className="min-h-11 px-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] inline-flex items-center gap-2 text-left cursor-pointer"
+          >
+            <div>
+              <div className="text-sm font-bold flex items-center gap-1">
+                <span>@{user.username}</span>
+                <ChevronDown className="w-4 h-4 text-slate-500" />
+              </div>
+              <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                {user.full_name} · {user.role}
+              </div>
+            </div>
+          </button>
+        ) : (
+          <div className="text-sm font-bold px-2">{t('topbar.signin')}</div>
+        )}
+
+        <div className="flex items-center gap-2">
+          {isInstallable && onInstall && (
+            <button
+              type="button"
+              onClick={onInstall}
+              className="min-h-11 px-3 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>{t('topbar.install')}</span>
+            </button>
+          )}
+          {onToggleDark && (
+            <button
+              type="button"
+              onClick={onToggleDark}
+              aria-label={dark ? t('topbar.theme_light') : t('topbar.theme_dark')}
+              className="min-w-11 min-h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] flex items-center justify-center cursor-pointer"
+            >
+              {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
+            </button>
+          )}
+          {user && onSignOut && (
+            <button
+              type="button"
+              onClick={onSignOut}
+              className="min-h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold cursor-pointer"
+            >
+              {t('topbar.signout')}
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className={`surface-card p-3 grid ${isStaff ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3'} gap-2`}>
         {(
           [
             { id: 'profile', key: 'profile.tab_profile', icon: Award },
             { id: 'leaderboard', key: 'profile.tab_leaderboard', icon: Trophy },
             { id: 'auth', key: 'profile.tab_auth', icon: UserCheck },
-            { id: 'dpdp', key: 'profile.tab_dpdp', icon: Lock },
+            ...(isStaff ? [{ id: 'ops', key: 'nav.ops', icon: Wrench }] : []),
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;
@@ -368,8 +441,8 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             <button
               key={tab.id}
               type="button"
-              onClick={() => setSubTab(tab.id)}
-              className={`min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer transition-colors ${
+              onClick={() => setSubTab(tab.id as 'profile' | 'leaderboard' | 'auth' | 'ops')}
+              className={`min-h-11 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer transition-colors ${
                 subTab === tab.id
                   ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
                   : 'bg-slate-50 dark:bg-[#161f33] border-slate-200 dark:border-white/10'
@@ -382,6 +455,14 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         })}
       </div>
 
+      {subTab === 'ops' && isStaff && (
+        <OperationsConsole
+          user={user}
+          onRequireAuth={() => setSubTab('auth')}
+          onNotify={onNotify}
+        />
+      )}
+
       {subTab === 'profile' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {!user ? (
@@ -392,7 +473,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 onClick={() => setSubTab('auth')}
                 className="min-h-11 px-5 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
               >
-                {t('auth.quick_demo')}
+                {t('topbar.signin')}
               </button>
             </div>
           ) : (
@@ -681,42 +762,34 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
 
       {subTab === 'auth' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-          <div className="lg:col-span-6 surface-card p-4 space-y-4">
-            <div className="grid grid-cols-3 gap-2">
-              {(['citizen', 'worker', 'admin'] as const).map((p) => (
+          <div className={`${authPortal === 'admin' ? 'lg:col-span-12 max-w-xl mx-auto w-full' : 'lg:col-span-6'} surface-card p-4 space-y-4`}>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+              {(
+                [
+                  { id: 'citizen', label: 'Login as Citizen' },
+                  { id: 'worker', label: 'Login as Field Worker' },
+                  { id: 'admin', label: 'Login as Admin/Officer' },
+                ] as const
+              ).map((p) => (
                 <button
-                  key={p}
+                  key={p.id}
                   type="button"
-                  onClick={() => setAuthPortal(p)}
-                  className={`min-h-10 rounded-xl text-xs font-semibold border cursor-pointer ${
-                    authPortal === p
+                  onClick={() => setAuthPortal(p.id)}
+                  className={`min-h-11 px-2.5 rounded-xl text-xs font-semibold border cursor-pointer ${
+                    authPortal === p.id
                       ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
                       : 'border-slate-200 dark:border-white/10'
                   }`}
                 >
-                  {t(`auth.${p}`)}
+                  {p.label}
                 </button>
               ))}
             </div>
 
-            <div className="space-y-2">
-              <div className="text-xs font-bold text-slate-500 dark:text-slate-400">{t('auth.quick_demo')}</div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                {demoAccounts.map((acc) => (
-                  <button
-                    key={acc.id}
-                    type="button"
-                    onClick={() => handleDemoLogin(acc.username)}
-                    className="min-h-11 p-2.5 rounded-xl border border-slate-200 dark:border-white/10 hover:bg-sky-50 dark:hover:bg-sky-950/30 text-left cursor-pointer transition-colors"
-                  >
-                    <div className="text-xs font-bold truncate">{acc.full_name}</div>
-                    <div className="text-[11px] font-mono-tabular text-slate-500 dark:text-slate-400">
-                      @{acc.username} · {acc.role}
-                      {acc.account_state && acc.account_state !== 'approved' ? ` (${acc.account_state})` : ''}
-                    </div>
-                  </button>
-                ))}
-              </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] border border-slate-200 dark:border-white/10 px-3 py-2 text-[11px] text-slate-500 dark:text-slate-400">
+              {authPortal === 'citizen' && 'Test Citizen: aarav_civic / NagarSeva@2026'}
+              {authPortal === 'worker' && 'Test Field Worker: ramesh_water / NagarSeva@2026'}
+              {authPortal === 'admin' && 'Test Admin/Officer: admin_vikram / NagarSeva@2026'}
             </div>
 
             {authPortal === 'citizen' && (
@@ -852,6 +925,7 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             </div>
           </div>
 
+          {authPortal !== 'admin' && (
           <form onSubmit={handleRegister} className="lg:col-span-6 surface-card p-4 space-y-3">
             <div className="text-sm font-bold flex items-center gap-2">
               <Shield className="w-4 h-4 text-teal-600" />
@@ -949,15 +1023,6 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
                 />
               </label>
             )}
-            <label className="flex items-start gap-2 text-xs cursor-pointer">
-              <input
-                type="checkbox"
-                checked={dpdpConsent}
-                onChange={(e) => setDpdpConsent(e.target.checked)}
-                className="mt-0.5"
-              />
-              <span>{t('auth.dpdp_consent')}</span>
-            </label>
             <button
               type="submit"
               className="w-full min-h-11 rounded-xl bg-[#0F3D5E] text-white text-sm font-semibold cursor-pointer"
@@ -965,31 +1030,53 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               {t('auth.register')}
             </button>
           </form>
+          )}
         </div>
       )}
 
-      {subTab === 'dpdp' && (
-        <div className="max-w-xl surface-card p-5 space-y-4">
-          <h2 className="text-base font-bold">{t('profile.tab_dpdp')}</h2>
-          <p className="text-sm text-slate-600 dark:text-slate-300">{t('auth.dpdp_consent')}</p>
-          <div className="flex flex-wrap gap-3">
+      {/* Instagram-style Account Switcher Bottom Sheet */}
+      {switcherOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4"
+          onClick={() => setSwitcherOpen(false)}
+        >
+          <div
+            className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl bg-white dark:bg-[#0f1624] border border-slate-200 dark:border-white/10 p-4 space-y-3 shadow-2xl"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="w-10 h-1 rounded-full bg-slate-300 dark:bg-slate-700 mx-auto sm:hidden" />
+            <div className="text-sm font-bold text-center">Switch Account</div>
+            <div className="space-y-2 max-h-64 overflow-y-auto">
+              {savedAccounts.map((acc) => {
+                const active = user?.id === acc.id;
+                return (
+                  <button
+                    key={acc.id}
+                    type="button"
+                    onClick={() => handleSwitchAccount(acc)}
+                    className={`w-full min-h-11 px-3 py-2 rounded-xl border flex items-center justify-between text-left cursor-pointer ${
+                      active ? 'border-[#0F3D5E] bg-sky-50/70 dark:bg-sky-950/30' : 'border-slate-200 dark:border-white/10'
+                    }`}
+                  >
+                    <div>
+                      <div className="text-sm font-bold">{acc.full_name}</div>
+                      <div className="text-xs text-slate-500 font-mono-tabular">@{acc.username} · {acc.role}</div>
+                    </div>
+                    {active && <span className="text-[11px] font-bold text-[#138808]">Active</span>}
+                  </button>
+                );
+              })}
+            </div>
             <button
               type="button"
-              disabled={!user}
-              onClick={handleDpdpExport}
-              className="min-h-11 px-4 rounded-xl bg-[#0F3D5E] disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
+              onClick={() => {
+                setSwitcherOpen(false);
+                setSubTab('auth');
+              }}
+              className="w-full min-h-11 rounded-xl border border-dashed border-slate-300 dark:border-slate-700 text-xs font-semibold inline-flex items-center justify-center gap-1.5 cursor-pointer"
             >
-              <Download className="w-4 h-4" />
-              {t('profile.dpdp_export')}
-            </button>
-            <button
-              type="button"
-              disabled={!user}
-              onClick={handleDpdpDelete}
-              className="min-h-11 px-4 rounded-xl bg-rose-600 disabled:opacity-40 text-white text-xs font-semibold inline-flex items-center gap-2 cursor-pointer"
-            >
-              <Trash2 className="w-4 h-4" />
-              {t('profile.dpdp_delete')}
+              <Plus className="w-4 h-4" />
+              Add account
             </button>
           </div>
         </div>

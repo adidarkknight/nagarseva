@@ -68,15 +68,27 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
   const [stats, setStats] = useState<PublicStats | null>(null);
 
   const [ivrPhone, setIvrPhone] = useState(user?.phone || '+919826011001');
+  const [callActive, setCallActive] = useState(false);
+  const [callSeconds, setCallSeconds] = useState(0);
+  const [speakerPulse, setSpeakerPulse] = useState(false);
   const [ivrPrompt, setIvrPrompt] = useState(
-    'Welcome to NagarSeva Toll-Free 1800 Civic Desk. Press 1 Language, 2 File Complaint, 3 Track Ticket, 4 Order Water Tanker, 5 Emergency Numbers, 6 Ward Stats.'
+    'Welcome to NagarSeva Toll-Free 1800 Civic Desk. Press 1 Language, 2 File Complaint, 3 Track Ticket, 4 Order Water Tanker, 5 Emergency Numbers, 6 Ward Stats, 0 Operator.'
   );
   const [ivrVoiceNote, setIvrVoiceNote] = useState('Main road water valve leaking near Rajwada');
   const [smsText, setSmsText] = useState('STATUS NS-IND-2612-A4F91B');
+  const [smsThread, setSmsThread] = useState<Array<{ direction: 'inbound' | 'outbound'; text: string; time: string }>>([
+    { direction: 'outbound', text: 'NagarSeva SMS Desk ready. Send COMPLAINT <text>, STATUS <ticket_id>, TANKER, or HELP.', time: 'Now' },
+  ]);
   const [logs, setLogs] = useState<{ calls: Array<Record<string, unknown>>; sms: Array<Record<string, unknown>> }>({
     calls: [],
     sms: [],
   });
+
+  useEffect(() => {
+    if (!callActive) return;
+    const timer = setInterval(() => setCallSeconds((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, [callActive]);
 
   useEffect(() => {
     apiFetch<GlanceData>('/civic/glance').then(setGlance).catch(() => {});
@@ -100,12 +112,28 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
   }, [placeType]);
 
   const sendDtmf = async (digit: string) => {
+    if (!callActive) {
+      setCallActive(true);
+      setCallSeconds(0);
+    }
+    if (digit === '0') {
+      setIvrPrompt('Repeating menu: Press 1 Language (Hindi/English/Marathi), 2 Voice Complaint, 3 Track Ticket, 4 Order Tanker, or stay on line for Municipal Operator.');
+      setSpeakerPulse(true);
+      setTimeout(() => setSpeakerPulse(false), 1200);
+      return;
+    }
     try {
-      const res = await apiFetch<{ prompt: string; lang: string; actionResult?: { updatedLang?: string } }>('/ivr/dtmf', {
+      const res = await apiFetch<{ prompt: string; lang: string; actionResult?: { updatedLang?: string; ticket_id?: string } }>('/ivr/dtmf', {
         method: 'POST',
         body: JSON.stringify({ phone: ivrPhone, digit, voiceText: ivrVoiceNote }),
       });
       setIvrPrompt(res.prompt);
+      setSpeakerPulse(true);
+      setTimeout(() => setSpeakerPulse(false), 1500);
+      if ('speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+        window.speechSynthesis.speak(new SpeechSynthesisUtterance(res.prompt.slice(0, 180)));
+      }
       if (res.actionResult?.updatedLang) {
         setLang(res.actionResult.updatedLang as Parameters<typeof setLang>[0]);
       }
@@ -118,13 +146,19 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
     }
   };
 
-  const sendSmsKeyword = async (e: React.FormEvent) => {
+  const sendSmsKeyword = async (e: React.FormEvent, overrideText?: string) => {
     e.preventDefault();
+    const bodyText = (overrideText ?? smsText).trim();
+    if (!bodyText) return;
+    const nowTime = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    setSmsThread((prev) => [...prev, { direction: 'inbound', text: bodyText, time: nowTime }]);
+    if (!overrideText) setSmsText('');
     try {
       const res = await apiFetch<{ reply: string }>('/sms/inbound', {
         method: 'POST',
-        body: JSON.stringify({ phone: ivrPhone, text: smsText }),
+        body: JSON.stringify({ phone: ivrPhone, text: bodyText }),
       });
+      setSmsThread((prev) => [...prev, { direction: 'outbound', text: res.reply, time: nowTime }]);
       onNotify(res.reply);
       if (user) {
         const nextLogs = await apiFetch<{ calls: Array<Record<string, unknown>>; sms: Array<Record<string, unknown>> }>('/ivr/logs');
@@ -236,17 +270,17 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
         </div>
       )}
 
-      {/* WHAT'S NEAR ME */}
+      {/* WHAT'S NEAR ME (Full-Width Map + 44px Filter Chips) */}
       {subTab === 'nearme' && (
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex flex-wrap gap-1.5">
+        <div className="space-y-4">
+          <div className="surface-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap gap-2">
               {['all', 'water_atm', 'bus_stop', 'hospital', 'police', 'sanitation', 'shelter'].map((tp) => (
                 <button
                   key={tp}
                   type="button"
                   onClick={() => setPlaceType(tp)}
-                  className={`min-h-9 px-3 rounded-xl text-xs font-semibold capitalize border cursor-pointer ${
+                  className={`min-h-11 px-3.5 rounded-xl text-xs font-semibold capitalize border cursor-pointer ${
                     placeType === tp
                       ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
                       : 'border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900'
@@ -262,7 +296,7 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
                   key={mode}
                   type="button"
                   onClick={() => setNearMeView(mode)}
-                  className={`px-2.5 py-1.5 rounded-lg font-semibold capitalize cursor-pointer ${
+                  className={`min-h-10 px-3 rounded-lg font-semibold capitalize cursor-pointer ${
                     nearMeView === mode ? 'bg-[#0F3D5E] text-white' : 'text-slate-600 dark:text-slate-300'
                   }`}
                 >
@@ -272,49 +306,47 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
-            {nearMeView !== 'map' && (
-              <div className={`${nearMeView === 'list' ? 'lg:col-span-12' : 'lg:col-span-5'} space-y-2 max-h-80 panel-scroll`}>
-                {places.map((p) => (
-                  <div key={p.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
-                    <div className="min-w-0">
-                      <div className="text-sm font-bold truncate">{p.name}</div>
-                      <div className="text-xs text-slate-500">
-                        {p.address} · <span className="font-mono-tabular">{p.distanceMeters}m</span>
-                        {' · '}
-                        <span>{p.openNow}</span>
-                      </div>
-                    </div>
-                    <a
-                      href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="shrink-0 min-h-9 px-3 rounded-xl bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1"
-                    >
-                      <Navigation className="w-3.5 h-3.5" />
-                      {t('civic.navigate')}
-                    </a>
-                  </div>
-                ))}
-              </div>
-            )}
+          {nearMeView !== 'list' && (
+            <div className="surface-card p-3 sm:p-4 w-full">
+              <LeafletMap
+                center={[22.7196, 75.8577]}
+                markers={places.map((p) => ({
+                  id: p.id,
+                  lat: p.lat,
+                  lng: p.lng,
+                  label: `${p.name} (${p.distanceMeters}m)`,
+                  color: '#0284C7',
+                }))}
+                className="h-80 w-full rounded-xl"
+              />
+            </div>
+          )}
 
-            {nearMeView !== 'list' && (
-              <div className={`${nearMeView === 'map' ? 'lg:col-span-12' : 'lg:col-span-7'} surface-card p-4`}>
-                <LeafletMap
-                  center={[22.7196, 75.8577]}
-                  markers={places.map((p) => ({
-                    id: p.id,
-                    lat: p.lat,
-                    lng: p.lng,
-                    label: `${p.name} (${p.distanceMeters}m)`,
-                    color: '#0284C7',
-                  }))}
-                  className="h-80 w-full rounded-xl"
-                />
-              </div>
-            )}
-          </div>
+          {nearMeView !== 'map' && (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 max-h-80 panel-scroll">
+              {places.map((p) => (
+                <div key={p.id} className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-3 flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <div className="text-sm font-bold truncate">{p.name}</div>
+                    <div className="text-xs text-slate-500">
+                      {p.address} · <span className="font-mono-tabular">{p.distanceMeters}m</span>
+                      {' · '}
+                      <span>{p.openNow}</span>
+                    </div>
+                  </div>
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${p.lat}&mlon=${p.lng}#map=16/${p.lat}/${p.lng}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="shrink-0 min-h-11 px-3.5 rounded-xl bg-sky-600 text-white text-xs font-semibold inline-flex items-center gap-1"
+                  >
+                    <Navigation className="w-3.5 h-3.5" />
+                    {t('civic.navigate')}
+                  </a>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       )}
 
@@ -360,33 +392,92 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
         </div>
       )}
 
-      {/* IVR & SMS SIMULATOR */}
+      {/* IVR PHONE CALL + SMS CHAT THREAD */}
       {subTab === 'ivr' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+          {/* Realistic Phone-Call UI */}
           <div className="lg:col-span-6 surface-card p-4 space-y-3">
-            <div className="text-sm font-bold">{t('civic.ivr_dial')}</div>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className={`w-3 h-3 rounded-full ${callActive ? (speakerPulse ? 'bg-emerald-400 animate-ping' : 'bg-emerald-500') : 'bg-slate-400'}`} />
+                <span className="text-sm font-bold">{t('civic.ivr_dial')} (1800-NAGAR-SEVA)</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-mono-tabular text-xs px-2 py-1 rounded bg-slate-100 dark:bg-slate-800">
+                  {String(Math.floor(callSeconds / 60)).padStart(2, '0')}:{String(callSeconds % 60).padStart(2, '0')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCallActive((v) => !v);
+                    if (!callActive) setCallSeconds(0);
+                  }}
+                  className={`min-h-11 px-3 rounded-xl text-xs font-bold text-white cursor-pointer ${
+                    callActive ? 'bg-rose-600' : 'bg-[#138808]'
+                  }`}
+                >
+                  {callActive ? 'End Call' : 'Start Call'}
+                </button>
+              </div>
+            </div>
+
             <input
               type="text"
               value={ivrPhone}
               onChange={(e) => setIvrPhone(e.target.value)}
-              className="w-full min-h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+              aria-label="Caller Phone"
+              className="w-full min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
             />
-            <div className="rounded-xl bg-slate-900 text-emerald-300 p-3 text-xs font-mono-tabular min-h-20">
-              {ivrPrompt}
+
+            <div className="rounded-xl bg-slate-950 text-emerald-300 p-3 text-xs font-mono-tabular min-h-20 space-y-1">
+              <div className="text-[10px] uppercase tracking-wider text-slate-400">
+                {speakerPulse ? '🔊 Speaking...' : callActive ? 'Call Connected' : 'Ready to Dial'}
+              </div>
+              <div>{ivrPrompt}</div>
             </div>
-            <input
-              type="text"
-              value={ivrVoiceNote}
-              onChange={(e) => setIvrVoiceNote(e.target.value)}
-              className="w-full min-h-9 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
-            />
+
+            <div className="flex flex-wrap gap-1.5">
+              {[
+                { label: 'Hindi', digit: '1' },
+                { label: 'English', digit: '7' },
+                { label: 'Marathi', digit: '8' },
+                { label: 'Repeat / Operator', digit: '0' },
+              ].map((btn) => (
+                <button
+                  key={btn.label}
+                  type="button"
+                  onClick={() => sendDtmf(btn.digit)}
+                  className="min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-semibold cursor-pointer"
+                >
+                  {btn.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="flex gap-2">
+              <input
+                type="text"
+                value={ivrVoiceNote}
+                onChange={(e) => setIvrVoiceNote(e.target.value)}
+                placeholder="Speak / type voice complaint..."
+                className="flex-1 min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-xs"
+              />
+              <button
+                type="button"
+                onClick={() => sendDtmf('2')}
+                className="min-h-11 px-3 rounded-xl bg-[#FF9933] text-slate-950 text-xs font-bold cursor-pointer"
+              >
+                File Voice (2)
+              </button>
+            </div>
+
             <div className="grid grid-cols-3 gap-2">
-              {['1', '2', '3', '4', '5', '6', '7', '8', '9'].map((d) => (
+              {['1', '2', '3', '4', '5', '6', '7', '8', '9', '*', '0', '#'].map((d) => (
                 <button
                   key={d}
                   type="button"
-                  onClick={() => sendDtmf(d)}
-                  className="min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 font-mono-tabular font-bold text-base cursor-pointer"
+                  onClick={() => sendDtmf(d === '*' || d === '#' ? '0' : d)}
+                  className="min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/30 font-mono-tabular font-bold text-base cursor-pointer"
                 >
                   {d}
                 </button>
@@ -394,37 +485,66 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
             </div>
           </div>
 
-          <div className="lg:col-span-6 space-y-4">
-            <form onSubmit={sendSmsKeyword} className="surface-card p-4 space-y-3">
+          {/* SMS Chat-Bubble Thread UI */}
+          <div className="lg:col-span-6 surface-card p-4 flex flex-col justify-between gap-3">
+            <div className="space-y-2">
               <div className="text-sm font-bold flex items-center gap-2">
                 <MessageSquare className="w-4 h-4 text-teal-600" />
                 {t('civic.sms_send')}
               </div>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={smsText}
-                  onChange={(e) => setSmsText(e.target.value)}
-                  className="flex-1 min-h-10 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
-                />
-                <button type="submit" className="min-h-10 px-4 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer">
-                  {t('ai.send')}
-                </button>
+              <div className="flex flex-wrap gap-1.5">
+                {[
+                  'COMPLAINT Water leak near Rajwada',
+                  'STATUS NS-IND-2612-A4F91B',
+                  'TANKER',
+                  'HELP',
+                ].map((kw) => (
+                  <button
+                    key={kw}
+                    type="button"
+                    onClick={(e) => sendSmsKeyword(e, kw)}
+                    className="min-h-10 px-2.5 rounded-full border border-teal-300 dark:border-teal-800 bg-teal-50 dark:bg-teal-950/30 text-[11px] font-mono-tabular font-semibold cursor-pointer"
+                  >
+                    {kw}
+                  </button>
+                ))}
               </div>
-            </form>
+            </div>
 
-            <div className="surface-card p-4 space-y-2 max-h-60 panel-scroll">
-              {logs.sms.slice(0, 5).map((s, idx) => (
-                <div key={idx} className="text-xs border-b border-slate-100 dark:border-slate-800 pb-1.5">
-                  <span className="font-mono-tabular font-semibold">{String(s.direction)}</span> · {String(s.body)}
+            <div className="flex-1 min-h-56 max-h-72 panel-scroll space-y-2 p-2 rounded-xl bg-slate-50 dark:bg-slate-900/60 border border-slate-100 dark:border-slate-800">
+              {smsThread.map((msg, idx) => (
+                <div key={idx} className={`flex flex-col ${msg.direction === 'inbound' ? 'items-end' : 'items-start'}`}>
+                  <div
+                    className={`max-w-[85%] rounded-2xl px-3 py-2 text-xs leading-relaxed ${
+                      msg.direction === 'inbound'
+                        ? 'bg-[#0F3D5E] text-white'
+                        : 'bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-900 dark:text-slate-100'
+                    }`}
+                  >
+                    {msg.text}
+                  </div>
+                  <span className="text-[10px] text-slate-400 mt-0.5 px-1">{msg.time}</span>
                 </div>
               ))}
-              {logs.calls.slice(0, 4).map((c, idx) => (
-                <div key={idx} className="text-xs border-b border-slate-100 dark:border-slate-800 pb-1.5 text-sky-700 dark:text-sky-400">
-                  IVR [{String(c.lang)} · #{String(c.dtmf_path)}]: {String(c.outcome)}
+              {logs.sms.slice(0, 3).map((s, idx) => (
+                <div key={`db-${idx}`} className="text-[11px] text-slate-400 font-mono-tabular px-1">
+                  [{String(s.direction)}] {String(s.body)}
                 </div>
               ))}
             </div>
+
+            <form onSubmit={(e) => sendSmsKeyword(e)} className="flex gap-2">
+              <input
+                type="text"
+                value={smsText}
+                onChange={(e) => setSmsText(e.target.value)}
+                placeholder="Type COMPLAINT / STATUS <id> / TANKER / HELP"
+                className="flex-1 min-h-11 px-3 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm font-mono-tabular"
+              />
+              <button type="submit" className="min-h-11 px-4 rounded-xl bg-[#0F3D5E] text-white text-xs font-semibold cursor-pointer">
+                {t('ai.send')}
+              </button>
+            </form>
           </div>
         </div>
       )}

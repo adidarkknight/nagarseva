@@ -1285,11 +1285,16 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     const {
       categoryId,
       wardId,
+      departmentId,
+      area,
+      dateFrom,
+      dateTo,
       status,
       priorityBand,
       search,
       sort = 'priority',
       mine,
+      assignedToMe,
       page = '1',
       limit = '12',
     } = req.query as Record<string, string>;
@@ -1306,6 +1311,22 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
       conditions.push('c.ward_id = ?');
       params.push(wardId);
     }
+    if (departmentId && departmentId !== 'all') {
+      conditions.push('c.department_id = ?');
+      params.push(departmentId);
+    }
+    if (area && area.trim()) {
+      conditions.push('c.address LIKE ?');
+      params.push(`%${area.trim()}%`);
+    }
+    if (dateFrom && dateFrom.trim()) {
+      conditions.push('substr(c.created_at, 1, 10) >= ?');
+      params.push(dateFrom.trim());
+    }
+    if (dateTo && dateTo.trim()) {
+      conditions.push('substr(c.created_at, 1, 10) <= ?');
+      params.push(dateTo.trim());
+    }
     if (status && status !== 'all') {
       conditions.push('c.status = ?');
       params.push(status);
@@ -1316,6 +1337,10 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     }
     if (mine === 'true' && req.user) {
       conditions.push('c.citizen_id = ?');
+      params.push(req.user.id);
+    }
+    if (assignedToMe === 'true' && req.user) {
+      conditions.push('c.assigned_worker_id = ?');
       params.push(req.user.id);
     }
     if (search && search.trim()) {
@@ -1373,7 +1398,46 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
       userSupported: supportedSet.has(String(r.id)),
     }));
 
-    res.json({ items, total, page: pageNum, totalPages: Math.max(1, Math.ceil(total / limitNum)) });
+    const nowStr = nowIso();
+    const todayPrefix = nowStr.slice(0, 10);
+    const summaryRow = db
+      .prepare(
+        `SELECT COUNT(*) as total,
+                SUM(CASE WHEN c.status IN ('submitted','assigned','reopened','escalated') THEN 1 ELSE 0 END) as open_count,
+                SUM(CASE WHEN c.status IN ('in_progress','citizen_verification') THEN 1 ELSE 0 END) as in_progress_count,
+                SUM(CASE WHEN c.status = 'resolved' THEN 1 ELSE 0 END) as resolved_count,
+                SUM(CASE WHEN c.status = 'resolved' AND substr(c.updated_at, 1, 10) = ? THEN 1 ELSE 0 END) as completed_today,
+                SUM(CASE WHEN c.status != 'resolved' AND c.sla_due_at < ? THEN 1 ELSE 0 END) as sla_breaches
+         FROM complaints c ${whereSql}`
+      )
+      .get(todayPrefix, nowStr, ...params) as Record<string, number>;
+
+    const byWard = db
+      .prepare(
+        `SELECT c.ward_id, COALESCE(w.name, c.ward_id) as ward_name, COUNT(*) as count
+         FROM complaints c
+         LEFT JOIN wards w ON w.id = c.ward_id
+         ${whereSql}
+         GROUP BY c.ward_id
+         ORDER BY count DESC`
+      )
+      .all(...params) as Array<{ ward_id: string; ward_name: string; count: number }>;
+
+    res.json({
+      items,
+      total,
+      page: pageNum,
+      totalPages: Math.max(1, Math.ceil(total / limitNum)),
+      summary: {
+        total: Number(summaryRow?.total || 0),
+        open: Number(summaryRow?.open_count || 0),
+        inProgress: Number(summaryRow?.in_progress_count || 0),
+        resolved: Number(summaryRow?.resolved_count || 0),
+        completedToday: Number(summaryRow?.completed_today || 0),
+        slaBreaches: Number(summaryRow?.sla_breaches || 0),
+      },
+      byWard,
+    });
   });
 
   router.get('/complaints/:id', (req, res) => {
@@ -1692,6 +1756,31 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
         titleKey,
       },
     });
+  });
+
+  router.post('/operations/worker/status', requirePermission('worker:proof_upload'), (req, res) => {
+    const { complaintId, status } = req.body as { complaintId: string; status: 'in_progress' };
+    if (!complaintId || status !== 'in_progress') {
+      return res.status(400).json({ error: 'invalid_worker_status_update' });
+    }
+    const db = getDb();
+    const cmp = db.prepare('SELECT * FROM complaints WHERE id = ?').get(complaintId) as Record<string, unknown> | undefined;
+    if (!cmp) return res.status(404).json({ error: 'complaint_not_found' });
+    if (
+      !assertWorkerTaskAccess(req.user!, {
+        assigned_worker_id: cmp.assigned_worker_id ? String(cmp.assigned_worker_id) : null,
+        department_id: cmp.department_id ? String(cmp.department_id) : null,
+      })
+    ) {
+      return res.status(403).json({ error: 'not_assigned_to_worker' });
+    }
+    const now = nowIso();
+    db.prepare("UPDATE complaints SET status = 'in_progress', updated_at = ? WHERE id = ?").run(now, complaintId);
+    db.prepare('INSERT INTO complaint_events (id, complaint_id, actor_id, event_type, message_key, details_json, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)').run(
+      uuid(), complaintId, req.user!.id, 'status_changed', 'status.in_progress', JSON.stringify({ status: 'in_progress' }), now
+    );
+    broadcast(`ticket:${complaintId}`, { type: 'status_changed', status: 'in_progress' });
+    res.json({ ok: true, status: 'in_progress' });
   });
 
   router.post('/operations/worker/proof', requirePermission('worker:proof_upload'), asyncHandler(async (req, res) => {

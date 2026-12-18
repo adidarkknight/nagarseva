@@ -67,11 +67,29 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
   const [categoryId, setCategoryId] = useState('all');
   const [wardId, setWardId] = useState('all');
   const [status, setStatus] = useState('all');
+  const [departmentId, setDepartmentId] = useState('all');
+  const [areaFilter, setAreaFilter] = useState('');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+  const [citizenScope, setCitizenScope] = useState<'mine' | 'community'>('mine');
+  const [departments, setDepartments] = useState<Array<{ id: string; name_en: string }>>([]);
+  const [summary, setSummary] = useState({ total: 0, open: 0, inProgress: 0, resolved: 0, completedToday: 0, slaBreaches: 0 });
+  const [byWard, setByWard] = useState<Array<{ ward_id: string; ward_name: string; count: number }>>([]);
 
   const [translated, setTranslated] = useState<Record<string, { title: string; description: string }>>({});
   const [detail, setDetail] = useState<ComplaintDetailPayload | null>(null);
   const [stars, setStars] = useState(5);
   const [verifyComment, setVerifyComment] = useState('');
+
+  const isWorker = user?.role === 'worker';
+  const isAdminOrOfficer = Boolean(user && ['dept_officer', 'admin', 'super_admin'].includes(user.role));
+  const isCitizen = user?.role === 'citizen';
+
+  useEffect(() => {
+    apiFetch<{ departments: Array<{ id: string; name_en: string }> }>('/complaints/meta')
+      .then((r) => setDepartments(r.departments || []))
+      .catch(() => {});
+  }, []);
 
   const loadFeed = useCallback(async () => {
     setLoading(true);
@@ -84,19 +102,33 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
         wardId,
         status,
       });
+      if (isCitizen && citizenScope === 'mine') params.set('mine', 'true');
+      if (isWorker) params.set('assignedToMe', 'true');
+      if (isAdminOrOfficer) {
+        if (departmentId !== 'all') params.set('departmentId', departmentId);
+        if (areaFilter.trim()) params.set('area', areaFilter.trim());
+        if (dateFrom) params.set('dateFrom', dateFrom);
+        if (dateTo) params.set('dateTo', dateTo);
+      }
       if (search.trim()) params.set('search', search.trim());
-      const res = await apiFetch<{ items: Complaint[]; total: number; totalPages: number }>(
-        `/complaints?${params.toString()}`
-      );
+      const res = await apiFetch<{
+        items: Complaint[];
+        total: number;
+        totalPages: number;
+        summary?: typeof summary;
+        byWard?: typeof byWard;
+      }>(`/complaints?${params.toString()}`);
       setItems(res.items);
       setTotal(res.total);
       setTotalPages(res.totalPages);
+      if (res.summary) setSummary(res.summary);
+      if (res.byWard) setByWard(res.byWard);
     } catch (e) {
       onNotify(e instanceof Error ? e.message : t('common.error_generic'));
     } finally {
       setLoading(false);
     }
-  }, [sort, page, categoryId, wardId, status, search, onNotify, t]);
+  }, [sort, page, categoryId, wardId, status, search, isCitizen, citizenScope, isWorker, isAdminOrOfficer, departmentId, areaFilter, dateFrom, dateTo, onNotify, t]);
 
   useEffect(() => {
     loadFeed();
@@ -192,6 +224,71 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
 
   return (
     <div className="space-y-4 pb-6">
+      {/* Role-Specific KPI Dashboard Header */}
+      {user && (
+        <div className="surface-card rounded-2xl p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h2 className="text-sm font-bold uppercase tracking-wide text-[#0F3D5E] dark:text-teal-400">
+              {isCitizen ? 'My Complaints Dashboard' : isWorker ? 'Assigned Field Tasks' : 'Municipal Complaints & Ward Overview'}
+            </h2>
+            {isCitizen && (
+              <div className="inline-flex rounded-xl border border-slate-200 dark:border-white/10 p-0.5 text-xs">
+                {(['mine', 'community'] as const).map((sc) => (
+                  <button
+                    key={sc}
+                    type="button"
+                    onClick={() => {
+                      setPage(1);
+                      setCitizenScope(sc);
+                    }}
+                    className={`min-h-9 px-3 rounded-lg font-semibold cursor-pointer ${
+                      citizenScope === sc ? 'bg-[#0F3D5E] text-white' : 'text-slate-600 dark:text-slate-300'
+                    }`}
+                  >
+                    {sc === 'mine' ? 'My Complaints' : 'Community Feed'}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center">
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
+              <div className="text-[11px] text-slate-500">{isWorker ? 'Total Assigned' : 'Total'}</div>
+              <div className="text-lg font-bold tabular-nums">{formatNumber(summary.total)}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
+              <div className="text-[11px] text-slate-500">{isWorker ? 'Pending' : 'Open'}</div>
+              <div className="text-lg font-bold tabular-nums text-amber-600">{formatNumber(summary.open)}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
+              <div className="text-[11px] text-slate-500">In Progress</div>
+              <div className="text-lg font-bold tabular-nums text-sky-600">{formatNumber(summary.inProgress)}</div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3">
+              <div className="text-[11px] text-slate-500">{isWorker ? 'Completed Today' : 'Resolved'}</div>
+              <div className="text-lg font-bold tabular-nums text-emerald-600">
+                {formatNumber(isWorker ? summary.completedToday : summary.resolved)}
+              </div>
+            </div>
+            <div className="rounded-xl bg-slate-50 dark:bg-[#161f33] p-3 col-span-2 sm:col-span-1">
+              <div className="text-[11px] text-slate-500">{isWorker ? 'Overdue' : 'SLA Breaches'}</div>
+              <div className="text-lg font-bold tabular-nums text-rose-600">{formatNumber(summary.slaBreaches)}</div>
+            </div>
+          </div>
+
+          {isAdminOrOfficer && byWard.length > 0 && (
+            <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap gap-2">
+              {byWard.slice(0, 6).map((wb) => (
+                <span key={wb.ward_id} className="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-[#161f33] text-xs font-medium">
+                  {wb.ward_name}: <strong className="font-mono-tabular">{wb.count}</strong>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* Header & Filter Bar */}
       <div className="surface-card rounded-2xl p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
@@ -278,6 +375,55 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
             </select>
           </div>
         </div>
+
+        {isAdminOrOfficer && (
+          <div className="grid grid-cols-1 sm:grid-cols-4 gap-2 pt-1">
+            <select
+              value={departmentId}
+              onChange={(e) => {
+                setPage(1);
+                setDepartmentId(e.target.value);
+              }}
+              aria-label="Department"
+              className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+            >
+              <option value="all">All Departments</option>
+              {departments.map((d) => (
+                <option key={d.id} value={d.id}>{d.name_en}</option>
+              ))}
+            </select>
+            <input
+              type="text"
+              value={areaFilter}
+              onChange={(e) => {
+                setPage(1);
+                setAreaFilter(e.target.value);
+              }}
+              placeholder="Filter City / Area..."
+              className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+            />
+            <input
+              type="date"
+              value={dateFrom}
+              onChange={(e) => {
+                setPage(1);
+                setDateFrom(e.target.value);
+              }}
+              aria-label="From Date"
+              className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+            />
+            <input
+              type="date"
+              value={dateTo}
+              onChange={(e) => {
+                setPage(1);
+                setDateTo(e.target.value);
+              }}
+              aria-label="To Date"
+              className="min-h-10 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs"
+            />
+          </div>
+        )}
       </div>
 
       {/* Feed Cards */}
@@ -330,6 +476,26 @@ export const ComplaintsView: React.FC<ComplaintsViewProps> = ({
 
                 <div className="pt-2 border-t border-slate-100 dark:border-white/[0.06] flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
+                    {isWorker && c.status === 'assigned' && (
+                      <button
+                        type="button"
+                        onClick={async () => {
+                          try {
+                            await apiFetch('/operations/worker/status', {
+                              method: 'POST',
+                              body: JSON.stringify({ complaintId: c.id, status: 'in_progress' }),
+                            });
+                            onNotify(t('status.in_progress'));
+                            await loadFeed();
+                          } catch (err) {
+                            onNotify(err instanceof Error ? err.message : t('common.error_generic'));
+                          }
+                        }}
+                        className="min-h-10 px-3 rounded-xl bg-amber-500 text-slate-950 text-xs font-semibold cursor-pointer"
+                      >
+                        Accept / Start
+                      </button>
+                    )}
                     <button
                       type="button"
                       onClick={() => handleSupport(c)}

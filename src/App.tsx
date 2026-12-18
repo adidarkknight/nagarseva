@@ -1,19 +1,16 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
   Compass,
-  Download,
   Droplets,
   FilePlus2,
   Home,
   ListChecks,
-  LogOut,
-  Moon,
+  Monitor,
   ShieldAlert,
+  Smartphone,
   Sparkles,
-  Sun,
   User as UserIcon,
   WifiOff,
-  Wrench,
 } from 'lucide-react';
 import { I18nProvider, LANG_OPTIONS, type SupportedLang, useI18n } from './i18n';
 import {
@@ -32,7 +29,6 @@ import { ComplaintsView } from './components/ComplaintsView';
 import { FileComplaintWizard } from './components/FileComplaintWizard';
 import { WaterModule } from './components/WaterModule';
 import { CivicUtilitiesView } from './components/CivicUtilitiesView';
-import { OperationsConsole } from './components/OperationsConsole';
 import { ProfileAndGamificationView } from './components/ProfileAndGamificationView';
 import { SosDrawer } from './components/SosDrawer';
 import { AiAssistantDrawer } from './components/AiAssistantDrawer';
@@ -80,6 +76,7 @@ const ShellInner: React.FC = () => {
   const [selectedTicketId, setSelectedTicketId] = useState<string | null>(null);
   const [sosOpen, setSosOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
+  const [phoneFrame, setPhoneFrame] = useState(false);
   const [toast, setToast] = useState<string | null>(null);
 
   const [complaintPrefill, setComplaintPrefill] = useState<{
@@ -163,157 +160,157 @@ const ShellInner: React.FC = () => {
 
   const effectiveLevel = authInfo?.authLevel ?? deriveClientAuthLevel(user);
 
-  const navItems: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'home', key: 'nav.home', icon: Home },
-    { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
-    { id: 'file', key: 'nav.file', icon: FilePlus2 },
-    { id: 'water', key: 'nav.water', icon: Droplets },
-    { id: 'civic', key: 'nav.civic', icon: Compass },
-    { id: 'ops', key: 'nav.ops', icon: Wrench },
-    { id: 'profile', key: 'nav.profile', icon: UserIcon },
-  ];
+  const navItems: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }> }> =
+    user?.role === 'worker'
+      ? [
+          { id: 'home', key: 'nav.home', icon: Home },
+          { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
+          { id: 'water', key: 'nav.water', icon: Droplets },
+          { id: 'profile', key: 'nav.profile', icon: UserIcon },
+        ]
+      : user && ['dept_officer', 'admin', 'super_admin'].includes(user.role)
+        ? [
+            { id: 'home', key: 'nav.home', icon: Home },
+            { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
+            { id: 'water', key: 'nav.water', icon: Droplets },
+            { id: 'civic', key: 'nav.civic', icon: Compass },
+            { id: 'profile', key: 'nav.profile', icon: UserIcon },
+          ]
+        : [
+            { id: 'home', key: 'nav.home', icon: Home },
+            { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
+            { id: 'file', key: 'nav.file', icon: FilePlus2 },
+            { id: 'water', key: 'nav.water', icon: Droplets },
+            { id: 'civic', key: 'nav.civic', icon: Compass },
+            { id: 'profile', key: 'nav.profile', icon: UserIcon },
+          ];
 
-  const mobileTabs: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }> }> = [
-    { id: 'home', key: 'nav.home', icon: Home },
-    { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
-    { id: 'file', key: 'nav.file', icon: FilePlus2 },
-    { id: 'water', key: 'nav.water', icon: Droplets },
-    { id: 'profile', key: 'nav.profile', icon: UserIcon },
-  ];
+  const mobileTabs: Array<{ id: AppTab; key: string; icon: React.ComponentType<{ className?: string }> }> =
+    user?.role === 'worker'
+      ? [
+          { id: 'home', key: 'nav.home', icon: Home },
+          { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
+          { id: 'water', key: 'nav.water', icon: Droplets },
+          { id: 'profile', key: 'nav.profile', icon: UserIcon },
+        ]
+      : [
+          { id: 'home', key: 'nav.home', icon: Home },
+          { id: 'complaints', key: 'nav.complaints', icon: ListChecks },
+          { id: 'file', key: 'nav.file', icon: FilePlus2 },
+          { id: 'water', key: 'nav.water', icon: Droplets },
+          { id: 'profile', key: 'nav.profile', icon: UserIcon },
+        ];
 
   return (
-    <div className="h-[100dvh] w-full overflow-hidden flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100">
-      <div className="h-1 w-full shrink-0 tricolor-bar" aria-hidden="true" />
-      {/* Compact Sticky Top Bar */}
-      <header className="shrink-0 h-13 lg:h-14 border-b border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0f1624]/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
-        <button
-          type="button"
-          onClick={() => setActiveTab('home')}
-          className="flex items-center gap-2.5 min-w-0 cursor-pointer"
-        >
-          <img
-            src="/src/assets/images/civic_emblem_seal_1797506914757.jpg"
-            alt={t('app.name')}
-            className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0"
-          />
-          <div className="text-left min-w-0">
-            <div className="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">{t('app.name')}</div>
-            <div className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">
-              {t('app.tagline')}
+    <div className={phoneFrame ? 'h-[100dvh] w-full bg-slate-900 flex items-center justify-center p-4 overflow-hidden' : 'h-[100dvh] w-full overflow-hidden'}>
+      <div
+        className={`${
+          phoneFrame
+            ? 'w-[390px] h-[844px] max-h-full rounded-[2.2rem] border-4 border-slate-700 shadow-2xl relative'
+            : 'h-[100dvh] w-full'
+        } overflow-hidden flex flex-col bg-slate-50 dark:bg-[#090d16] text-slate-900 dark:text-slate-100`}
+      >
+        <div className="h-1 w-full shrink-0 tricolor-bar" aria-hidden="true" />
+        {/* Simplified Sticky Top Bar: Logo, Language, SOS, Profile (+ Phone Frame toggle on desktop) */}
+        <header className="shrink-0 h-14 border-b border-slate-200/90 dark:border-white/[0.08] bg-white/95 dark:bg-[#0f1624]/95 backdrop-blur-md px-3 sm:px-5 flex items-center justify-between gap-2 z-20">
+          <button
+            type="button"
+            onClick={() => setActiveTab('home')}
+            className="flex items-center gap-2.5 min-w-0 min-h-11 cursor-pointer"
+          >
+            <img
+              src="/src/assets/images/civic_emblem_seal_1797506914757.jpg"
+              alt={t('app.name')}
+              className="w-8 h-8 rounded-lg object-cover border border-slate-200 dark:border-white/10 shrink-0"
+            />
+            <div className="text-left min-w-0">
+              <div className="text-sm sm:text-base font-bold tracking-tight leading-tight truncate">{t('app.name')}</div>
+              <div className="hidden sm:block text-[11px] text-slate-500 dark:text-slate-400 truncate">
+                {t('app.tagline')}
+              </div>
             </div>
-          </div>
-        </button>
+          </button>
 
-        <div className="flex items-center gap-1.5 sm:gap-2">
-          {!isOnline && (
-            <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-medium">
-              <WifiOff className="w-3.5 h-3.5" />
-              {t('topbar.offline')}
-            </span>
-          )}
+          <div className="flex items-center gap-1.5 sm:gap-2">
+            {!isOnline && (
+              <span className="hidden md:inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-100 dark:bg-amber-950 text-amber-800 dark:text-amber-300 text-xs font-medium">
+                <WifiOff className="w-3.5 h-3.5" />
+                {t('topbar.offline')}
+              </span>
+            )}
 
-          {isInstallable && (
             <button
               type="button"
-              onClick={install}
-              className="hidden sm:inline-flex min-h-9 px-2.5 rounded-xl bg-teal-50 dark:bg-teal-950/50 text-teal-700 dark:text-teal-300 border border-teal-200 dark:border-teal-800 text-xs font-semibold items-center gap-1 cursor-pointer"
+              onClick={() => setPhoneFrame((v) => !v)}
+              title={phoneFrame ? 'Exit Phone Frame' : 'View in Phone Frame (390x844)'}
+              aria-label="Toggle Phone Frame"
+              className="hidden lg:inline-flex min-w-11 min-h-11 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] items-center justify-center cursor-pointer"
             >
-              <Download className="w-3.5 h-3.5" />
-              {t('topbar.install')}
+              {phoneFrame ? <Monitor className="w-4 h-4 text-sky-600" /> : <Smartphone className="w-4 h-4 text-slate-600 dark:text-slate-300" />}
             </button>
-          )}
 
-          <select
-            aria-label={t('topbar.language')}
-            value={lang}
-            onChange={(e) => setLang(e.target.value as SupportedLang)}
-            className="min-h-9 px-2 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-semibold cursor-pointer"
-          >
-            {LANG_OPTIONS.map((opt) => (
-              <option key={opt.code} value={opt.code}>
-                {opt.native}
-              </option>
-            ))}
-          </select>
+            <select
+              aria-label={t('topbar.language')}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as SupportedLang)}
+              className="min-h-11 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-semibold cursor-pointer"
+            >
+              {LANG_OPTIONS.map((opt) => (
+                <option key={opt.code} value={opt.code}>
+                  {opt.native}
+                </option>
+              ))}
+            </select>
 
-          <button
-            type="button"
-            onClick={() => setDark((d) => !d)}
-            aria-label={dark ? t('topbar.theme_light') : t('topbar.theme_dark')}
-            className="min-w-9 min-h-9 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] flex items-center justify-center cursor-pointer transition-colors"
-          >
-            {dark ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setSosOpen(true)}
-            className="min-h-9 px-2.5 sm:px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
-          >
-            <ShieldAlert className="w-3.5 h-3.5" />
-            <span>{t('topbar.sos')}</span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setAiOpen(true)}
-            className="hidden sm:inline-flex min-h-9 px-3 rounded-xl bg-[#0F3D5E] hover:bg-[#134e78] text-white text-xs font-semibold items-center gap-1.5 cursor-pointer transition-colors"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-teal-300" />
-            <span>{t('topbar.ai')}</span>
-          </button>
-
-          {user ? (
             <button
               type="button"
-              onClick={handleSignOut}
-              title={t('topbar.signout')}
-              className="hidden sm:inline-flex min-h-9 px-2.5 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-semibold items-center gap-1.5 cursor-pointer"
+              onClick={() => setSosOpen(true)}
+              className="min-h-11 px-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold inline-flex items-center gap-1 cursor-pointer transition-colors"
             >
-              <span className="max-w-24 truncate">@{user.username}</span>
-              <LogOut className="w-3.5 h-3.5 text-slate-500 dark:text-slate-400" />
+              <ShieldAlert className="w-3.5 h-3.5" />
+              <span>{t('topbar.sos')}</span>
             </button>
-          ) : (
+
             <button
               type="button"
               onClick={() => setActiveTab('profile')}
-              className="hidden sm:inline-flex min-h-9 px-3 rounded-xl border border-slate-200 dark:border-white/10 text-xs font-semibold items-center cursor-pointer"
+              aria-label={t('nav.profile')}
+              className="min-h-11 px-3 rounded-xl border border-slate-200 dark:border-white/10 bg-slate-50 dark:bg-[#161f33] text-xs font-semibold inline-flex items-center gap-1.5 cursor-pointer"
             >
-              {t('topbar.signin')}
+              <UserIcon className="w-4 h-4 text-[#0F3D5E] dark:text-teal-400" />
+              <span className="max-w-20 truncate hidden sm:inline">{user ? `@${user.username}` : t('topbar.signin')}</span>
             </button>
-          )}
-        </div>
-      </header>
+          </div>
+        </header>
 
-      {/* Main Body Area (Sidebar + Internal Scroll Pane) */}
-      <div className="flex-1 min-h-0 flex overflow-hidden civic-grid-backdrop">
-        {/* Desktop Sidebar */}
-        <aside className="hidden lg:flex w-60 shrink-0 flex-col justify-between border-r border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0f1624] p-3">
-          <nav className="space-y-1">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              const active = activeTab === item.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => setActiveTab(item.id)}
-                  className={`w-full min-h-11 px-3.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors cursor-pointer ${
-                    active
-                      ? 'bg-[#0F3D5E] text-white shadow-sm'
-                      : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
-                  }`}
-                >
-                  <Icon className="w-4 h-4 shrink-0" />
-                  <span className="truncate">{t(item.key)}</span>
-                </button>
-              );
-            })}
-          </nav>
+        {/* Main Body Area (Sidebar + Internal Scroll Pane) */}
+        <div className="flex-1 min-h-0 flex overflow-hidden civic-grid-backdrop">
+          {/* Desktop Sidebar (hidden in Phone Frame mode) */}
+          <aside className={`${phoneFrame ? 'hidden' : 'hidden lg:flex'} w-60 shrink-0 flex-col justify-between border-r border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0f1624] p-3`}>
+            <nav className="space-y-1">
+              {navItems.map((item) => {
+                const Icon = item.icon;
+                const active = activeTab === item.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setActiveTab(item.id)}
+                    className={`w-full min-h-11 px-3.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-[#0F3D5E] text-white shadow-sm'
+                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="truncate">{t(item.key)}</span>
+                  </button>
+                );
+              })}
+            </nav>
 
-          <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161f33] p-3 text-xs space-y-1">
-            {user ? (
-              <>
+            {user && (
+              <div className="rounded-xl border border-slate-200 dark:border-white/[0.08] bg-slate-50 dark:bg-[#161f33] p-3 text-xs space-y-1">
                 <div className="font-bold truncate">{user.full_name}</div>
                 <div className="font-mono-tabular text-slate-500 dark:text-slate-400">
                   @{user.username} · {user.role}
@@ -321,18 +318,9 @@ const ShellInner: React.FC = () => {
                 <div className="text-[11px] font-medium text-teal-700 dark:text-teal-400 truncate">
                   {t(`auth.level_${effectiveLevel}`)}
                 </div>
-              </>
-            ) : (
-              <button
-                type="button"
-                onClick={() => setActiveTab('profile')}
-                className="w-full min-h-9 rounded-lg bg-[#0F3D5E] hover:bg-[#134e78] text-white font-semibold cursor-pointer"
-              >
-                {t('auth.quick_demo')}
-              </button>
+              </div>
             )}
-          </div>
-        </aside>
+          </aside>
 
         {/* Internal Scrollable Workspace */}
         <main className="flex-1 min-w-0 panel-scroll p-3 sm:p-5">
@@ -393,19 +381,17 @@ const ShellInner: React.FC = () => {
 
             {activeTab === 'civic' && <CivicUtilitiesView user={user} onNotify={notify} />}
 
-            {activeTab === 'ops' && (
-              <OperationsConsole
-                user={user}
-                onRequireAuth={() => setActiveTab('profile')}
-                onNotify={notify}
-              />
-            )}
-
             {activeTab === 'profile' && (
               <ProfileAndGamificationView
                 user={user}
                 authInfo={authInfo}
                 onUserChange={handleUserChange}
+                onSignOut={handleSignOut}
+                dark={dark}
+                onToggleDark={() => setDark((d) => !d)}
+                isInstallable={isInstallable}
+                onInstall={install}
+                onNavigate={(tab) => setActiveTab(tab)}
                 onNotify={notify}
                 initialSubTab={user ? 'profile' : 'auth'}
               />
@@ -414,8 +400,8 @@ const ShellInner: React.FC = () => {
         </main>
       </div>
 
-      {/* Mobile Bottom 5-Tab Navigation */}
-      <nav className="lg:hidden shrink-0 h-16 border-t border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0f1624] grid grid-cols-5 z-20">
+      {/* Mobile Bottom Navigation (also visible in Phone Frame mode) */}
+      <nav className={`${phoneFrame ? 'grid' : 'lg:hidden grid'} shrink-0 h-16 border-t border-slate-200/90 dark:border-white/[0.08] bg-white dark:bg-[#0f1624] ${mobileTabs.length === 4 ? 'grid-cols-4' : 'grid-cols-5'} z-20`}>
         {mobileTabs.map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
@@ -435,19 +421,20 @@ const ShellInner: React.FC = () => {
         })}
       </nav>
 
-      {/* Mobile Floating AI Trigger */}
+      {/* Floating AI Assistant Trigger */}
       <button
         type="button"
         onClick={() => setAiOpen(true)}
         aria-label={t('topbar.ai')}
-        className="sm:hidden fixed bottom-20 right-4 z-30 w-12 h-12 rounded-2xl bg-[#0F3D5E] text-white shadow-lg flex items-center justify-center cursor-pointer"
+        className={`${phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'} z-30 min-w-12 h-12 px-3 rounded-2xl bg-[#0F3D5E] hover:bg-[#134e78] text-white shadow-lg inline-flex items-center gap-1.5 cursor-pointer`}
       >
         <Sparkles className="w-5 h-5 text-teal-300" />
+        <span className="hidden lg:inline text-xs font-semibold">{t('topbar.ai')}</span>
       </button>
 
       {/* Toast Notification */}
       {toast && (
-        <div className="fixed bottom-20 lg:bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl max-w-[90vw] truncate animate-fade-up">
+        <div className={`${phoneFrame ? 'absolute bottom-20' : 'fixed bottom-20 lg:bottom-5'} left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-xl bg-slate-900 dark:bg-white text-white dark:text-slate-900 text-xs font-semibold shadow-xl max-w-[90vw] truncate animate-fade-up`}>
           {toast}
         </div>
       )}
@@ -465,6 +452,7 @@ const ShellInner: React.FC = () => {
           setActiveTab('water');
         }}
       />
+      </div>
     </div>
   );
 };

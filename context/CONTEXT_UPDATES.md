@@ -89,3 +89,12 @@
   - Enabled zero-key free live endpoints in `.env`: `OSRM_ENABLED="true"` (`https://router.project-osrm.org`), `AGRI_LIVE_SYNC="true"` (ISRIC SoilGrids), plus generated local P-256 `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` and `TELEPHONY_WEBHOOK_SECRET`.
 - **Verified Passing Commands**:
   - `npm run generate-dataset` (`1500` entries), `npm run lint` (`0` errors), `npm test` (`7/7` suites, `29/29` passing), `npm run build` (`1.88s`).
+
+## Update #12 — 2026-12-18 (Phases 0–7 UI/UX, Role Dashboards, IG Switcher, IVR/SMS & Phone Frame Refactor)
+- **Branch / Commit**: `feature/fullstack-p0-f17-hardening` (pending push)
+- **Work Completed**:
+  - **Phase 1–3 (`App.tsx`, `ProfileAndGamificationView.tsx`)**: Removed DPDP Privacy tab & registration checkbox, removed sidebar One-Click Role Switch & demo persona list, removed standalone Operations page (moved inside Profile for staff roles only), added 3-portal login (`Citizen`, `Field Worker`, `Admin/Officer`) with 1 test account helper each, and added Instagram-style `@username ▾` bottom-sheet account switcher (`nagarseva_saved_accounts`).
+  - **Phase 4 (`ComplaintsView.tsx`, `server/routes.ts`)**: Added separate Citizen (`My Complaints Dashboard` + `Community Feed` toggle), Worker (`Assigned Field Tasks` + `Accept / Start`), and Admin (`Municipal Complaints & Ward Overview` with Ward, Area, Department, Status, Date filters + live `summary` & `byWard` breakdown) dashboards + role-based nav items.
+  - **Phase 5–7 (`CivicUtilitiesView.tsx`, `App.tsx`)**: Added realistic IVR phone-call UI (timer, speaker pulse, dial pad, Hindi/English/Marathi, voice filing, operator repeat) & SMS chat-bubble thread UI; added desktop `390x844` Phone Frame toggle; reduced header to Logo, Language, SOS, Profile (+ floating AI button, Theme/Install moved to Profile); made Civic Hub Near-Me map full-width with 44px filter chips.
+- **Verified Passing**:
+  - Playwright Chromium (`1440x900` & `390x844`): `hScroll: false`, `noDemoSwitch: true`, `noDpdpTab: true`, `has3Portals: true`, `citizenDash: true`, `workerDash: true`, `adminDash: true`, `consoleErrors: 0`.
