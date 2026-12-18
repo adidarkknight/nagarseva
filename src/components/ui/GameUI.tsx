@@ -313,3 +313,60 @@ export const ConfettiBurst: React.FC<{ active: boolean }> = ({ active }) => {
   if (!active) return null;
   return null;
 };
+
+export const SpotlightCard: React.FC<React.HTMLAttributes<HTMLDivElement>> = ({
+  className = '',
+  onMouseMove,
+  children,
+  ...rest
+}) => (
+  <div
+    onMouseMove={(e) => {
+      const rect = e.currentTarget.getBoundingClientRect();
+      e.currentTarget.style.setProperty('--mx', `${e.clientX - rect.left}px`);
+      e.currentTarget.style.setProperty('--my', `${e.clientY - rect.top}px`);
+      onMouseMove?.(e);
+    }}
+    className={`surface-card spotlight-card ${className}`}
+    {...rest}
+  >
+    {children}
+  </div>
+);
+
+export const SlaRingGauge: React.FC<{ pct: number; label: string }> = ({ pct, label }) => {
+  const clamped = Math.max(0, Math.min(100, pct));
+  const r = 24;
+  const circ = 2 * Math.PI * r;
+  const offset = circ - (clamped / 100) * circ;
+  return (
+    <div className="flex items-center gap-3">
+      <div className="relative w-14 h-14 shrink-0">
+        <svg className="w-14 h-14 -rotate-90" viewBox="0 0 60 60" aria-hidden="true">
+          <circle cx="30" cy="30" r={r} fill="none" stroke="var(--surface-2)" strokeWidth="5" />
+          <circle
+            cx="30"
+            cy="30"
+            r={r}
+            fill="none"
+            stroke="var(--success)"
+            strokeWidth="5"
+            strokeLinecap="round"
+            strokeDasharray={circ}
+            strokeDashoffset={offset}
+            style={{ transition: 'stroke-dashoffset 400ms ease-out' }}
+          />
+        </svg>
+        <span className="absolute inset-0 flex items-center justify-center text-xs font-semibold tabular-nums">
+          {clamped}%
+        </span>
+      </div>
+      <div className="min-w-0">
+        <div className="text-xs font-semibold truncate">{label}</div>
+        <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+          On-time resolution
+        </div>
+      </div>
+    </div>
+  );
+};

@@ -9,6 +9,7 @@ import {
   Compass,
   Droplets,
   PlusCircle,
+  Search,
   ShieldAlert,
   Sun,
   ThumbsUp,
@@ -27,6 +28,8 @@ import {
   LifecycleFlow,
   RankMedal,
   SkeletonList,
+  SlaRingGauge,
+  SpotlightCard,
 } from './ui/GameUI';
 
 export type AppTab = 'home' | 'complaints' | 'file' | 'water' | 'civic' | 'ops' | 'profile';
@@ -101,6 +104,36 @@ export const HomeView: React.FC<HomeViewProps> = ({
   >([]);
   const [panelLoading, setPanelLoading] = useState(true);
   const [panelError, setPanelError] = useState<string | null>(null);
+  const [trackCode, setTrackCode] = useState('');
+  const [trackedInfo, setTrackedInfo] = useState<{ ticket_id: string; status: string; title: string } | null>(null);
+  const [trackLoading, setTrackLoading] = useState(false);
+
+  const handleQuickTrack = async (e: React.FormEvent) => {
+    e.preventDefault();
+    const code = trackCode.trim();
+    if (!code) return;
+    setTrackLoading(true);
+    try {
+      const r = await apiFetch<{ complaint: { ticket_id: string; status: string; title: string } }>(
+        `/complaints/track/${encodeURIComponent(code)}`
+      );
+      setTrackedInfo(r.complaint);
+    } catch {
+      setTrackedInfo(null);
+    } finally {
+      setTrackLoading(false);
+    }
+  };
+
+  const lifecycleStep = trackedInfo
+    ? ['resolved', 'closed'].includes(trackedInfo.status)
+      ? 3
+      : ['in_progress', 'citizen_verification'].includes(trackedInfo.status)
+        ? 2
+        : trackedInfo.status === 'assigned'
+          ? 1
+          : 0
+    : 2;
 
   useEffect(() => {
     const reg = WEATHER_REGIONS.find((r) => r.label === weatherRegion) || WEATHER_REGIONS[0];
@@ -167,7 +200,15 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </div>
 
-        <select
+        <div className="flex items-center gap-2">
+          <span
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--success)' }}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-[11px] font-semibold"
+          >
+            <span style={{ backgroundColor: 'var(--success)' }} className="w-2 h-2 rounded-full live-dot" />
+            <span>Live</span>
+          </span>
+          <select
           value={weatherRegion}
           onChange={(e) => setWeatherRegion(e.target.value)}
           aria-label="City or Ward"
@@ -184,15 +225,52 @@ export const HomeView: React.FC<HomeViewProps> = ({
             </option>
           ))}
         </select>
+        </div>
       </section>
 
-      {/* Animated Complaint Lifecycle Flow */}
-      <LifecycleFlow activeStep={2} />
+      {/* Animated Complaint Lifecycle Flow + Quick Ticket Lookup */}
+      <div className="stagger-1 space-y-2">
+        <LifecycleFlow activeStep={lifecycleStep} />
+        <form onSubmit={handleQuickTrack} className="flex items-center gap-2">
+          <div className="relative flex-1">
+            <Search className="w-3.5 h-3.5 absolute left-3 top-1/2 -translate-y-1/2" style={{ color: 'var(--text-muted)' }} />
+            <input
+              type="text"
+              value={trackCode}
+              onChange={(e) => setTrackCode(e.target.value)}
+              placeholder="Track ticket ID (e.g. NS-IND-2612-A4F91B)"
+              style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+              className="w-full min-h-9 pl-8 pr-3 rounded-lg border text-xs font-mono-tabular"
+            />
+          </div>
+          <button
+            type="submit"
+            disabled={trackLoading}
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--border)', color: 'var(--text)' }}
+            className="min-h-9 px-3 rounded-lg border text-xs font-semibold cursor-pointer hover:border-[var(--accent)]"
+          >
+            {trackLoading ? t('common.loading') : 'Track'}
+          </button>
+        </form>
+        {trackedInfo && (
+          <div
+            style={{ backgroundColor: 'var(--surface)', borderColor: 'var(--accent)' }}
+            className="rounded-lg border px-3 py-2 flex items-center justify-between gap-2 text-xs animate-fade-up"
+          >
+            <span className="font-semibold truncate">
+              <span className="font-mono-tabular" style={{ color: 'var(--accent)' }}>{trackedInfo.ticket_id}</span> · {trackedInfo.title}
+            </span>
+            <span className="shrink-0 font-semibold uppercase" style={{ color: 'var(--success)' }}>
+              {t(`status.${trackedInfo.status}`)}
+            </span>
+          </div>
+        )}
+      </div>
 
       {/* Main Calm 2-Column Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {/* Left Column: Liquid-Glass Weather+AQI Card + 1 Primary CTA + 4 Secondary Tiles */}
-        <div className="lg:col-span-6 space-y-3">
+        <div className="lg:col-span-6 space-y-3 stagger-2">
           <section className="rounded-xl bg-[#080F24]/95 text-[#F1F4F6] liquid-glass overflow-hidden">
             {weatherLoading && !weather ? (
               <div className="p-4 space-y-3">
@@ -335,7 +413,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
         </div>
 
         {/* Right Column: Tabbed Ward / City Notices / Top Citizens Panel */}
-        <section className="lg:col-span-6 surface-card p-4 space-y-3">
+        <SpotlightCard className="lg:col-span-6 p-4 space-y-3 stagger-3">
           <div
             style={{ backgroundColor: 'var(--surface-2)', borderColor: 'var(--border)' }}
             className="grid grid-cols-3 gap-1 p-1 rounded-lg border"
@@ -372,7 +450,14 @@ export const HomeView: React.FC<HomeViewProps> = ({
               {panelTab === 'ward' && (
                 <>
                   {publicStats && (
-                    <div className="grid grid-cols-3 gap-2 text-center">
+                    <div className="space-y-2">
+                      <div className="rounded-lg border p-2.5 flex items-center justify-between gap-3" style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}>
+                        <SlaRingGauge pct={publicStats.slaCompliancePct} label="City SLA Compliance" />
+                        <span className="text-xs font-semibold tabular-nums" style={{ color: 'var(--text-muted)' }}>
+                          <CountUpNumber value={publicStats.totals.total} /> total
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-2 text-center">
                       <div
                         style={{ borderColor: 'var(--border)', backgroundColor: 'var(--surface-2)' }}
                         className="rounded-lg border py-1.5 px-2"
@@ -400,6 +485,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
                           <CountUpNumber value={publicStats.totals.resolved} />
                         </div>
                       </div>
+                    </div>
                     </div>
                   )}
 
@@ -493,7 +579,7 @@ export const HomeView: React.FC<HomeViewProps> = ({
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
-        </section>
+        </SpotlightCard>
       </div>
     </div>
   );

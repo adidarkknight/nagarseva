@@ -655,7 +655,8 @@ const ShellInner: React.FC = () => {
             phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'
           } z-30 w-12 h-12 rounded-full flex items-center justify-center shadow-md cursor-pointer`}
         >
-          <Mic className="w-5 h-5" />
+          <span className="ai-pulse-ring" aria-hidden="true" />
+          <Mic className="w-5 h-5 relative" />
         </button>
 
         {/* Branded Intro Loader (<1.5s, once per session, skippable) */}

@@ -425,3 +425,75 @@
     display: none;
   }
 }
+
+/* Staggered reveal utilities (260ms-380ms ease-out) */
+.stagger-1 { animation: ns-fade-up 240ms ease-out 40ms both; }
+.stagger-2 { animation: ns-fade-up 280ms ease-out 90ms both; }
+.stagger-3 { animation: ns-fade-up 320ms ease-out 140ms both; }
+.stagger-4 { animation: ns-fade-up 360ms ease-out 190ms both; }
+
+/* Subtle mouse-tracking spotlight card */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    360px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(114, 185, 245, 0.14),
+    transparent 65%
+  );
+  opacity: 0;
+  transition: opacity 260ms ease-out;
+  pointer-events: none;
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+/* Subtle AI breathing ring */
+@keyframes ns-ring-pulse {
+  0% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  70% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.28);
+    opacity: 0;
+  }
+}
+
+.ai-pulse-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  border: 2px solid var(--accent);
+  animation: ns-ring-pulse 2.4s ease-out infinite;
+  pointer-events: none;
+}
+
+/* Live emerald telemetry dot */
+@keyframes ns-live-dot {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.45; transform: scale(0.85); }
+}
+
+.live-dot {
+  animation: ns-live-dot 1.8s ease-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-pulse-ring,
+  .live-dot {
+    animation: none !important;
+  }
+}
