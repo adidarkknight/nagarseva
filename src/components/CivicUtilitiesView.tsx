@@ -477,15 +477,31 @@ export const CivicUtilitiesView: React.FC<{ user: User | null; onNotify: (msg: s
                   key={d}
                   type="button"
                   onClick={() => sendDtmf(d === '*' || d === '#' ? '0' : d)}
-                  className="min-h-11 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-sky-50 dark:hover:bg-sky-950/30 font-mono-tabular font-bold text-base cursor-pointer"
+                  className="min-h-12 rounded-xl border-2 border-[var(--ns-border-solid)] border-b-4 bg-[var(--ns-bg-elevated)] active:translate-y-[2px] active:border-b-2 font-display font-bold text-lg cursor-pointer"
                 >
                   {d}
                 </button>
               ))}
             </div>
+
+            {logs.calls.length > 0 && (
+              <div className="pt-2 border-t-2 border-[var(--ns-border-solid)] space-y-1">
+                <div className="text-[11px] font-bold uppercase" style={{ color: 'var(--ns-text-muted)' }}>
+                  Call Log
+                </div>
+                <div className="max-h-24 panel-scroll space-y-1">
+                  {logs.calls.slice(0, 4).map((c, idx) => (
+                    <div key={idx} className="text-[11px] font-mono-tabular flex justify-between gap-2">
+                      <span className="truncate">{String(c.phone || ivrPhone)} · {String(c.selected_lang || 'hi')}</span>
+                      <span className="shrink-0 font-bold">{String(c.status || 'completed')}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
-          {/* SMS Chat-Bubble Thread UI */}
+          {/* SMS Inbox with Message Bubbles */}
           <div className="lg:col-span-6 surface-card p-4 flex flex-col justify-between gap-3">
             <div className="space-y-2">
               <div className="text-sm font-bold flex items-center gap-2">

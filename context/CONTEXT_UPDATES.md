@@ -132,3 +132,12 @@
 ## Update #15 — UI Redesign Stage 2 (Role Dashboards, Complaints, Game Leaderboard & Badges)
 - Upgraded `src/components/ComplaintsView.tsx`: role-tailored KPI strips (Citizen Open/In-Progress/Resolved + XP/Streak bar + My Complaints/Nearby tabs; Worker Assigned/Due Soon/Completed/Points; Admin Ward breakdown & full filterable queue) with `SkeletonList` and `EmptyState`.
 - Upgraded `src/components/ProfileAndGamificationView.tsx` & `src/components/ui/GameUI.tsx`: removed remaining DPDP consent checkbox, added `TierBadge`, XP progress bar, Streak flame, Daily Missions checklist, locked/unlocked Badge Grid, `ConfettiBurst`, and game-style Podium Leaderboard (Crown + Gold/Silver/Bronze frames, Citizens/Workers/Teams & Monthly/All-time tabs, month reset countdown, pinned user row).
+
+
+---
+
+## Update #16 — UI Redesign Stage 3 (Profile, Water, Full-Screen Voice AI, IVR/SMS)
+- `src/components/ProfileAndGamificationView.tsx`: Instagram-style avatar header (`@username`, `TierBadge`, XP/Badges/Streak numbers) with `DEMO_MODE`-gated Switch Account sheet & Operations tab.
+- `src/components/WaterModule.tsx`: 3-step tanker order (`1. Quantity`, `2. Location`, `3. Confirm`), Ocean Blue tactile tabs, and a Ranked Water Crisis Wards bottom sheet.
+- `src/components/AiAssistantDrawer.tsx`: Full-screen teal & deep-blue voice assistant with large animated mic orb, 8-language selector, speech-out toggle, and clean text input underneath.
+- `src/components/CivicUtilitiesView.tsx`: Chunky tactile phone dialer keypad, call log panel, and SMS inbox with message bubbles.

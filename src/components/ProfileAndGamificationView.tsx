@@ -394,29 +394,56 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
 
   const effectiveLevel = authInfo?.authLevel ?? 0;
   const isStaff = Boolean(user && user.role !== 'citizen');
+  const isDemoMode = import.meta.env.VITE_DEMO_MODE === 'true' || import.meta.env.DEV;
 
   return (
     <div className="space-y-4 pb-6">
-      {/* Instagram-style Account Header + Quick Controls (Theme, Install, Sign Out) */}
-      <div className="surface-card p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2">
+      {/* Instagram-style Account Header (Avatar, @username, Title, Badges & Numbers) */}
+      <div className="surface-card p-4 flex flex-wrap items-center justify-between gap-3">
         {user ? (
-          <button
-            type="button"
-            onClick={() => setSwitcherOpen(true)}
-            className="min-h-11 px-3 rounded-xl hover:bg-slate-100 dark:hover:bg-white/[0.06] inline-flex items-center gap-2 text-left cursor-pointer"
-          >
-            <div>
-              <div className="text-sm font-bold flex items-center gap-1">
-                <span>@{user.username}</span>
-                <ChevronDown className="w-4 h-4 text-slate-500" />
+          <div className="flex items-center gap-3 min-w-0">
+            <div
+              style={{
+                backgroundColor: 'var(--ns-role-accent)',
+                color: 'var(--ns-role-accent-text)',
+                borderColor: 'var(--ns-role-accent-edge)',
+              }}
+              className="w-14 h-14 rounded-full border-2 flex items-center justify-center font-display text-xl font-bold shrink-0"
+            >
+              {user.full_name
+                .split(' ')
+                .slice(0, 2)
+                .map((p) => p[0])
+                .join('')
+                .toUpperCase()}
+            </div>
+            <div className="min-w-0 space-y-1">
+              <div className="flex items-center gap-2 flex-wrap">
+                {isDemoMode ? (
+                  <button
+                    type="button"
+                    onClick={() => setSwitcherOpen(true)}
+                    className="font-display text-lg font-bold inline-flex items-center gap-1 cursor-pointer hover:underline"
+                  >
+                    <span>@{user.username}</span>
+                    <ChevronDown className="w-4 h-4" />
+                  </button>
+                ) : (
+                  <span className="font-display text-lg font-bold">@{user.username}</span>
+                )}
+                <TierBadge tier={getTierFromPoints(gamification?.points ?? 0)} compact />
               </div>
-              <div className="text-[11px] text-slate-500 dark:text-slate-400">
-                {user.full_name} · {user.role}
+              <div className="flex items-center gap-3 text-xs font-bold" style={{ color: 'var(--ns-text-muted)' }}>
+                <span>{formatNumber(gamification?.points ?? 0)} XP</span>
+                <span>·</span>
+                <span>{formatNumber((gamification?.badges || []).filter((b) => b.earned).length)} Badges</span>
+                <span>·</span>
+                <span>{formatNumber(gamification?.streak?.current_streak ?? 0)}d Streak</span>
               </div>
             </div>
-          </button>
+          </div>
         ) : (
-          <div className="text-sm font-bold px-2">{t('topbar.signin')}</div>
+          <div className="font-display text-lg font-bold px-1">{t('topbar.signin')}</div>
         )}
 
         <div className="flex items-center gap-2">
@@ -452,13 +479,13 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
         </div>
       </div>
 
-      <div className={`surface-card p-3 grid ${isStaff ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3'} gap-2`}>
+      <div className={`surface-card p-3 grid ${isStaff && isDemoMode ? 'grid-cols-2 lg:grid-cols-4' : 'grid-cols-3'} gap-2`}>
         {(
           [
             { id: 'profile', key: 'profile.tab_profile', icon: Award },
             { id: 'leaderboard', key: 'profile.tab_leaderboard', icon: Trophy },
             { id: 'auth', key: 'profile.tab_auth', icon: UserCheck },
-            ...(isStaff ? [{ id: 'ops', key: 'nav.ops', icon: Wrench }] : []),
+            ...(isStaff && isDemoMode ? [{ id: 'ops', key: 'nav.ops', icon: Wrench }] : []),
           ] as const
         ).map((tab) => {
           const Icon = tab.icon;

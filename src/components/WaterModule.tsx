@@ -87,6 +87,8 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   const [wciHistory, setWciHistory] = useState<Array<{ ward_id: string; wci: number; level: string; recorded_at: string }>>([]);
   const [showHeatmap, setShowHeatmap] = useState(false);
   const [showAgri, setShowAgri] = useState(false);
+  const [orderStep, setOrderStep] = useState<1 | 2 | 3>(1);
+  const [crisisSheetOpen, setCrisisSheetOpen] = useState(false);
 
   // Order state
   const [quantityLitres, setQuantityLitres] = useState(5000);
@@ -287,10 +289,10 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                 key={tab.id}
                 type="button"
                 onClick={() => setSubTab(tab.id as 'order' | 'track' | 'batch' | 'crisis' | 'driver')}
-                className={`min-h-10 px-3 rounded-xl text-xs font-semibold flex items-center gap-2 border cursor-pointer ${
+                className={`min-h-11 px-3 rounded-xl text-xs font-bold flex items-center gap-2 cursor-pointer ${
                   subTab === tab.id
-                    ? 'bg-[#0F3D5E] text-white border-[#0F3D5E]'
-                    : 'bg-slate-50 dark:bg-slate-800 border-slate-200 dark:border-slate-700'
+                    ? 'bg-[#0B79B8] border-b-4 border-[#075380] text-white'
+                    : 'bg-[var(--ns-bg-elevated)] border-2 border-[var(--ns-border-solid)]'
                 }`}
               >
                 <Icon className="w-4 h-4 shrink-0" />
@@ -307,6 +309,29 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
           className="surface-card grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 sm:p-5"
         >
           <div className="lg:col-span-6 space-y-3.5">
+            {/* 3-Step Order Progress */}
+            <div className="grid grid-cols-3 gap-2">
+              {(
+                [
+                  { step: 1 as const, label: '1. Quantity' },
+                  { step: 2 as const, label: '2. Location' },
+                  { step: 3 as const, label: '3. Confirm' },
+                ] as const
+              ).map((s) => (
+                <button
+                  key={s.step}
+                  type="button"
+                  onClick={() => setOrderStep(s.step)}
+                  className={`min-h-9 px-2 rounded-lg text-xs font-bold border-2 cursor-pointer ${
+                    orderStep === s.step
+                      ? 'bg-[#0B79B8] border-[#075380] text-white'
+                      : 'bg-[var(--ns-bg-elevated)] border-[var(--ns-border-solid)]'
+                  }`}
+                >
+                  {s.label}
+                </button>
+              ))}
+            </div>
             {savedAddresses.length > 0 && (
               <div className="space-y-1.5">
                 <div className="text-xs font-semibold text-slate-500">{t('water.saved_addr')}</div>
@@ -421,13 +446,24 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
               </select>
             </div>
 
-            <button
-              type="submit"
-              className="w-full min-h-11 rounded-xl bg-teal-600 hover:bg-teal-500 text-white font-semibold text-sm flex items-center justify-center gap-2 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              {t('water.place_order')}
-            </button>
+            <div className="flex gap-2">
+              {orderStep < 3 && (
+                <button
+                  type="button"
+                  onClick={() => setOrderStep((s) => (s === 1 ? 2 : 3))}
+                  className="flex-1 btn-game bg-[#0B79B8] border-[#075380] text-white text-sm"
+                >
+                  Next Step →
+                </button>
+              )}
+              <button
+                type="submit"
+                className={`${orderStep < 3 ? 'px-4' : 'w-full'} btn-game bg-[#2F8F5B] border-[#1D5E3B] text-white text-sm`}
+              >
+                <CheckCircle2 className="w-4 h-4" />
+                {t('water.place_order')}
+              </button>
+            </div>
           </div>
 
           <div className="lg:col-span-6 space-y-2">
@@ -858,16 +894,28 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
                   </div>
                 )}
 
-                <div className="max-h-44 panel-scroll divide-y divide-slate-100 dark:divide-slate-800 border border-slate-200 dark:border-slate-800 rounded-xl">
-                  {zones.map((z) => (
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold uppercase" style={{ color: 'var(--ns-text-muted)' }}>
+                    Ranked Wards ({zones.length})
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setCrisisSheetOpen(true)}
+                    className="min-h-8 px-3 rounded-lg bg-[#0B79B8] text-white text-xs font-bold cursor-pointer"
+                  >
+                    Open Sheet
+                  </button>
+                </div>
+                <div className="max-h-44 panel-scroll divide-y divide-[var(--ns-border-solid)] border-2 border-[var(--ns-border-solid)] rounded-xl">
+                  {zones.map((z, idx) => (
                     <button
                       key={z.id}
                       type="button"
                       onClick={() => setSelectedZone(z)}
-                      className="w-full px-3 py-2 flex items-center justify-between text-xs hover:bg-slate-50 dark:hover:bg-slate-800/60 text-left cursor-pointer"
+                      className="w-full px-3 py-2 flex items-center justify-between text-xs hover:bg-[var(--ns-bg-elevated)] text-left cursor-pointer"
                     >
-                      <span className="font-semibold truncate">{z.name}</span>
-                      <span className="font-mono-tabular font-bold" style={{ color: WCI_COLORS[z.level] }}>
+                      <span className="font-bold truncate">#{idx + 1} {z.name}</span>
+                      <span className="font-display font-bold" style={{ color: WCI_COLORS[z.level] }}>
                         {z.wci} · {z.level.toUpperCase()}
                       </span>
                     </button>
@@ -876,6 +924,42 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
               </div>
             </div>
           </div>
+
+          {crisisSheetOpen && (
+            <div className="fixed inset-0 z-50 bg-black/60 flex items-end justify-center" onClick={() => setCrisisSheetOpen(false)}>
+              <div
+                style={{ backgroundColor: 'var(--ns-bg-surface)', borderColor: 'var(--ns-border-solid)' }}
+                className="w-full max-w-lg rounded-t-3xl border-t-2 p-4 space-y-3 max-h-[70dvh] flex flex-col"
+                onClick={(e) => e.stopPropagation()}
+              >
+                <div className="w-10 h-1 rounded-full bg-[var(--ns-border-solid)] mx-auto" />
+                <div className="flex items-center justify-between">
+                  <h3 className="font-display text-lg font-bold">Ranked Water Crisis Wards</h3>
+                  <button type="button" onClick={() => setCrisisSheetOpen(false)} className="text-xs font-bold px-2.5 py-1 rounded-lg bg-[var(--ns-bg-elevated)] cursor-pointer">
+                    Close
+                  </button>
+                </div>
+                <div className="panel-scroll flex-1 divide-y divide-[var(--ns-border-solid)]">
+                  {zones.map((z, idx) => (
+                    <button
+                      key={z.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedZone(z);
+                        setCrisisSheetOpen(false);
+                      }}
+                      className="w-full py-2.5 px-2 flex items-center justify-between text-sm text-left hover:bg-[var(--ns-bg-elevated)] cursor-pointer"
+                    >
+                      <span className="font-bold truncate">#{idx + 1} {z.name}</span>
+                      <span className="font-display font-bold" style={{ color: WCI_COLORS[z.level] }}>
+                        WCI {z.wci}
+                      </span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>
