@@ -503,7 +503,11 @@ const ShellInner: React.FC = () => {
         </header>
 
         {/* Main Body */}
-        <div className="flex-1 min-h-0 flex overflow-hidden">
+        <div className="relative flex-1 min-h-0 flex overflow-hidden">
+          {/* Persistent Blurred Ashoka Chakra Across Every Page */}
+          <div className="pointer-events-none absolute inset-0 overflow-hidden z-0" aria-hidden="true">
+            <CivicWheelMark size={660} className="chakra-watermark" />
+          </div>
           {/* Collapsible Laptop Sidebar */}
           <aside
             style={{
@@ -556,10 +560,9 @@ const ShellInner: React.FC = () => {
             )}
           </aside>
 
-          {/* Internal Scrollable Workspace with Ashoka Chakra Watermark */}
-          <main className="relative flex-1 min-w-0 panel-scroll p-3 sm:p-5">
-            <CivicWheelMark size={520} className="chakra-watermark" />
-            <div className="relative z-10">
+          {/* Internal Scrollable Workspace */}
+          <main className="relative z-10 flex-1 min-w-0 panel-scroll p-3 sm:p-5">
+            <div key={activeTab} className="page-enter">
             <ErrorBoundary
               fallbackTitle={t('common.error_generic')}
               retryLabel={t('common.retry')}
