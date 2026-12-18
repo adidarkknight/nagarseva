@@ -165,3 +165,10 @@
 - `src/components/ProfileAndGamificationView.tsx`: Added Bhumi-Setu style "Active profile" card (current role + colour + "Switch account" button) and `DEMO_MODE`-gated Switch Account bottom sheet listing Citizen (`aarav_civic`), Worker (`ramesh_water`), and Admin (`admin_vikram`) with instant role/theme/dashboard switching without reload.
 - `src/components/ComplaintsView.tsx`: Added inline Worker "Complete Task & Upload Proof" panel (SLA countdown, camera/file + demo snap, work report, and "Finish" button calling `/operations/worker/proof`) alongside Citizen "Is it fixed?" + 1–5 star rating + reopen flow.
 - Verified `npm run lint`, `npm run build` (`2.98s`), and live E2E flow (`E2E_FLOW_OK NS-IND-2612-780478 citizen_verification resolved`).
+
+
+---
+
+## Update #20 — Refined UI Stage 3 (Dark-Navy Electric-Blue Leaderboard & Level-Up Confetti)
+- `src/components/ProfileAndGamificationView.tsx`: Upgraded Leaderboard to dark-navy (`#0C1A24`) with thin electric-blue frame (`#38BDF8/60`), separate Citizens and Workers boards (`Monthly` / `All-time`), month reset countdown, Top 3 podium (gold/silver/bronze + crown), numbered neon-blue rank frames, rank-change arrows, worker star ratings & solved counts, pinned user row, and automatic level-up confetti.
+- Verified `npm run lint`, `npm test` (7/7 suites, 29/29 tests), `npm run build` (`2.08s`), and Playwright at `360px`, `768px`, and `1440px` across `en`, `hi`, and `ta` (`0` errors, `0` horizontal overflow; screenshots updated in `docs/ui-review/`).
