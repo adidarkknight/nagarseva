@@ -89,6 +89,14 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
   const [showAgri, setShowAgri] = useState(false);
   const [orderStep, setOrderStep] = useState<1 | 2 | 3>(1);
   const [crisisSheetOpen, setCrisisSheetOpen] = useState(false);
+  const [quoteIdx, setQuoteIdx] = useState(0);
+
+  const WATER_QUOTES = [
+    'Save every drop today, so tomorrow never runs dry.',
+    'Jal Hai To Kal Hai — pooling nearby tankers saves thousands of litres.',
+    'A single dripping tap can waste over 15,000 litres of clean water a year.',
+    'Conserving groundwater in our wards protects every household.',
+  ];
 
   // Order state
   const [quantityLitres, setQuantityLitres] = useState(5000);
@@ -265,6 +273,56 @@ export const WaterModule: React.FC<WaterModuleProps> = ({
 
   return (
     <div className="space-y-4 pb-6">
+      {/* Animated Water Importance Hero with Dual Waves, Bubbles & Quotes */}
+      <div className="relative rounded-xl bg-[#0B5C8A] text-white border border-[#72B9F5]/40 overflow-hidden p-4 sm:p-5">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden="true">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <span
+              key={i}
+              className="water-bubble"
+              style={{
+                left: `${(i * 12 + 6) % 92}%`,
+                width: `${8 + (i % 3) * 4}px`,
+                height: `${8 + (i % 3) * 4}px`,
+                animationDelay: `${i * 0.45}s`,
+              }}
+            />
+          ))}
+          <svg
+            viewBox="0 0 1200 120"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 left-0 w-[200%] h-12 opacity-25 water-wave-slow"
+          >
+            <path d="M0,60 C150,110 350,10 600,60 C850,110 1050,10 1200,60 L1200,120 L0,120 Z" fill="#FFFFFF" />
+          </svg>
+          <svg
+            viewBox="0 0 1200 120"
+            preserveAspectRatio="none"
+            className="absolute bottom-0 left-0 w-[200%] h-9 opacity-20 water-wave-fast"
+          >
+            <path d="M0,50 C200,10 400,100 600,50 C800,0 1000,100 1200,50 L1200,120 L0,120 Z" fill="#72B9F5" />
+          </svg>
+        </div>
+
+        <div className="relative z-10 flex flex-wrap items-center justify-between gap-3">
+          <div className="space-y-1 max-w-2xl">
+            <div className="text-[11px] font-bold uppercase tracking-wider text-[#BAE6FD]">
+              Every Drop Counts
+            </div>
+            <p className="text-sm sm:text-base font-bold leading-snug">
+              &ldquo;{WATER_QUOTES[quoteIdx]}&rdquo;
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={() => setQuoteIdx((i) => (i + 1) % WATER_QUOTES.length)}
+            className="shrink-0 min-h-9 px-3 rounded-lg bg-white/15 hover:bg-white/25 border border-white/25 text-xs font-bold cursor-pointer"
+          >
+            Next Quote
+          </button>
+        </div>
+      </div>
+
       <div className="surface-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h1 className="text-lg font-bold tracking-tight flex items-center gap-2">

@@ -370,3 +370,60 @@ export const SlaRingGauge: React.FC<{ pct: number; label: string }> = ({ pct, la
     </div>
   );
 };
+
+export const LiveCivicAvatar: React.FC<{
+  name: string;
+  role?: string;
+  size?: number;
+}> = ({ name, role = 'citizen', size = 60 }) => {
+  const initials = name
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((p) => p[0])
+    .join('')
+    .toUpperCase();
+
+  const innerBg =
+    role === 'worker' ? '#138808' : role === 'admin' || role === 'dept_officer' || role === 'super_admin' ? '#000080' : '#0F2A6B';
+
+  return (
+    <div
+      style={{ width: size, height: size }}
+      className="relative inline-flex items-center justify-center shrink-0 avatar-float"
+      aria-hidden="true"
+    >
+      {/* Rotating Tricolor Orbital Ring */}
+      <svg
+        viewBox="0 0 64 64"
+        className="absolute inset-0 w-full h-full avatar-orbit"
+        fill="none"
+      >
+        <circle cx="32" cy="32" r="29" stroke="#FF9933" strokeWidth="2.5" strokeDasharray="38 144" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="29" stroke="#138808" strokeWidth="2.5" strokeDasharray="38 144" strokeDashoffset="-60" strokeLinecap="round" />
+        <circle cx="32" cy="32" r="29" stroke="#000080" strokeWidth="2.5" strokeDasharray="38 144" strokeDashoffset="-120" strokeLinecap="round" />
+      </svg>
+
+      {/* Inner Animated Civic Avatar Badge */}
+      <div
+        style={{ backgroundColor: innerBg }}
+        className="w-[78%] h-[78%] rounded-full border-2 border-white flex flex-col items-center justify-center text-white shadow-sm relative overflow-hidden"
+      >
+        <svg viewBox="0 0 36 36" className="w-full h-full" fill="none">
+          <circle cx="18" cy="13" r="5.5" fill="#FF9933" />
+          <path d="M8 31c0-5.5 4.5-9.5 10-9.5s10 4 10 9.5" fill="#FFFFFF" fillOpacity="0.92" />
+          <text
+            x="18"
+            y="30"
+            textAnchor="middle"
+            fontSize="7.5"
+            fontWeight="800"
+            fill={innerBg}
+          >
+            {initials || 'NS'}
+          </text>
+        </svg>
+      </div>
+    </div>
+  );
+};

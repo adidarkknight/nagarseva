@@ -591,3 +591,61 @@ html.dark .chakra-watermark {
     display: none;
   }
 }
+
+/* Live Moving Civic Avatar */
+@keyframes ns-avatar-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes ns-avatar-orbit {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.avatar-float {
+  animation: ns-avatar-float 3.2s ease-in-out infinite;
+}
+
+.avatar-orbit {
+  animation: ns-avatar-orbit 12s linear infinite;
+}
+
+/* Water Page Animated Waves & Rising Bubbles */
+@keyframes ns-wave-slide {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes ns-bubble-rise {
+  0% { transform: translateY(90px) scale(0.7); opacity: 0; }
+  25% { opacity: 0.75; }
+  100% { transform: translateY(-20px) scale(1.15); opacity: 0; }
+}
+
+.water-wave-slow {
+  animation: ns-wave-slide 9s linear infinite;
+}
+
+.water-wave-fast {
+  animation: ns-wave-slide 6s linear infinite reverse;
+}
+
+.water-bubble {
+  position: absolute;
+  bottom: 0;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
+  background: rgba(255, 255, 255, 0.16);
+  animation: ns-bubble-rise 3.6s ease-in infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .avatar-float,
+  .avatar-orbit,
+  .water-wave-slow,
+  .water-wave-fast,
+  .water-bubble {
+    animation: none !important;
+  }
+}
