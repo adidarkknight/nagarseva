@@ -300,8 +300,8 @@ const ShellInner: React.FC = () => {
             : 'h-[100dvh] w-full'
         } overflow-hidden flex flex-col`}
       >
-        {/* Subtle 3px Role Accent Strip */}
-        <div style={{ backgroundColor: 'var(--accent)' }} className="h-[3px] w-full shrink-0" aria-hidden="true" />
+        {/* Vibrant Tricolor Top Ribbon */}
+        <div className="h-[4px] w-full shrink-0 tricolor-bar" aria-hidden="true" />
 
         {/* Header */}
         <header
@@ -663,16 +663,16 @@ const ShellInner: React.FC = () => {
         {showIntro && (
           <div
             onClick={() => setShowIntro(false)}
-            className="fixed inset-0 z-[60] bg-[#080F24] text-[#F1F4F6] flex flex-col items-center justify-center p-6 cursor-pointer"
+            className="fixed inset-0 z-[60] bg-[#070D24] text-[#F8FAFC] flex flex-col items-center justify-center p-6 cursor-pointer"
           >
             <div className="max-w-xs w-full space-y-4 text-center">
-              <div className="mx-auto w-12 h-12 rounded-xl bg-[#102B55] border border-[#2879D0]/40 flex items-center justify-center text-[#72B9F5]">
+              <div className="mx-auto w-12 h-12 rounded-xl bg-[#0F1B3D] border border-[#FF9933]/50 flex items-center justify-center text-[#FF9933]">
                 <CivicWheelMark size={28} />
               </div>
-              <div className="text-lg font-semibold tracking-tight">{t('app.name')}</div>
-              <div className="h-1.5 w-full rounded-full bg-[#102B55] overflow-hidden">
+              <div className="text-lg font-bold tracking-tight">{t('app.name')}</div>
+              <div className="h-1.5 w-full rounded-full bg-[#192A56] overflow-hidden">
                 <div
-                  className="h-full bg-[#2879D0] transition-[width] duration-100 ease-out"
+                  className="h-full tricolor-bar transition-[width] duration-100 ease-out"
                   style={{ width: `${introProgress}%` }}
                 />
               </div>

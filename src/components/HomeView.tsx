@@ -271,7 +271,8 @@ export const HomeView: React.FC<HomeViewProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5 items-start">
         {/* Left Column: Liquid-Glass Weather+AQI Card + 1 Primary CTA + 4 Secondary Tiles */}
         <div className="lg:col-span-6 space-y-3 stagger-2">
-          <section className="rounded-xl bg-[#080F24]/95 text-[#F1F4F6] liquid-glass overflow-hidden">
+          <section className="rounded-xl bg-[#000080]/95 text-[#F8FAFC] liquid-glass overflow-hidden">
+            <div className="h-1 w-full tricolor-bar" aria-hidden="true" />
             {weatherLoading && !weather ? (
               <div className="p-4 space-y-3">
                 <div className="h-8 w-1/2 rounded-lg bg-[#102B55] animate-pulse" />
@@ -581,6 +582,29 @@ export const HomeView: React.FC<HomeViewProps> = ({
           </div>
         </SpotlightCard>
       </div>
+
+      {/* Compact Footer */}
+      <footer
+        style={{ borderColor: 'var(--border)', color: 'var(--text-muted)' }}
+        className="pt-3 border-t flex flex-wrap items-center justify-between gap-2 text-xs px-1"
+      >
+        <div className="flex items-center gap-2">
+          <span className="inline-block w-3 h-3 rounded-full tricolor-bar" aria-hidden="true" />
+          <span className="font-semibold" style={{ color: 'var(--text)' }}>{t('app.name')}</span>
+          <span>· {weatherRegion}</span>
+        </div>
+        <div className="flex items-center gap-3">
+          <button type="button" onClick={() => onNavigate('complaints')} className="hover:underline cursor-pointer">
+            {t('nav.complaints')}
+          </button>
+          <button type="button" onClick={() => onNavigate('water')} className="hover:underline cursor-pointer">
+            {t('nav.water')}
+          </button>
+          <button type="button" onClick={() => onNavigate('civic')} className="hover:underline cursor-pointer">
+            {t('nav.civic')}
+          </button>
+        </div>
+      </footer>
     </div>
   );
 };

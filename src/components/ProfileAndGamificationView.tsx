@@ -1033,32 +1033,35 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
       {subTab === 'auth' && (
         <div className="max-w-4xl mx-auto w-full grid grid-cols-1 lg:grid-cols-12 gap-4 items-stretch">
           {/* Laptop Left Split Panel: Civic Mark + 3 Real Public Numbers */}
-          <div className="hidden lg:flex lg:col-span-5 rounded-xl bg-[#080F24] text-[#F1F4F6] border border-[#2879D0]/30 p-6 flex-col justify-between liquid-glass">
+          <div className="hidden lg:flex lg:col-span-5 rounded-xl bg-[#000080] text-[#F8FAFC] border border-[#FF9933]/40 overflow-hidden flex-col justify-between liquid-glass">
+            <div className="h-1 w-full tricolor-bar" aria-hidden="true" />
+            <div className="p-6 flex-1 flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="w-11 h-11 rounded-lg bg-[#102B55] border border-[#2879D0]/40 flex items-center justify-center text-[#72B9F5]">
+              <div className="w-11 h-11 rounded-lg bg-[#0F2A6B] border border-[#FF9933]/50 flex items-center justify-center text-[#FF9933]">
                 <CivicWheelMark size={26} />
               </div>
-              <h2 className="text-xl font-semibold tracking-tight">{t('app.name')}</h2>
+              <h2 className="text-xl font-bold tracking-tight">{t('app.name')}</h2>
             </div>
             <div className="grid grid-cols-1 gap-2.5">
-              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_submitted')}</span>
-                <span className="text-xl font-semibold tabular-nums">
+              <div className="rounded-lg bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#CBD5E1]">{t('home.kpi_submitted')}</span>
+                <span className="text-xl font-bold tabular-nums text-[#FF9933]">
                   <CountUpNumber value={publicStats?.totals.total ?? 0} />
                 </span>
               </div>
-              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_resolved')}</span>
-                <span className="text-xl font-semibold tabular-nums text-[#5EBE97]">
+              <div className="rounded-lg bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#CBD5E1]">{t('home.kpi_resolved')}</span>
+                <span className="text-xl font-bold tabular-nums text-[#22C55E]">
                   <CountUpNumber value={publicStats?.totals.resolved ?? 0} />
                 </span>
               </div>
-              <div className="rounded-lg bg-[#102B55]/80 border border-white/10 px-4 py-3 flex items-center justify-between">
-                <span className="text-xs text-[#C1CAD2]">{t('home.kpi_sla')}</span>
-                <span className="text-xl font-semibold tabular-nums text-[#72B9F5]">
+              <div className="rounded-lg bg-white/10 border border-white/10 px-4 py-3 flex items-center justify-between">
+                <span className="text-xs text-[#CBD5E1]">{t('home.kpi_sla')}</span>
+                <span className="text-xl font-bold tabular-nums text-white">
                   <CountUpNumber value={publicStats?.slaCompliancePct ?? 0} suffix="%" />
                 </span>
               </div>
+            </div>
             </div>
           </div>
 
@@ -1070,9 +1073,9 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
             <div className="grid grid-cols-3 gap-2">
               {(
                 [
-                  { id: 'citizen', label: t('auth.citizen'), bg: '#164B9A', fg: '#FFFFFF' },
-                  { id: 'worker', label: t('auth.worker'), bg: '#0E3B2E', fg: '#FFFFFF' },
-                  { id: 'admin', label: t('auth.admin'), bg: '#282D32', fg: '#FFFFFF' },
+                  { id: 'citizen', label: t('auth.citizen'), bg: '#0F2A6B', fg: '#FFFFFF' },
+                  { id: 'worker', label: t('auth.worker'), bg: '#138808', fg: '#FFFFFF' },
+                  { id: 'admin', label: t('auth.admin'), bg: '#000080', fg: '#FFFFFF' },
                 ] as const
               ).map((p) => {
                 const active = authPortal === p.id;
