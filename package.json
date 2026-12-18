@@ -16,6 +16,7 @@
     "seed": "tsx server/seed.ts",
     "db:migrate": "tsx server/scripts/db-migrate.ts",
     "db:seed": "tsx server/scripts/db-seed.ts",
+    "db:status": "tsx server/scripts/db-status.ts",
     "generate-dataset": "tsx server/scripts/generate-dataset.ts",
     "backup": "tsx server/scripts/backup-restore.ts backup",
     "ivr-sim": "tsx server/scripts/ivr-sim.ts",

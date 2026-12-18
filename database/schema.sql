@@ -234,3 +234,31 @@ CREATE INDEX IF NOT EXISTS idx_complaints_citizen ON complaints(citizen_id);
 CREATE INDEX IF NOT EXISTS idx_complaints_worker ON complaints(assigned_worker_id);
 CREATE INDEX IF NOT EXISTS idx_tanker_orders_citizen ON tanker_orders(citizen_id);
 CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id, revoked);
+
+-- Haversine distance helper (meters) without requiring PostGIS
+CREATE OR REPLACE FUNCTION haversine_meters(lat1 DOUBLE PRECISION, lng1 DOUBLE PRECISION, lat2 DOUBLE PRECISION, lng2 DOUBLE PRECISION)
+RETURNS DOUBLE PRECISION AS $$
+  SELECT 6371000 * 2 * ASIN(SQRT(
+    POWER(SIN(RADIANS(lat2 - lat1) / 2), 2) +
+    COS(RADIANS(lat1)) * COS(RADIANS(lat2)) * POWER(SIN(RADIANS(lng2 - lng1) / 2), 2)
+  ));
+$$ LANGUAGE SQL IMMUTABLE;
+
+-- Integrity trigger: prevent moving a complaint to resolved/closed without a proof row
+CREATE OR REPLACE FUNCTION enforce_proof_before_close() RETURNS TRIGGER AS $$
+BEGIN
+  IF NEW.status IN ('resolved', 'closed') AND OLD.status IS DISTINCT FROM NEW.status THEN
+    IF NEW.unconfirmed_auto_resolved = 0 AND NOT EXISTS (
+      SELECT 1 FROM proofs p WHERE p.complaint_id = NEW.id
+    ) THEN
+      RAISE EXCEPTION 'proof_required_before_close';
+    END IF;
+  END IF;
+  RETURN NEW;
+END;
+$$ LANGUAGE plpgsql;
+
+DROP TRIGGER IF EXISTS trg_enforce_proof_before_close ON complaints;
+CREATE TRIGGER trg_enforce_proof_before_close
+  BEFORE UPDATE ON complaints
+  FOR EACH ROW EXECUTE FUNCTION enforce_proof_before_close();

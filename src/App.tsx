@@ -1,5 +1,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  Activity,
+  Command,
   Compass,
   Droplets,
   FilePlus2,
@@ -77,7 +79,55 @@ const ShellInner: React.FC = () => {
   const [sosOpen, setSosOpen] = useState(false);
   const [aiOpen, setAiOpen] = useState(false);
   const [phoneFrame, setPhoneFrame] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  const [healthProbe, setHealthProbe] = useState<{ status: number; latencyMs: number; body: string } | null>(null);
+  const [showSplash, setShowSplash] = useState(() => {
+    try {
+      if (sessionStorage.getItem('nagarseva_intro_seen') === '1') return false;
+      sessionStorage.setItem('nagarseva_intro_seen', '1');
+      return true;
+    } catch {
+      return false;
+    }
+  });
   const [toast, setToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!showSplash) return;
+    const tmr = setTimeout(() => setShowSplash(false), 1200);
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setShowSplash(false);
+    };
+    window.addEventListener('keydown', onEsc);
+    return () => {
+      clearTimeout(tmr);
+      window.removeEventListener('keydown', onEsc);
+    };
+  }, [showSplash]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setCmdOpen((v) => !v);
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const openSystemStatus = useCallback(async () => {
+    setStatusOpen(true);
+    const t0 = performance.now();
+    try {
+      const r = await fetch('/health');
+      const txt = await r.text();
+      setHealthProbe({ status: r.status, latencyMs: Math.round(performance.now() - t0), body: txt });
+    } catch {
+      setHealthProbe({ status: 0, latencyMs: Math.round(performance.now() - t0), body: '{"status":"offline"}' });
+    }
+  }, []);
 
   const [complaintPrefill, setComplaintPrefill] = useState<{
     title?: string;
@@ -241,6 +291,27 @@ const ShellInner: React.FC = () => {
 
             <button
               type="button"
+              onClick={() => setCmdOpen(true)}
+              title="Command Palette (Ctrl+K)"
+              aria-label="Command Palette"
+              className="hidden sm:inline-flex min-h-11 px-2.5 rounded-xl border border-orange-200 dark:border-orange-900/50 bg-orange-50/70 dark:bg-[#2a140f] text-xs font-mono-tabular items-center gap-1 cursor-pointer"
+            >
+              <Command className="w-3.5 h-3.5 text-red-600 dark:text-orange-400" />
+              <span>K</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={openSystemStatus}
+              title="System Status (/health)"
+              aria-label="System Status"
+              className="hidden md:inline-flex min-w-11 min-h-11 rounded-xl border border-orange-200 dark:border-orange-900/50 bg-orange-50/70 dark:bg-[#2a140f] items-center justify-center cursor-pointer"
+            >
+              <Activity className="w-4 h-4 text-orange-600 dark:text-orange-400" />
+            </button>
+
+            <button
+              type="button"
               onClick={() => setPhoneFrame((v) => !v)}
               title={phoneFrame ? 'Exit Phone Frame' : 'View in Phone Frame (390x844)'}
               aria-label="Toggle Phone Frame"
@@ -298,8 +369,8 @@ const ShellInner: React.FC = () => {
                     onClick={() => setActiveTab(item.id)}
                     className={`w-full min-h-11 px-3.5 rounded-xl text-sm font-semibold flex items-center gap-3 transition-colors cursor-pointer ${
                       active
-                        ? 'bg-[#0F3D5E] text-white shadow-sm'
-                        : 'text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-white/[0.05]'
+                        ? 'bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-sm'
+                        : 'text-slate-700 dark:text-orange-100 hover:bg-orange-50 dark:hover:bg-white/[0.05]'
                     }`}
                   >
                     <Icon className="w-4 h-4 shrink-0" />
@@ -426,11 +497,92 @@ const ShellInner: React.FC = () => {
         type="button"
         onClick={() => setAiOpen(true)}
         aria-label={t('topbar.ai')}
-        className={`${phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'} z-30 min-w-12 h-12 px-3 rounded-2xl bg-[#0F3D5E] hover:bg-[#134e78] text-white shadow-lg inline-flex items-center gap-1.5 cursor-pointer`}
+        className={`${phoneFrame ? 'absolute bottom-20 right-4' : 'fixed bottom-20 lg:bottom-5 right-4 lg:right-5'} z-30 min-w-12 h-12 px-3.5 rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-500 hover:to-orange-400 text-white shadow-lg inline-flex items-center gap-1.5 cursor-pointer`}
       >
-        <Sparkles className="w-5 h-5 text-teal-300" />
+        <Sparkles className="w-5 h-5 text-amber-200" />
         <span className="hidden lg:inline text-xs font-semibold">{t('topbar.ai')}</span>
       </button>
+
+      {/* Animated Boot Intro Splash (skippable on click or ESC) */}
+      {showSplash && (
+        <div
+          onClick={() => setShowSplash(false)}
+          className="fixed inset-0 z-[60] bg-[#1a0a05] text-white flex flex-col items-center justify-center p-6 cursor-pointer"
+        >
+          <div className="max-w-sm w-full space-y-4 text-center">
+            <div className="font-mono-tabular text-xs uppercase tracking-widest text-orange-400">
+              NagarSeva // Smart City Engine
+            </div>
+            <div className="text-2xl font-bold tracking-tight">Report. Track. Resolved with proof.</div>
+            <div className="h-1.5 w-full rounded-full bg-white/10 overflow-hidden">
+              <div className="h-full w-full tricolor-bar animate-pulse" />
+            </div>
+            <div className="text-[11px] text-orange-200/70">Click or press ESC to continue</div>
+          </div>
+        </div>
+      )}
+
+      {/* Command Palette (Ctrl+K / Cmd+K) */}
+      {cmdOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-start justify-center pt-20 p-4" onClick={() => setCmdOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl bg-white dark:bg-[#1d0e0a] border border-orange-200 dark:border-orange-900/60 p-4 space-y-3 shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="text-xs font-mono-tabular uppercase tracking-wider text-red-600 dark:text-orange-400">
+              SYS // QUICK COMMANDS (Ctrl+K)
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {navItems.map((it) => (
+                <button
+                  key={it.id}
+                  type="button"
+                  onClick={() => {
+                    setActiveTab(it.id);
+                    setCmdOpen(false);
+                  }}
+                  className="min-h-10 px-3 rounded-xl border border-orange-200 dark:border-orange-900/40 text-left text-xs font-semibold hover:bg-orange-50 dark:hover:bg-white/5 cursor-pointer"
+                >
+                  {t(it.key)}
+                </button>
+              ))}
+              <button
+                type="button"
+                onClick={() => {
+                  setCmdOpen(false);
+                  setAiOpen(true);
+                }}
+                className="min-h-10 px-3 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 text-white text-left text-xs font-semibold cursor-pointer"
+              >
+                {t('topbar.ai')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setCmdOpen(false);
+                  openSystemStatus();
+                }}
+                className="min-h-10 px-3 rounded-xl border border-orange-200 dark:border-orange-900/40 text-left text-xs font-semibold cursor-pointer"
+              >
+                System Status (/health)
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Terminal-Style API Health Status Modal */}
+      {statusOpen && (
+        <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4" onClick={() => setStatusOpen(false)}>
+          <div className="w-full max-w-md rounded-2xl bg-slate-950 text-orange-200 border border-orange-500/40 p-4 space-y-3 font-mono-tabular text-xs shadow-2xl" onClick={(e) => e.stopPropagation()}>
+            <div className="flex items-center justify-between text-orange-400 font-bold">
+              <span>API // HEALTH PROBE</span>
+              <button type="button" onClick={() => setStatusOpen(false)} className="px-2 py-1 rounded bg-white/10 text-white cursor-pointer">Close</button>
+            </div>
+            <div className="rounded-xl bg-black/50 p-3 space-y-1">
+              <div>GET /health → HTTP {healthProbe?.status ?? '...'} ({healthProbe?.latencyMs ?? 0}ms)</div>
+              <pre className="whitespace-pre-wrap text-emerald-300">{healthProbe?.body || 'Checking...'}</pre>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* Toast Notification */}
       {toast && (

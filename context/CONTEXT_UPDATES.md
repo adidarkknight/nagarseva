@@ -98,3 +98,22 @@
   - **Phase 5–7 (`CivicUtilitiesView.tsx`, `App.tsx`)**: Added realistic IVR phone-call UI (timer, speaker pulse, dial pad, Hindi/English/Marathi, voice filing, operator repeat) & SMS chat-bubble thread UI; added desktop `390x844` Phone Frame toggle; reduced header to Logo, Language, SOS, Profile (+ floating AI button, Theme/Install moved to Profile); made Civic Hub Near-Me map full-width with 44px filter chips.
 - **Verified Passing**:
   - Playwright Chromium (`1440x900` & `390x844`): `hScroll: false`, `noDemoSwitch: true`, `noDpdpTab: true`, `has3Portals: true`, `citizenDash: true`, `workerDash: true`, `adminDash: true`, `consoleErrors: 0`.
+
+
+---
+
+## Update #13 — Final Red+Orange Theme, DB Proof Trigger, SSE/OpenAPI/Public Tracking & Hackathon Polish
+- **Database & Tooling**:
+  - `database/schema.sql`: Added PostgreSQL `haversine_meters(...)` function and `trg_enforce_proof_before_close` trigger enforcing a `proofs` row before `resolved`/`closed` transitions.
+  - `server/scripts/db-status.ts` & `package.json`: Added `npm run db:status` for SQLite/Postgres row-count & connectivity telemetry.
+  - `vercel.json`: Added SPA rewrite configuration.
+- **Backend Endpoints & Tests**:
+  - `server/routes.ts`: Added `GET /api/v1/events` (SSE stream), `GET /api/v1/api-docs` (OpenAPI 3.0.3 JSON), and public `GET /api/v1/complaints/track/:trackingCode`.
+  - `server/jobs-features.test.ts`: Added integration assertions for `/api/v1/api-docs` and `/api/v1/complaints/track/NONEXISTENT`.
+- **Frontend Red+Orange Theme & Command UX**:
+  - `src/index.css` & `vite.config.ts`: Switched theme palette and PWA manifest colors to Red + Orange (`#DC2626`, `#EA580C`, `#FF9933`, `#FFF8F1`, dark `#130909`).
+  - `src/App.tsx`: Added skippable `1.2s` boot splash (`NagarSeva // Smart City Engine`), `Ctrl+K` / `Cmd+K` Command Palette, and Terminal `GET /health` latency modal.
+  - `src/components/HomeView.tsx`: Updated Hero to Red→Orange gradient and added `LIVE // CIVIC RESOLUTION TOPOLOGY` pipeline bar.
+  - `DEMO_SCRIPT.md`: Added 3-minute hackathon walkthrough script.
+- **Verification**:
+  - `npm run db:status`, `npm run lint` (`0` errors), `npm test` (7/7 suites, 29/29 tests passing), `npm run build` (`vite build` 3.25s), and Playwright Chromium checks at `1440x900` & `390x844` (`topoVisible: true`, `overflow: false`, `errs: []`) all passed.

@@ -117,21 +117,21 @@ export const HomeView: React.FC<HomeViewProps> = ({
             alt={t('app.name')}
             className="absolute inset-0 h-full w-full object-cover opacity-30"
           />
-          <div className="absolute inset-0 bg-gradient-to-br from-[#0F3D5E]/95 via-[#000080]/85 to-[#138808]/80" />
+          <div className="absolute inset-0 bg-gradient-to-br from-red-900/95 via-red-700/90 to-orange-600/85" />
           <div className="relative p-5 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
             <div className="max-w-2xl space-y-2.5">
-              <div className="flex flex-wrap items-center gap-2 text-xs font-semibold tracking-wide uppercase text-amber-300">
-                <span>{t('app.name')}</span>
+              <div className="flex flex-wrap items-center gap-2 text-xs font-mono-tabular font-semibold tracking-wide uppercase text-amber-200">
+                <span>SYS // {t('app.name')}</span>
                 <span>·</span>
-                <span>Raise • Track • Resolve Every Sphere</span>
+                <span>Report. Track. Resolved with proof.</span>
               </div>
               <h1 className="text-xl sm:text-3xl font-bold tracking-tight leading-snug">{t('home.hero_title')}</h1>
-              <p className="text-sm sm:text-base text-slate-200/90 leading-relaxed">{t('home.hero_sub')}</p>
+              <p className="text-sm sm:text-base text-orange-50/90 leading-relaxed">{t('home.hero_sub')}</p>
               <div className="flex flex-wrap gap-2.5 pt-2">
                 <button
                   type="button"
                   onClick={() => onNavigate('file')}
-                  className="min-h-11 px-4 py-2.5 rounded-xl bg-[#FF9933] hover:bg-amber-400 text-slate-950 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-orange-400 hover:bg-orange-300 text-slate-950 font-bold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
                   {t('home.file_cta')}
@@ -146,9 +146,9 @@ export const HomeView: React.FC<HomeViewProps> = ({
                 <button
                   type="button"
                   onClick={() => onNavigate('water')}
-                  className="min-h-11 px-4 py-2.5 rounded-xl bg-[#138808] hover:bg-emerald-700 text-white font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
+                  className="min-h-11 px-4 py-2.5 rounded-xl bg-red-950/70 hover:bg-red-950 text-white border border-orange-300/30 font-semibold text-sm inline-flex items-center gap-2 transition-colors cursor-pointer"
                 >
-                  <Droplets className="w-4 h-4 text-sky-200" />
+                  <Droplets className="w-4 h-4 text-orange-300" />
                   {t('home.tanker_cta')}
                 </button>
               </div>
@@ -234,6 +234,27 @@ export const HomeView: React.FC<HomeViewProps> = ({
           />
         </section>
       </FadeSection>
+
+      {/* Live System-Topology Pipeline */}
+      <section className="surface-card rounded-2xl p-4 space-y-2.5">
+        <div className="font-mono-tabular text-[11px] uppercase tracking-wider text-red-600 dark:text-orange-400 font-bold">
+          LIVE // CIVIC RESOLUTION TOPOLOGY
+        </div>
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-xs">
+          {[
+            { label: '1. Reported', val: stats?.totals.total ?? 0, cls: 'border-red-200 dark:border-red-900/50' },
+            { label: '2. Pending', val: stats?.totals.pending ?? 0, cls: 'border-orange-200 dark:border-orange-900/50' },
+            { label: '3. In Progress', val: stats?.totals.ongoing ?? 0, cls: 'border-amber-200 dark:border-amber-900/50' },
+            { label: '4. Proof Verified', val: stats?.totals.resolved ?? 0, cls: 'border-emerald-200 dark:border-emerald-900/50' },
+            { label: '5. SLA Rate', val: `${stats?.slaCompliancePct ?? 92}%`, cls: 'border-red-300 dark:border-orange-700/50' },
+          ].map((node) => (
+            <div key={node.label} className={`rounded-xl border ${node.cls} bg-orange-50/40 dark:bg-white/[0.03] px-3 py-2 flex items-center justify-between`}>
+              <span className="font-medium truncate">{node.label}</span>
+              <span className="font-mono-tabular font-bold text-red-700 dark:text-orange-300">{node.val}</span>
+            </div>
+          ))}
+        </div>
+      </section>
 
       {/* Main Split: Priority Ward Issues + Weather/Water Snapshot */}
       <FadeSection delayMs={80}>

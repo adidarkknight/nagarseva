@@ -551,6 +551,41 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
     }
   });
 
+  // Server-Sent Events (SSE) stream for live map & dashboard updates
+  router.get('/events', (req, res) => {
+    res.setHeader('Content-Type', 'text/event-stream');
+    res.setHeader('Cache-Control', 'no-cache');
+    res.setHeader('Connection', 'keep-alive');
+    res.flushHeaders?.();
+    res.write(`event: connected\ndata: ${JSON.stringify({ timestamp: nowIso() })}\n\n`);
+    const heartbeat = setInterval(() => {
+      try {
+        res.write(`: heartbeat\n\n`);
+      } catch {
+        clearInterval(heartbeat);
+      }
+    }, 25_000);
+    req.on('close', () => {
+      clearInterval(heartbeat);
+    });
+  });
+
+  // OpenAPI / Swagger spec endpoint
+  router.get('/api-docs', (_req, res) => {
+    res.json({
+      openapi: '3.0.3',
+      info: { title: 'NagarSeva Civic API', version: '1.0.0' },
+      paths: {
+        '/api/v1/health': { get: { summary: 'Health & database probe' } },
+        '/api/v1/complaints': { get: { summary: 'List & filter complaints' }, post: { summary: 'File complaint' } },
+        '/api/v1/complaints/track/{trackingCode}': { get: { summary: 'Public ticket tracking' } },
+        '/api/v1/water/orders': { get: { summary: 'List tanker orders' }, post: { summary: 'Request tanker' } },
+        '/api/v1/water/crisis-zones': { get: { summary: 'Ward Water Crisis Index' } },
+        '/api/v1/events': { get: { summary: 'SSE realtime stream' } },
+      },
+    });
+  });
+
   // ---------------- AUTH & USERS (F1) ----------------
   router.get('/auth/demo-accounts', (_req, res) => {
     const db = getDb();
@@ -1438,6 +1473,31 @@ export function createApiRouter(broadcast: WsBroadcaster, onSessionRevoked?: () 
       },
       byWard,
     });
+  });
+
+  router.get('/complaints/track/:trackingCode', (req, res) => {
+    const db = getDb();
+    const code = String(req.params.trackingCode || '').trim().toUpperCase();
+    const row = db
+      .prepare(
+        `SELECT c.id, c.ticket_id, c.title, c.status, c.priority_band, c.sla_hours, c.sla_due_at, c.delay_reason,
+                c.created_at, c.updated_at, cat.name_en as category_name, w.name as ward_name,
+                wk.full_name as worker_name
+         FROM complaints c
+         LEFT JOIN categories cat ON cat.id = c.category_id
+         LEFT JOIN wards w ON w.id = c.ward_id
+         LEFT JOIN users wk ON wk.id = c.assigned_worker_id
+         WHERE UPPER(c.ticket_id) = ?`
+      )
+      .get(code) as Record<string, unknown> | undefined;
+    if (!row) return res.status(404).json({ error: 'ticket_not_found' });
+    const events = db
+      .prepare('SELECT id, event_type, message_key, created_at FROM complaint_events WHERE complaint_id = ? ORDER BY created_at ASC')
+      .all(String(row.id));
+    const proof = db
+      .prepare('SELECT id, distance_meters, captured_at, ai_advisory_verdict FROM proofs WHERE complaint_id = ? ORDER BY created_at DESC LIMIT 1')
+      .get(String(row.id));
+    res.json({ complaint: row, events, proof: proof || null });
   });
 
   router.get('/complaints/:id', (req, res) => {

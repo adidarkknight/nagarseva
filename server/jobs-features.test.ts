@@ -240,6 +240,10 @@ test('F6/F12/F15: adjacent-ward tanker clustering, OSRM fallback, OSM hours & CP
     assert.equal(typeof gRes.configured, 'boolean');
     const teamRes = await (await fetch(`http://127.0.0.1:${port}/api/v1/gamification/leaderboard?type=team`)).json();
     assert.ok(Array.isArray(teamRes.leaderboard));
+    const docsRes = await (await fetch(`http://127.0.0.1:${port}/api/v1/api-docs`)).json();
+    assert.equal(docsRes.openapi, '3.0.3');
+    const trackRes = await fetch(`http://127.0.0.1:${port}/api/v1/complaints/track/NONEXISTENT`);
+    assert.equal(trackRes.status, 404);
   } finally {
     srv.close();
   }

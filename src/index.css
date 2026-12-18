@@ -3,33 +3,33 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 :root {
-  --ns-bg-canvas: #f8fafc;
+  --ns-bg-canvas: #fff8f1;
   --ns-bg-surface: #ffffff;
-  --ns-bg-elevated: #f1f5f9;
-  --ns-border-hairline: rgba(15, 23, 42, 0.08);
-  --ns-text-primary: #0f172a;
-  --ns-text-muted: #475569;
-  --ns-accent-civic: #0f3d5e;
-  --ns-accent-teal: #0d9488;
+  --ns-bg-elevated: #fff1e6;
+  --ns-border-hairline: rgba(185, 28, 28, 0.12);
+  --ns-text-primary: #1a0a05;
+  --ns-text-muted: #6b3b2a;
+  --ns-accent-civic: #dc2626;
+  --ns-accent-teal: #ea580c;
   --ns-india-saffron: #ff9933;
   --ns-india-green: #138808;
-  --ns-india-navy: #000080;
+  --ns-india-navy: #b91c1c;
   --ns-ease-snappy: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .tricolor-bar {
-  background: linear-gradient(90deg, #ff9933 0%, #ff9933 33.33%, #ffffff 33.33%, #ffffff 66.66%, #138808 66.66%, #138808 100%);
+  background: linear-gradient(90deg, #dc2626 0%, #ea580c 50%, #ff9933 100%);
 }
 
 html.dark {
-  --ns-bg-canvas: #090d16;
-  --ns-bg-surface: #0f1624;
-  --ns-bg-elevated: #161f33;
-  --ns-border-hairline: rgba(255, 255, 255, 0.08);
-  --ns-text-primary: #f1f5f9;
-  --ns-text-muted: #94a3b8;
-  --ns-accent-civic: #1e6091;
-  --ns-accent-teal: #14b8a6;
+  --ns-bg-canvas: #130909;
+  --ns-bg-surface: #1d0e0a;
+  --ns-bg-elevated: #2a140f;
+  --ns-border-hairline: rgba(251, 146, 60, 0.16);
+  --ns-text-primary: #fff7ed;
+  --ns-text-muted: #fdba74;
+  --ns-accent-civic: #ef4444;
+  --ns-accent-teal: #f97316;
 }
 
 @layer base {
