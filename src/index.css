@@ -681,3 +681,34 @@ html.dark .chakra-watermark {
     animation: none !important;
   }
 }
+
+@keyframes ns-head-tilt {
+  0%, 100% { transform: rotate(-2deg) translateY(0); }
+  50% { transform: rotate(2.5deg) translateY(-2px); }
+}
+
+@keyframes ns-arm-wave {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-22deg); }
+  45% { transform: rotate(10deg); }
+  70% { transform: rotate(-18deg); }
+}
+
+.snap-head {
+  transform-origin: 50% 62%;
+  transform-box: fill-box;
+  animation: ns-head-tilt 3.6s ease-in-out infinite;
+}
+
+.snap-arm-wave {
+  transform-origin: 72% 64%;
+  transform-box: fill-box;
+  animation: ns-arm-wave 2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .snap-head,
+  .snap-arm-wave {
+    animation: none !important;
+  }
+}

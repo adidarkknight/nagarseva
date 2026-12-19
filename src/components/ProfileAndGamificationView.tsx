@@ -1106,15 +1106,43 @@ export const ProfileAndGamificationView: React.FC<ProfileAndGamificationViewProp
               <h2 className="text-xl font-bold tracking-tight">{t('app.name')}</h2>
             </div>
 
-            {/* Live Moving Snapchat-Style Civic Avatar Trio */}
-            <div className="my-4 rounded-xl bg-white/10 border border-white/15 p-4 text-center space-y-2">
-              <div className="flex items-center justify-center gap-3">
-                <SnapchatCivicAvatar name="Aarav" role="citizen" size={64} />
-                <SnapchatCivicAvatar name="Ramesh" role="worker" size={72} />
-                <SnapchatCivicAvatar name="Vikram" role="admin" size={64} />
+            {/* Interactive Live Human Models (Snapchat-Style, synced with Portal Tabs) */}
+            <div className="my-4 rounded-xl bg-white/10 border border-white/15 p-4 text-center space-y-3">
+              <div className="inline-block px-3 py-1 rounded-full bg-[#FF9933] text-[#070D24] text-[11px] font-bold">
+                {authPortal === 'citizen'
+                  ? 'Aarav: "Filing & tracking ward issues!"'
+                  : authPortal === 'worker'
+                    ? 'Ramesh: "Uploading GPS repair proof!"'
+                    : 'Vikram: "Verifying KYC & SLA compliance!"'}
               </div>
-              <div className="text-xs font-semibold text-[#F8FAFC]">
-                Citizens · Field Workers · Officers
+              <div className="flex items-end justify-center gap-3 pt-1">
+                {(
+                  [
+                    { id: 'citizen', name: 'Aarav', label: 'Citizen' },
+                    { id: 'worker', name: 'Ramesh', label: 'Worker' },
+                    { id: 'admin', name: 'Vikram', label: 'Officer' },
+                  ] as const
+                ).map((ch) => {
+                  const isSel = authPortal === ch.id;
+                  return (
+                    <button
+                      key={ch.id}
+                      type="button"
+                      onClick={() => {
+                        playTap();
+                        setAuthPortal(ch.id);
+                        if (ch.id === 'admin') setAuthMode('login');
+                        onAuthPortalChange?.(ch.id);
+                      }}
+                      className="flex flex-col items-center gap-1 cursor-pointer bg-transparent border-0 p-0"
+                    >
+                      <SnapchatCivicAvatar name={ch.name} role={ch.id} size={isSel ? 88 : 68} active={isSel} />
+                      <span className={`text-[11px] font-bold ${isSel ? 'text-[#FF9933]' : 'text-[#CBD5E1]'}`}>
+                        {ch.label}
+                      </span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 

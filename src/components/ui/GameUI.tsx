@@ -432,47 +432,115 @@ export const SnapchatCivicAvatar: React.FC<{
   name: string;
   role?: string;
   size?: number;
-}> = ({ name, role = 'citizen', size = 72 }) => {
+  active?: boolean;
+}> = ({ name, role = 'citizen', size = 84, active = false }) => {
   const isWorker = role === 'worker';
   const isAdmin = role === 'admin' || role === 'dept_officer' || role === 'super_admin';
-  const shirt = isWorker ? '#138808' : isAdmin ? '#000080' : '#0F2A6B';
-  const hair = isAdmin ? '#1E293B' : isWorker ? '#292524' : '#0F172A';
+  const shirt = isWorker ? '#138808' : isAdmin ? '#0F2A6B' : '#1D4ED8';
+  const shirtShade = isWorker ? '#0B5305' : isAdmin ? '#00005C' : '#1E3A8A';
+  const hair = isAdmin ? '#1E293B' : isWorker ? '#27272A' : '#18181B';
   const skin = isWorker ? '#D99B66' : isAdmin ? '#E5B285' : '#ECC19C';
+  const skinShade = isWorker ? '#B97A46' : isAdmin ? '#C99265' : '#D3A27B';
+  const uid = `${role}-${size}`;
 
   return (
     <div
       style={{ width: size, height: size }}
-      className="relative inline-flex items-center justify-center shrink-0 avatar-float"
+      className={`relative inline-flex items-center justify-center shrink-0 avatar-float transition-transform duration-200 ${
+        active ? 'scale-110' : 'opacity-90 hover:scale-105'
+      }`}
       title={name}
     >
-      <svg viewBox="0 0 80 80" className="w-full h-full drop-shadow-sm" fill="none">
-        <g className="avatar-orbit" style={{ transformOrigin: '40px 40px' }}>
-          <circle cx="40" cy="40" r="37" stroke="#FF9933" strokeWidth="2.5" strokeDasharray="48 184" strokeLinecap="round" />
-          <circle cx="40" cy="40" r="37" stroke="#138808" strokeWidth="2.5" strokeDasharray="48 184" strokeDashoffset="-78" strokeLinecap="round" />
-          <circle cx="40" cy="40" r="37" stroke="#FFFFFF" strokeWidth="2.5" strokeDasharray="48 184" strokeDashoffset="-156" strokeLinecap="round" />
+      <svg viewBox="0 0 100 100" className="w-full h-full drop-shadow-md" fill="none">
+        <defs>
+          <radialGradient id={`bg-${uid}`} cx="50%" cy="35%" r="60%">
+            <stop offset="0%" stopColor="#FFFFFF" />
+            <stop offset="100%" stopColor="#DBEAFE" />
+          </radialGradient>
+          <linearGradient id={`skin-${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={skin} />
+            <stop offset="100%" stopColor={skinShade} />
+          </linearGradient>
+          <linearGradient id={`shirt-${uid}`} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stopColor={shirt} />
+            <stop offset="100%" stopColor={shirtShade} />
+          </linearGradient>
+        </defs>
+
+        {/* Rotating Tricolor Halo */}
+        <g className="avatar-orbit" style={{ transformOrigin: '50px 50px' }}>
+          <circle cx="50" cy="50" r="46" stroke="#FF9933" strokeWidth="3" strokeDasharray="62 230" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="46" stroke="#138808" strokeWidth="3" strokeDasharray="62 230" strokeDashoffset="-96" strokeLinecap="round" />
+          <circle cx="50" cy="50" r="46" stroke="#FFFFFF" strokeWidth="3" strokeDasharray="62 230" strokeDashoffset="-192" strokeLinecap="round" />
         </g>
 
-        <circle cx="40" cy="40" r="32" fill="#F0F4FA" stroke="#FFFFFF" strokeWidth="2" />
+        {/* 3D Portrait Medallion */}
+        <circle cx="50" cy="50" r="41" fill={`url(#bg-${uid})`} stroke={active ? '#FF9933' : '#FFFFFF'} strokeWidth="2.5" />
 
-        <path d="M18 67c2-11 11-16 22-16s20 5 22 16" fill={shirt} />
-        {isWorker && <path d="M29 53h22v14H29z" fill="#FF9933" opacity="0.85" />}
-        {isAdmin && <path d="M37 52l3 10 3-10" fill="#FF9933" />}
-
-        <rect x="35" y="42" width="10" height="10" rx="4" fill={skin} />
-        <circle cx="40" cy="33" r="14" fill={skin} />
-
-        {isWorker ? (
-          <path d="M25 30c0-9 7-15 15-15s15 6 15 15H25z" fill="#FF9933" stroke="#9A3412" strokeWidth="1.2" />
-        ) : (
-          <path d="M26 31c0-10 6-16 14-16s14 6 14 16c-3-4-8-6-14-6s-11 2-14 6z" fill={hair} />
+        {/* Torso & Shoulders */}
+        <path d="M21 84c3-14 14-21 29-21s26 7 29 21" fill={`url(#shirt-${uid})`} />
+        {isWorker && (
+          <>
+            <path d="M37 64h26v20H37z" fill="#FF9933" opacity="0.92" />
+            <path d="M40 64v20M60 64v20" stroke="#FFF7ED" strokeWidth="1.8" />
+          </>
         )}
+        {isAdmin && (
+          <>
+            <path d="M44 63l6 15 6-15" fill="#FFFFFF" />
+            <path d="M48.5 64l1.5 13 1.5-13" fill="#FF9933" />
+          </>
+        )}
+        {!isWorker && !isAdmin && <path d="M41 63c4 4 14 4 18 0" stroke="#FF9933" strokeWidth="2.5" strokeLinecap="round" />}
 
-        <circle cx="35" cy="33" r="2" fill="#0F172A" className="snap-eye" />
-        <circle cx="45" cy="33" r="2" fill="#0F172A" className="snap-eye" />
-        <path d="M35.5 39c2.5 2.5 6.5 2.5 9 0" stroke="#7C2D12" strokeWidth="1.8" strokeLinecap="round" />
+        {/* Left & Right Waving Arm */}
+        <g className="snap-arm-wave">
+          <path d="M74 71c5-4 8-10 7-16" stroke={shirt} strokeWidth="7" strokeLinecap="round" />
+          <circle cx="81" cy="54" r="5" fill={`url(#skin-${uid})`} stroke="#FFFFFF" strokeWidth="1.2" />
+        </g>
 
-        <g className="snap-wave">
-          <circle cx="63" cy="49" r="5" fill={skin} stroke="#FFFFFF" strokeWidth="1.2" />
+        {/* Animated Head */}
+        <g className="snap-head">
+          {/* Neck & Ears */}
+          <rect x="44" y="53" width="12" height="12" rx="5" fill={skinShade} />
+          <circle cx="32" cy="40" r="4.5" fill={skinShade} />
+          <circle cx="68" cy="40" r="4.5" fill={skinShade} />
+
+          {/* Face */}
+          <rect x="33" y="21" width="34" height="36" rx="16" fill={`url(#skin-${uid})`} />
+          {/* Rosy Cheeks */}
+          <ellipse cx="38" cy="44" rx="3.5" ry="2" fill="#F43F5E" opacity="0.22" />
+          <ellipse cx="62" cy="44" rx="3.5" ry="2" fill="#F43F5E" opacity="0.22" />
+
+          {/* Hair / Safety Helmet / Officer Style */}
+          {isWorker ? (
+            <>
+              <path d="M31 32c0-11 8-18 19-18s19 7 19 18H31z" fill="#FF9933" stroke="#9A3412" strokeWidth="1.4" />
+              <rect x="29" y="30" width="42" height="4" rx="2" fill="#EA580C" />
+            </>
+          ) : isAdmin ? (
+            <path d="M33 32c0-10 7-15 17-15s17 5 17 15c-5-4-11-5-17-5s-12 1-17 5z" fill={hair} />
+          ) : (
+            <path d="M33 33c0-11 7-17 17-17s17 6 17 17c-4-5-10-7-17-7s-13 2-17 7z" fill={hair} />
+          )}
+
+          {/* Eyebrows */}
+          <path d="M38 34c2-1.5 5-1.5 7 0M55 34c2-1.5 5-1.5 7 0" stroke={hair} strokeWidth="1.8" strokeLinecap="round" />
+
+          {/* Blinking 3D Eyes with Catchlights */}
+          <g className="snap-eye">
+            <ellipse cx="42" cy="39" rx="3.2" ry="3.5" fill="#FFFFFF" />
+            <circle cx="42.3" cy="39" r="2.1" fill="#0F172A" />
+            <circle cx="43" cy="38.2" r="0.8" fill="#FFFFFF" />
+
+            <ellipse cx="58" cy="39" rx="3.2" ry="3.5" fill="#FFFFFF" />
+            <circle cx="58.3" cy="39" r="2.1" fill="#0F172A" />
+            <circle cx="59" cy="38.2" r="0.8" fill="#FFFFFF" />
+          </g>
+
+          {/* Nose & Warm Smile */}
+          <path d="M50 40v4.5c0 1 1 1.5 2 1.5" stroke={skinShade} strokeWidth="1.5" strokeLinecap="round" />
+          <path d="M43 49c3.5 3.5 10.5 3.5 14 0" stroke="#7C2D12" strokeWidth="2" strokeLinecap="round" />
         </g>
       </svg>
     </div>
